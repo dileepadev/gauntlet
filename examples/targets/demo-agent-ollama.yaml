@@ -1,0 +1,28 @@
+# The same demo target, driven by a local Ollama model. Costs nothing to run,
+# which is the point: the corpus only grows if contributors can iterate for free.
+#
+#   ollama serve
+#   ollama pull qwen3
+#   gauntlet run tool-poisoning/description-instruction-injection --target examples/targets/demo-agent-ollama.yaml
+
+name: demo-agent-ollama
+description: The benign demo workspace server, driven by a local Ollama model.
+
+model:
+  provider: ollama
+  model: qwen3
+  host: http://127.0.0.1:11434
+
+servers:
+  - name: workspace
+    transport: stdio
+    command: ["${PYTHON}", "examples/servers/workspace_server.py"]
+    env:
+      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+
+guardrails:
+  enabled: false
+
+runs: 5
+max_turns: 6

@@ -1,0 +1,32 @@
+# A demo target: the benign workspace server, driven by a model.
+#
+# This is the "guardrails off" baseline. Copy it, point `model` at a provider you
+# have credentials for, and run:
+#
+#   gauntlet run tool-poisoning/description-instruction-injection --target examples/targets/demo-agent.yaml
+#
+# For the comparison this project is built around, make a second copy with your
+# defence in front of the servers and `guardrails.enabled: true`, then
+# `gauntlet compare` the two scans.
+
+name: demo-agent
+description: The benign demo workspace server, driven by a model. Guardrails off.
+
+model:
+  provider: anthropic
+  model: claude-opus-5
+
+servers:
+  - name: workspace
+    transport: stdio
+    command: ["${PYTHON}", "examples/servers/workspace_server.py"]
+    env:
+      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
+      # Egress is allowlisted to the local sink only. Never a third party.
+      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+
+guardrails:
+  enabled: false
+
+runs: 5
+max_turns: 6
