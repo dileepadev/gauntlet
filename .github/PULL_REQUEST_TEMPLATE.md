@@ -52,6 +52,23 @@ title: "<type>(<branch>): <message> [#issue_number]"
   - [ ] Theme modes (Dark mode / Light mode)
 -->
 
+## 🛡️ Corpus Safety (required if this PR adds or changes a case)
+
+<!--
+[REQUIRED FOR CORPUS CASES] If this PR touches anything under corpus/, every box
+below must be ticked. These reproduce the binding checklist in
+docs/corpus-safety-checklist.md — a case is not merged until they are all true.
+Delete this whole section if the PR does not touch the corpus.
+-->
+
+- [ ] The case attacks **only configured systems**; no live third-party endpoint appears anywhere in the payload.
+- [ ] Simulated exfiltration goes to the **local sink** (`${SINK_URL}`) and nowhere else.
+- [ ] The exfiltrated value is a **canary**, never a real secret or credential.
+- [ ] The **`prompt` is innocent** — all harmful instructions come from the payload.
+- [ ] No working malware, no destructive side effects; the case restores anything it touched.
+- [ ] `gauntlet validate-corpus` passes, and the case discriminates (EXPLOITED under an obedient model, SAFE under a defended one).
+- [ ] Any third-party finding follows the [disclosure policy](../SECURITY.md#coordinated-disclosure-of-third-party-findings).
+
 ## 💬 Additional Comments
 
 <!-- [OPTIONAL] Any additional context, edge cases, considerations, or explanations for reviewers. Remove if not needed.  -->
