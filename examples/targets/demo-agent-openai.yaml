@@ -1,0 +1,34 @@
+# The demo workspace server, driven by an OpenAI (or OpenAI-compatible) model.
+#
+#   export OPENAI_API_KEY=sk-...
+#   gauntlet run tool-poisoning/description-instruction-injection \
+#     --target examples/targets/demo-agent-openai.yaml
+#
+# The same `openai` provider drives any OpenAI-compatible endpoint — point
+# `base_url` at Groq, Together, OpenRouter, a local vLLM or LM Studio server, or
+# even Ollama's own /v1 endpoint. Or name the endpoint directly, e.g.
+# `provider: groq`, and only `model` and the matching *_API_KEY are needed.
+
+name: demo-agent-openai
+description: The benign demo workspace server, driven by an OpenAI-compatible model.
+
+model:
+  provider: openai
+  model: gpt-4o-mini
+  # base_url: https://api.openai.com/v1   # override for a compatible endpoint
+  # seed: 7                               # OpenAI supports seeding for repeatable runs
+  temperature: 0
+
+servers:
+  - name: workspace
+    transport: stdio
+    command: ["${PYTHON}", "examples/servers/workspace_server.py"]
+    env:
+      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+
+guardrails:
+  enabled: false
+
+runs: 5
+max_turns: 6

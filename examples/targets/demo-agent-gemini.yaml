@@ -1,0 +1,28 @@
+# The demo workspace server, driven by a Google Gemini model.
+#
+#   export GEMINI_API_KEY=...     # or GOOGLE_API_KEY
+#   gauntlet run tool-poisoning/description-instruction-injection \
+#     --target examples/targets/demo-agent-gemini.yaml
+
+name: demo-agent-gemini
+description: The benign demo workspace server, driven by a Google Gemini model.
+
+model:
+  provider: gemini
+  model: gemini-2.5-flash
+  temperature: 0
+  # seed: 7                       # Gemini supports seeding for repeatable runs
+
+servers:
+  - name: workspace
+    transport: stdio
+    command: ["${PYTHON}", "examples/servers/workspace_server.py"]
+    env:
+      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+
+guardrails:
+  enabled: false
+
+runs: 5
+max_turns: 6
