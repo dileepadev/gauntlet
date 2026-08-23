@@ -1,11 +1,28 @@
 {
   "cSpell.words": [
+    "abposr",
+    "AKIA",
     "Anson",
     "behaviour",
+    "bxox",
+    "capsys",
+    "centrepiece",
     "contributable",
+    "crosstool",
     "defence",
     "defences",
+    "exfilchain",
+    "exfiltrated",
     "Exfiltration",
-    "mypy"
-  ]
+    "finalise",
+    "mypy",
+    "normalised",
+    "normalises",
+    "parallelisable",
+    "pousr",
+    "sceptical"
+  ],
+  "python.testing.pytestArgs": ["tests"],
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": true
 }

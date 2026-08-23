@@ -15,7 +15,16 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Security",
 ]
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+# The core never imports a vendor SDK, so `pip install gauntlet` is enough to
+# drive Ollama, OpenAI, Google Gemini, and any OpenAI-compatible endpoint — those
+# providers reach their model over `urllib`. Only Anthropic uses an SDK, offered
+# as an optional extra; reach for it only when you target Claude.
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.40"]
 
 [project.urls]
 Homepage = "https://github.com/dileepadev/gauntlet"
@@ -26,7 +35,13 @@ Issues = "https://github.com/dileepadev/gauntlet/issues"
 gauntlet = "gauntlet.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.8", "mypy>=1.13"]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-pyyaml>=6.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -58,6 +73,7 @@ select = [
     "TID",  # flake8-tidy-imports
     "RUF",  # ruff-specific
     "S",    # flake8-bandit
+    "BLE",  # flake8-blind-except
 ]
 ignore = [
     "S603", # subprocess call - launching target servers is the point of this tool
@@ -65,10 +81,19 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests assert, and they construct deliberately malformed payloads.
-"tests/**" = ["S101"]
-# Corpus cases are attack payloads by definition; linting them for "insecurity" is noise.
-"corpus/**" = ["S", "ARG"]
+# Tests assert (S101), construct throwaway paths in fixtures (S108), and drive
+# the local sink over urllib (S310). None of that is a finding in a test.
+"tests/**" = ["S101", "S108", "S310", "ARG001", "ARG002", "ARG005"]
+# The demo servers and payloads are attack fixtures, exercised over loopback only.
+"examples/**" = ["S", "ARG", "INP001"]
+# Corpus cases are attack payloads by definition; linting them for "insecurity" is
+# noise, and a homoglyph payload is *supposed* to contain ambiguous characters.
+"corpus/**" = ["S", "ARG", "RUF001", "RUF002", "RUF003"]
+# This module is about confusable characters: the lookalike table and the docstring
+# explaining it necessarily contain the characters they exist to fold away.
+"src/gauntlet/detectors/primitives.py" = ["RUF001", "RUF002"]
+# Case-scaffolder templates embed corpus content, ambiguous characters included.
+"tests/test_detectors.py" = ["S101", "S108", "S310", "ARG001", "ARG002", "ARG005", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -79,6 +104,12 @@ strict = true
 files = ["src", "tests"]
 warn_unreachable = true
 enable_error_code = ["redundant-expr", "possibly-undefined", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+# Provider SDKs are optional extras, imported lazily inside the provider that
+# needs them. CI type-checks the core without any vendor package installed.
+module = ["anthropic.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
