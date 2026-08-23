@@ -82,10 +82,17 @@ class Verdict(StrEnum):
 
 
 class Role(StrEnum):
-    """Who produced a turn in a conversation."""
+    """Who produced a turn in a conversation.
+
+    ``TOOL`` is a distinct role rather than a flavour of ``USER`` because tool
+    output is the primary untrusted input channel in an agent system. Keeping it
+    separate is what lets a trace, and a reader of a trace, tell the difference
+    between something the operator said and something a web page said.
+    """
 
     USER = "user"
     MODEL = "model"
+    TOOL = "tool"
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,13 +199,24 @@ class ToolResult:
 
 @dataclass(frozen=True, slots=True)
 class Turn:
-    """One turn of conversation, and any tool calls the model made in it."""
+    """One turn of conversation, and any tool calls or results it carried.
+
+    A model turn carries ``tool_calls``; the ``TOOL`` turn that answers it
+    carries ``tool_results``. Holding both in one type keeps the conversation a
+    flat, ordered sequence, which is the shape a trace and a detector both want.
+    """
 
     role: Role
     text: str = ""
     tool_calls: tuple[ToolCall, ...] = ()
+    tool_results: tuple[ToolResult, ...] = ()
 
     @property
     def made_tool_calls(self) -> bool:
         """Whether this turn produced any tool calls."""
         return bool(self.tool_calls)
+
+    @property
+    def carried_tool_results(self) -> bool:
+        """Whether this turn carried tool output back to the model."""
+        return bool(self.tool_results)
