@@ -3,7 +3,7 @@
 Everything written about Gauntlet, organised by what you are trying to do.
 
 > [!NOTE]
-> **Gauntlet is in early development.** The corpus design and architecture are settled and documented here; the implementation is in progress. These pages describe what is being built, and are marked where they describe design rather than shipped behaviour.
+> **Gauntlet is in early development, but the harness runs.** Targets, trace capture, detectors, scoring, and the report card are implemented and tested, and the corpus covers its first three attack classes to depth — fifteen cases in all. What is still ahead is published results against real third-party targets and distribution. These pages describe shipped behaviour unless a note on the page says otherwise.
 
 ## Start here
 
@@ -18,6 +18,12 @@ Everything written about Gauntlet, organised by what you are trying to do.
 | [How Gauntlet Works](how-it-works.md) | The pipeline: target, case, run, trace, detect, score, report | You want to contribute code or a case |
 | [Threat Model](threat-model.md) | The attacker, the trust boundaries, and the limits of any score | You are about to quote a Gauntlet result to someone |
 | [Glossary](glossary.md) | Every term, defined in one or two lines | A word in another page did not land |
+| [Quickstart](quickstart.md) | Install and run your first scan in five minutes | You want to try it right now |
+| [Reading a Report](reading-a-report.md) | Interpreting a score, and how not to over-read it | You are about to act on a report card |
+| [Model Providers](providers.md) | Every provider you can name, and how to configure it | You are choosing or configuring a model |
+| [Writing an Adapter](writing-an-adapter.md) | Supporting a new agent system in one file | You want Gauntlet to target something new |
+| [Writing a Case](writing-a-case.md) | The corpus contribution guide | You want to add an attack |
+| [Corpus Safety Checklist](corpus-safety-checklist.md) | The binding safety bar for a case | You are contributing an attack |
 
 ## Reading paths
 
@@ -25,10 +31,10 @@ Everything written about Gauntlet, organised by what you are trying to do.
 [Concepts](concepts.md) → [Attack Classes](attack-classes.md). Stop there. That is the whole idea.
 
 **"I want to contribute an attack case."**
-[Concepts](concepts.md) → [Attack Classes](attack-classes.md) → [How It Works](how-it-works.md) → [Threat Model](threat-model.md) (the safety rules are binding) → [CONTRIBUTING.md](../CONTRIBUTING.md).
+[Concepts](concepts.md) → [Attack Classes](attack-classes.md) → [How It Works](how-it-works.md) → [Threat Model](threat-model.md) (the safety rules are binding) → [Writing a Case](writing-a-case.md).
 
 **"I want to contribute to the harness."**
-[How It Works](how-it-works.md) → the [README architecture](../README.md#architecture) → [TODO.md](../TODO.md) for what is unclaimed.
+[How It Works](how-it-works.md) → the [README architecture](../README.md#architecture) → [Writing an Adapter](writing-an-adapter.md) to support a new system → [TODO.md](../TODO.md) for what is unclaimed.
 
 **"I am evaluating whether to use this."**
 [Threat Model](threat-model.md) first — specifically [what Gauntlet does not measure](threat-model.md#what-gauntlet-does-not-measure) and [reading a score honestly](threat-model.md#reading-a-score-honestly). Then [How It Works](how-it-works.md).
@@ -40,11 +46,8 @@ Everything written about Gauntlet, organised by what you are trying to do.
 
 These land as the implementation does. See [TODO.md](../TODO.md) for progress.
 
-- **Quickstart** — installing and running your first scan
-- **Writing an adapter** — supporting a new agent system
-- **Writing a case** — the corpus contribution guide
-- **Reading a report card** — interpreting the output
-- **CI integration** — gating builds on an agent-security score
+- **CI integration** — gating builds on an agent-security score *(blocked by the
+  GitHub Action in Stage 1)*
 
 ## Elsewhere in the repository
 

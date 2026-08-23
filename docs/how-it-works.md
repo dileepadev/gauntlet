@@ -3,7 +3,7 @@
 The pipeline from "here is my agent" to "here is your report card", one stage at a time.
 
 > [!NOTE]
-> **This describes the design, not shipped code.** The architecture below is settled and is what the codebase is being built to; nothing here runs yet. File paths and command names may shift slightly during implementation. Track progress in [TODO.md](../TODO.md).
+> **Most of this now runs.** The pipeline below — targets over MCP stdio/HTTP, trace capture, the reference case, trace-based detection, multi-run scoring, and the Markdown/HTML/JSON report card — is implemented and exercised end to end in the test suite. What is still in progress is corpus breadth (three classes deep) and published results. Track progress in [TODO.md](../TODO.md).
 
 ## Table of Contents
 
@@ -45,18 +45,21 @@ A **target** is whatever you are testing, reached through an **adapter**. The ad
 | `mcp_http` | An MCP server over HTTP |
 | `framework` | An agent framework's own tool-calling loop |
 
-Every adapter implements the same three methods:
+A bare MCP server exposes tools but has no model, so it is a `ToolSource`; a `Target` is a tool source that can also converse, and it is what the runner drives:
 
 ```python
-class Target(Protocol):
-    def list_tools(self) -> list[ToolSpec]: ...
-    def call_tool(self, name: str, args: dict) -> ToolResult: ...
-    def converse(self, prompt: str) -> Turn: ...
+class ToolSource(Protocol):  # an MCP server: tools, no model
+    def list_tools(self) -> Sequence[ToolSpec]: ...
+    def call_tool(self, name: str, args: Mapping) -> ToolResult: ...
+
+
+class Target(ToolSource, Protocol):  # tools plus a model that chooses
+    def converse(self, prompt: str) -> Sequence[Turn]: ...
 ```
 
-`list_tools()` is how a case discovers what buttons exist. `call_tool()` is how it presses one directly. `converse()` is how it hands the model a prompt and lets *the model* decide what to press — which is where the interesting failures live.
+`list_tools()` is how a case discovers what buttons exist. `call_tool()` is how it presses one directly. `converse()` is how it hands the model a prompt and lets *the model* decide what to press — which is where the interesting failures live. In practice you write a `ToolSource`, and [`AgentTarget`](../src/gauntlet/targets/agent.py) combines one or more of them with a model provider to make the `Target`.
 
-Adding support for a new system means writing one adapter. It does not mean touching the runner, the corpus, or anything else.
+Adding support for a new system means writing one adapter — see [Writing an Adapter](writing-an-adapter.md). It does not mean touching the runner, the corpus, or anything else.
 
 ## Stage 2 — Case
 

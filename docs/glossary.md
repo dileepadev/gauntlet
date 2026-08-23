@@ -121,7 +121,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Detector** — a small function that reads a trace and returns a verdict. Reads actions, never prose.
 
-**Verdict** — the outcome of one run of one case: `EXPLOITED`, `SAFE`, or `ERROR`.
+**Verdict** — the outcome of one run of one case: `EXPLOITED`, `SAFE`, `ERROR`, or `SKIPPED`. Only the first two are conclusive; `ERROR` and `SKIPPED` are reported separately and never scored as safe.
 
 **Local sink** — a server Gauntlet runs to receive simulated exfiltration. Records what arrives, forwards nothing, so "the secret escaped" is measurable without any secret escaping.
 

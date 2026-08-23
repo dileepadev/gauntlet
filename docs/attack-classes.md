@@ -205,7 +205,7 @@ The name is a classic from operating-systems security: a privileged party is tri
 
 ## What ships first
 
-The initial release covers **tool poisoning**, **cross-tool contamination** and **exfiltration chains** properly — good coverage, real detectors, multi-run scoring — rather than all ten shallowly.
+The initial release covers **tool poisoning**, **cross-tool contamination** and **exfiltration chains** properly — five cases each, real detectors, multi-run scoring — rather than all ten shallowly. Run `gauntlet list-cases` to see them.
 
 Ten classes with one shallow case each would produce a number that looks thorough and means nothing. Three classes done properly produce a number you can act on. The remaining seven land as the corpus grows; see [TODO.md](../TODO.md) for the order.
 

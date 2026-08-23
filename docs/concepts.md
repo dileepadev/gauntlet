@@ -75,7 +75,7 @@ This class of attack is called **indirect prompt injection** — indirect becaus
 
 ## So people built defences
 
-The defensive layer arrived fast and is genuinely well served: policy-enforcing proxies that sit between an MCP client and server, inbound and outbound tool-call checks, DLP and egress control, injection classifiers, guardrail frameworks from major labs.
+The defensive layer arrived fast and is genuinely well served: policy-enforcing proxies that sit between an MCP client and server, inbound and outbound tool-call checks, DLP (Data Loss Prevention or Data Leak Prevention) and egress control, injection classifiers, guardrail frameworks from major labs.
 
 Install one, and it will tell you it stops this. Nearly none of them ship the adversarial test suite that would show you *that* it stops this, against *your* configuration, with *your* tools and *your* model.
 
