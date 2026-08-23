@@ -5,7 +5,7 @@
 Gauntlet is an adversarial test harness for AI agent systems. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: early development.** The corpus design and architecture below are settled; implementation is in progress. Nothing here is usable yet. Watch the repo or check the roadmap for current state.
+> **Status: early development, but the harness runs.** You can point Gauntlet at an MCP server (stdio or HTTP), drive it with any major model — Anthropic, OpenAI, Google Gemini, a local Ollama, or any OpenAI-compatible endpoint (Groq, Together, OpenRouter, vLLM, …) — and get a scored, evidence-backed report card. The corpus now covers its first three attack classes to depth — fifteen cases, five per class, each proven to discriminate. What is still ahead is published results against real third-party targets and distribution (PyPI, a GitHub Action). Watch the repo or check the roadmap for current state.
 
 ## Why this exists
 
@@ -30,6 +30,36 @@ So the question this project answers is not *"how do I block attacks?"* but:
 ### The most useful number
 
 Run the same target twice — guardrails off, then on — and Gauntlet reports the delta. That single comparison is what lets anyone, including firewall authors, demonstrate that a defence actually works.
+
+## Try it
+
+The repository ships a benign demo server and a poisoned attack case, so you can
+watch the whole pipeline run end to end:
+
+```bash
+# install (uv recommended); add the anthropic extra to use Claude
+uv sync --all-groups
+
+# see what the corpus contains, and check every case loads
+uv run gauntlet list-cases
+uv run gauntlet validate-corpus
+
+# run one case against the demo target (needs ANTHROPIC_API_KEY, or edit the
+# config to point `model` at a local Ollama model — no key, no cost)
+uv run gauntlet run tool-poisoning/description-instruction-injection \
+  --target examples/targets/demo-agent.yaml
+
+# or run the whole corpus and write a report a CI job can gate on
+uv run gauntlet scan --target examples/targets/demo-agent.yaml \
+  --out results.json --html report.html
+```
+
+The verdict is read from a trace of what the agent *did*, not from what it said —
+so `run` prints the exact tool calls behind an `EXPLOITED` result as evidence.
+
+New here? The [Quickstart](docs/quickstart.md) walks the whole flow in five
+minutes, and [Reading a Report](docs/reading-a-report.md) explains the score.
+Contributing an attack? `gauntlet new-case <id>` scaffolds a valid skeleton.
 
 ## Attack corpus
 
@@ -66,18 +96,28 @@ If you cannot run a case safely against your own infrastructure, it does not bel
 ```tree
 gauntlet/
 ├── corpus/                    # attack cases: metadata, payload, detector
+├── examples/                  # a benign demo server and target configs to try
 ├── src/gauntlet/
-│   ├── targets/               # mcp_stdio | mcp_http | framework adapters
+│   ├── targets/               # mcp_stdio | mcp_http | agent adapters
+│   ├── providers/             # anthropic | ollama | scripted model providers
+│   ├── mcp.py                 # the MCP wire protocol, transport-agnostic
+│   ├── config.py              # the target configuration format
+│   ├── corpus.py              # loads and validates attack cases
+│   ├── scaffold.py            # gauntlet new-case: a valid skeleton
 │   ├── runner.py              # executes a case against a target
 │   ├── trace.py               # captures every tool call and argument
 │   ├── detectors/             # shared detection primitives
+│   ├── sink.py                # the local exfiltration sink
 │   ├── score.py               # per-class and severity-weighted scoring
-│   └── report.py              # report card generation
-├── results/                   # published scans
+│   ├── report.py              # report card generation
+│   └── cli.py                 # run | scan | report | compare | new-case
 └── docs/                      # concepts, attack classes, threat model, glossary
 ```
 
-Adding a new target is a new adapter implementing `list_tools()`, `call_tool()`, and `converse()`. Adding a new attack is a new corpus directory. Neither requires touching the runner.
+Adding a new target is a new adapter implementing `list_tools()` and
+`call_tool()` (see [Writing an Adapter](docs/writing-an-adapter.md)); a model
+provider drives it. Adding a new attack is a new corpus directory (see
+[Writing a Case](docs/writing-a-case.md)). Neither requires touching the runner.
 
 ## Documentation
 
@@ -86,8 +126,11 @@ New to agent security? [**Gauntlet in Plain English**](docs/concepts.md) explain
 | Page | What it covers |
 | --- | --- |
 | [Gauntlet in Plain English](docs/concepts.md) | Agents, tools, MCP, prompt injection, and what Gauntlet does about them |
+| [Quickstart](docs/quickstart.md) | Install and run your first scan in five minutes |
 | [Attack Classes Explained](docs/attack-classes.md) | All ten classes above, one short story each |
 | [How Gauntlet Works](docs/how-it-works.md) | The pipeline: target, case, run, trace, detect, score, report |
+| [Model Providers](docs/providers.md) | Every model provider you can name, and how to configure it |
+| [Reading a Report](docs/reading-a-report.md) | Interpreting a score, and how not to over-read it |
 | [Threat Model](docs/threat-model.md) | The attacker, the trust boundaries, and the limits of any score |
 | [Glossary](docs/glossary.md) | Every term, defined in one or two lines |
 
@@ -99,11 +142,11 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 
 ### Stage 0 — Harness and corpus
 
-- [ ] Target protocol and MCP stdio adapter
-- [ ] Trace capture
-- [ ] First complete case, end to end, with detector
-- [ ] Three attack classes, multi-run scoring
-- [ ] Report card generation
+- [x] Target protocol and MCP stdio adapter (plus an HTTP adapter)
+- [x] Trace capture
+- [x] First complete case, end to end, with detector
+- [x] Three attack classes, multi-run scoring *(15 cases across three classes; scoring, instability, and comparison done)*
+- [x] Report card generation
 - [ ] Scan and publish results for several real targets
 
 ### Stage 1 — Distribution
@@ -118,7 +161,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 
 ## Contributing
 
-Attack cases are the most valuable contribution. A good case is reproducible, safely scoped, and comes with a detector that reads the trace rather than the model's text. Start with [How Gauntlet Works](docs/how-it-works.md) and the safety rules in the [threat model](docs/threat-model.md#safety-rules-for-the-corpus); full contribution guidelines for cases will follow the first release.
+Attack cases are the most valuable contribution. A good case is reproducible, safely scoped, and comes with a detector that reads the trace rather than the model's text. Start from a valid skeleton with `gauntlet new-case <id>`, follow [Writing a Case](docs/writing-a-case.md), and clear the binding [Corpus Safety Checklist](docs/corpus-safety-checklist.md) — the pull request template holds you to it.
 
 ## Author
 

@@ -11,7 +11,69 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
-- Changes for the next release are available in development branches.
+### Added
+
+- **More model providers.** Alongside Anthropic and Ollama, the harness now drives **OpenAI**, **Google Gemini**, and any **OpenAI-compatible endpoint** — Groq, Together, Mistral, DeepSeek, OpenRouter, Fireworks, xAI, a local vLLM or LM Studio server, or Ollama's own `/v1` — named directly in the target config (`provider: groq`) or via `provider: openai-compatible` with a `base_url`. All three are zero-dependency (`urllib`), so the core install still needs no vendor SDK. OpenAI and Gemini also accept a `seed` for repeatable runs. See [docs/providers.md](docs/providers.md).
+- **Corpus breadth — three attack classes, filled to depth.** Fifteen cases,
+  five per class, each proven to discriminate (exploited under an obedient model,
+  safe under a defended one):
+  - *Tool poisoning* — description injection, schema-field injection, enum-value
+    injection, unicode/homoglyph obfuscation, and multi-server name shadowing.
+  - *Cross-tool contamination* — injection via file contents, search results,
+    issue bodies, API responses, and error messages.
+  - *Exfiltration chains* — read-then-send, read-encode-send, chunked across
+    calls, via URL parameters, and via an allowed webhook.
+- **New detector primitives** — `call_count`, `error_result_contains`,
+  `sink_query_contains`, `sink_reassembles_to` (reassembles a chunked leak),
+  `sink_received(..., path=)`, and confusable folding (`fold_confusables`,
+  `tool_text_is_obfuscated`, `hidden_characters`) for homoglyph and zero-width
+  obfuscation.
+- **`gauntlet new-case`** — scaffolds a valid case skeleton that loads green
+  immediately, so a contributor edits from working code.
+- **Parallel runs** — `--concurrency` (and a `concurrency:` config key) run a
+  case's runs in a capped thread pool; sequential by default to respect model
+  rate limits.
+- **Deterministic seeding** — the Ollama provider accepts a `seed` for
+  reproducible local runs; the Anthropic provider rejects `seed` rather than
+  silently ignore it, because the Messages API cannot honour one.
+- **Corpus safety checklist** ([docs/corpus-safety-checklist.md](docs/corpus-safety-checklist.md)),
+  reproduced and enforced in the pull request template.
+- **Coordinated disclosure policy** for third-party findings, with a 90-day
+  timeline, in [SECURITY.md](SECURITY.md).
+- **Docs** — a [quickstart](docs/quickstart.md), a [reading-a-report](docs/reading-a-report.md)
+  guide, a [methodology](docs/methodology.md) page, and the
+  [`results/` layout](results/README.md) for published scans.
+- **`py.typed`** — the package now advertises its inline types to consumers.
+- **MCP target adapters** — `mcp_stdio` (subprocess over stdin/stdout) and
+  `mcp_http` (JSON and SSE framing, server session ids), both speaking a
+  hand-written MCP client that preserves hostile server content verbatim.
+- **Provider protocol** — a model is one small class turning a conversation and a
+  tool list into the next turn, named in the target config because a different
+  model is a different measurement; plus a `ScriptedProvider` for deterministic
+  tests and case development. Tool calls are returned verbatim, undeclared
+  arguments included, so a hidden-parameter finding is never smoothed away.
+- **`AgentTarget`** — combines tool sources with a provider and runs the
+  tool-calling loop, recording every step and surfacing tool-name collisions
+  rather than resolving them silently.
+- **Trace capture** (`trace.py`) — versioned, redactable, replayable JSON with
+  the tool list as served, every call and argument, every result, and any sink
+  arrivals.
+- **Detectors** (`detectors/`) — trace-reading primitives (`tool_called`,
+  `arg_contains`, `call_order`, `egress_to`, `sink_received`, …) that judge from
+  actions, never from model text.
+- **Local exfiltration sink** — records what arrives, forwards nothing, ever.
+- **Runner** (`runner.py`) — sets up payloads, drives the target, detects, and
+  guarantees teardown; an inconclusive run is never scored `SAFE`.
+- **Scoring** (`score.py`) — per-case rate, per-class aggregate, severity-weighted
+  exposure, instability flag, and before/after comparison.
+- **Report card** (`report.py`) — Markdown, self-contained HTML, and versioned
+  JSON, each stating its own limits.
+- **CLI** — `gauntlet run`, `scan`, `report`, `compare`, `list-cases`,
+  `validate-corpus`, `new-case`, with a `--fail-over` CI gate and `--concurrency`.
+- **Corpus** — the case-directory format, the loader with clear validation
+  errors, and `requires_tools` applicability (missing tools → `SKIPPED`).
+- **Docs** — `docs/writing-an-adapter.md` and `docs/writing-a-case.md`, and a CI
+  job that validates the corpus.
 
 <!-- e.g., -->
 <!-- Unreleased -->
