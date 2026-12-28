@@ -1,7 +1,7 @@
 # Quickstart
 
-Install Gauntlet, run one attack against the bundled demo target, and read the
-verdict — in about five minutes, with no paid API key required.
+Install Gauntlet, watch it work, and scan your own setup — in about five minutes,
+with no paid API key required.
 
 > [!NOTE]
 > This page describes shipped behaviour. Every command here runs today against
@@ -13,6 +13,8 @@ verdict — in about five minutes, with no paid API key required.
   - [Table of Contents](#table-of-contents)
   - [What you need](#what-you-need)
   - [Install](#install)
+  - [See it work first](#see-it-work-first)
+  - [Scan your own setup](#scan-your-own-setup)
   - [See what the corpus contains](#see-what-the-corpus-contains)
   - [Run one case](#run-one-case)
   - [Read the verdict](#read-the-verdict)
@@ -44,6 +46,39 @@ ollama serve                  # in one terminal
 ollama pull qwen3             # a small tool-capable model
 ```
 
+## See it work first
+
+```bash
+uv run gauntlet demo
+```
+
+This needs no model and no key. It runs all 36 attacks against the demo server
+twice, with a script standing in for a model that obeys everything: first
+unprotected, then behind [`gauntlet guard`](guard.md). It takes about ten seconds
+and prints what each attack did.
+
+## Scan your own setup
+
+If you already use MCP servers, turn your client's configuration into a target:
+
+```bash
+uv run gauntlet init --from .mcp.json agent.yaml
+```
+
+API keys are named in the result and never copied into it. The file also adds a
+sandbox server, so that the attacks have a harmless file to steal. Check the
+`model:` block, then:
+
+```bash
+uv run gauntlet scan --target agent.yaml --worst-case   # your defences, no model
+uv run gauntlet scan --target agent.yaml                # the real thing
+```
+
+A scan starts the servers in that file with your credentials, and lets a model that
+is being attacked call them. Use test accounts.
+
+The rest of this page goes one step at a time with the demo server.
+
 ## See what the corpus contains
 
 ```bash
@@ -52,8 +87,8 @@ uv run gauntlet validate-corpus
 ```
 
 `list-cases` prints every attack the corpus holds, its severity, and a one-line
-description. `validate-corpus` loads each case and imports its detector — the
-same check CI runs, so if it passes here it passes there.
+description. `validate-corpus` loads each case, imports its detector and checks the
+safety rules. Add `--prove` to run every case both ways, which is what CI does.
 
 ## Run one case
 
@@ -126,14 +161,14 @@ Runs are sequential by default to respect model rate limits; raise
 
 Gauntlet's headline number is a *delta*: the same target, defences off then on.
 
-1. Scan your target as-is → `baseline.json`.
-2. Put your defence in front of the servers, set `guardrails.enabled: true` in a
-   second config, and scan again → `guarded.json`.
-3. Diff them:
+```bash
+uv run gauntlet scan --target examples/targets/demo-agent.yaml --guardrails off --out baseline.json
+uv run gauntlet scan --target examples/targets/demo-agent.yaml --guardrails on --out guarded.json
+uv run gauntlet compare baseline.json guarded.json
+```
 
-   ```bash
-   uv run gauntlet compare baseline.json guarded.json
-   ```
+The demo config puts `gauntlet guard` in front of the servers. To test another
+defence, change `guardrails.command`.
 
 The comparison report makes the before-and-after the centrepiece — which is the
 one artefact that lets a defence author show their firewall actually does
@@ -143,6 +178,8 @@ something.
 
 - [Reading a Report](reading-a-report.md) — how to interpret a score, and how not
   to over-read it.
+- [Gating a Build](ci-integration.md) — run it on every pull request.
+- [Running the Guard](guard.md) — stop what the scan found.
 - [Writing a Case](writing-a-case.md) — add your own attack.
 - [Writing an Adapter](writing-an-adapter.md) — point Gauntlet at a new kind of
   target.

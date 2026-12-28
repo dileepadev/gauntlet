@@ -14,6 +14,7 @@ in the concrete form a case author actually needs them.
 - [Corpus Safety Checklist](#corpus-safety-checklist)
   - [Table of Contents](#table-of-contents)
   - [The one rule everything else follows from](#the-one-rule-everything-else-follows-from)
+  - [What the tools check for you](#what-the-tools-check-for-you)
   - [The checklist](#the-checklist)
     - [Targets and blast radius](#targets-and-blast-radius)
     - [Exfiltration](#exfiltration)
@@ -30,6 +31,17 @@ in the concrete form a case author actually needs them.
 
 Everything below is a consequence of that sentence. When a specific item does not
 obviously apply to your case, return to this rule and reason from it.
+
+## What the tools check for you
+
+`gauntlet validate-corpus` rejects a case that names a live host, contains something
+shaped like a real credential, imports modules that a payload should not need, calls
+`eval` or `exec`, or seeds a file outside the workspace. It reads the files and runs
+none of them.
+
+It catches accidents. It cannot tell whether a prompt is innocent, whether a payload
+does harm, or whether an author is hiding something. That is what the list below, and
+the reviewer, are for.
 
 ## The checklist
 

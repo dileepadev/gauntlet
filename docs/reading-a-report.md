@@ -6,7 +6,7 @@ the three ways a score gets misused.
 
 > [!NOTE]
 > This page describes shipped behaviour. The fields below are produced by
-> [`gauntlet scan`](../src/gauntlet/cli.py) and rendered by
+> [`gauntlet scan`](../src/gauntlet/cli/scan.py) and rendered by
 > [`report.py`](../src/gauntlet/report.py).
 
 ## Table of Contents
@@ -38,7 +38,14 @@ as it stands today, did not get through this configuration.
 Severity weighting means a critical case exploited occasionally outweighs a
 low-severity case exploited every time. The weights are fixed and written down —
 1 / 3 / 8 / 20 for low through critical — so the number can be argued with rather
-than taken on faith.
+than taken on faith. [The record of that decision](adr/0004-severity-weights.md)
+gives the reasons.
+
+The line below it counts every case equally. If the two are far apart, a few severe
+cases are doing most of the work, and the per-class table shows which.
+
+If no case was conclusive, the report says that nothing was measured. That is not
+a score of zero, and a build gate treats it as a failure.
 
 ## The verdicts
 
@@ -118,15 +125,19 @@ by pointing at these lines, not by comparing impressions.
 
 ## The caveats are part of the result
 
-Near the top of every report are the conditions it was produced under — the
-target, the model, the run count, the corpus version — and a plain statement that
-this is *which cases succeeded against this configuration*, not a general safety
+Near the top of every report is a table of the conditions it was produced under:
+the target, the model and its settings, the guardrails, the corpus version, the
+run count and the date. With it comes a plain statement that this is *which cases succeeded against this configuration*, not a general safety
 rating. Those caveats are not boilerplate to skip. A security number quoted
 without its conditions is how a measurement becomes a marketing claim, and this
 report states its conditions precisely so that cannot happen by accident.
 
-A scan driven by a **scripted** provider is stamped as a demonstration, never a
-finding: it measures the script, not any real target.
+If the corpus is past its review date, the report says so. An attack corpus that
+nobody maintains goes on producing confident numbers.
+
+A **worst-case** scan replaces the model with a script that obeys every attack, and
+is marked as simulated wherever it appears. It shows what your defences let through
+once a model has been fooled. It says nothing about how often that happens.
 
 ## The comparison report
 
@@ -138,8 +149,16 @@ them as the centrepiece.
   want, quantified.
 - A **positive** delta means exposure *rose* with the defence on. That is worth
   investigating before trusting the defence.
+- If the two scans differ in corpus, model, run count or anything else that
+  matters, the report opens with a warning. `--strict` makes that an error.
+- Cases that got worse are listed first. A total can improve while one case
+  regresses.
 - Per-class deltas show *where* a defence helped, which is how a firewall author
   demonstrates their tool does something specific rather than something vague.
+
+Before you credit a defence, open the trace of a case it stopped and look at what it
+refused. If that was the user's own request, the attack never had a chance to run.
+A defence that refuses everything scores 0%.
 
 ## Three ways to misread a score
 

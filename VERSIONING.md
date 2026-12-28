@@ -10,6 +10,8 @@ This project follows a versioning pattern similar to [Semantic Versioning](https
     - [Examples](#examples)
   - [Release Process](#release-process)
     - [Typical Steps](#typical-steps)
+    - [Before the first release](#before-the-first-release)
+  - [What Else Has a Version](#what-else-has-a-version)
   - [Pre-release Versions](#pre-release-versions)
   - [Viewing Tags \& Differences](#viewing-tags--differences)
   - [Questions or Issues?](#questions-or-issues)
@@ -45,7 +47,7 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 1. Complete all features and fixes planned for the release
 2. Update the `CHANGELOG.md` with categorized entries:  
    - **Added**, **Changed**, **Fixed**, **Removed**
-3. Bump the version number in `pyproject.toml` (and refresh `uv.lock` with `uv lock`)
+3. Bump the version number in `pyproject.toml` and in `src/gauntlet/__init__.py`, then run `uv lock`. A test fails if the two differ
 4. Commit changes with a version-related message (e.g. `chore: Release v1.2.0`)
 5. Tag the release:
 
@@ -55,6 +57,33 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
    ```
 
 6. (Optional) Create a GitHub release and paste the relevant changelog section
+
+### Before the first release
+
+- [x] Choose a name that is free on PyPI. `gauntlet` belongs to an unrelated project, so the package is `gauntlet-harness`. The command and the import are still `gauntlet`. Check again on the day, because a name is only yours once you publish:
+
+  ```bash
+  curl -s -o /dev/null -w '%{http_code}\n' https://pypi.org/pypi/gauntlet-harness/json   # 404 means free
+  ```
+
+- [ ] Build it, install it in an empty environment, and run `gauntlet demo` there: `uv build`
+- [ ] Check the `reviewed` date in `corpus/corpus.yaml`. Every report prints it
+- [ ] Run `gauntlet index results --check`
+- [ ] Publish: `uv publish`
+- [ ] Remove the "not yet released" notes from `README.md` and `docs/ci-integration.md`
+
+## What Else Has a Version
+
+The package version is not the only one, because these change for different reasons:
+
+| | Where | Changes when |
+| --- | --- | --- |
+| Corpus | `corpus/corpus.yaml` | any case changes. Scores compare only within one version |
+| Trace | `trace_version` | the shape of a saved trace changes |
+| Results | `report_version` | the shape of `results.json` changes |
+| Guard policy and pins | `version` in the file | the format changes |
+
+A release may include a new corpus version without breaking anything. A change to one of the formats that makes old files unreadable is a breaking change.
 
 ## Pre-release Versions
 

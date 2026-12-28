@@ -60,7 +60,25 @@ uv run ruff format .
 uv run mypy
 ```
 
-CI runs exactly these checks, plus `markdownlint` across all Markdown files, on every pull request.
+CI runs these checks on every pull request, plus `markdownlint`, a proof of every corpus case, an install of the built package, and a run of the GitHub Action on this repository.
+
+## Contributing an Attack Case
+
+This is the most useful contribution you can make, and you do not need to know the harness to make it.
+
+1. `uv run gauntlet new-case <class>/<name>` writes a skeleton that already works.
+2. Edit it, following [Writing a Case](docs/writing-a-case.md).
+3. `uv run gauntlet validate-corpus --prove` checks the safety rules and runs the case both ways. It has to be exploited when a model obeys the attack, and safe when it does not.
+4. `uv run gauntlet validate-corpus --lock` gives the corpus a new version, because scores can be compared only within one.
+5. Tick the safety section of the pull request template. The [checklist](docs/corpus-safety-checklist.md) is binding.
+
+A case is likely to be accepted if it shows something the corpus does not already show, comes from published research or something you have seen happen, and has an `expected.md` that a vendor could argue with. A new wording for an existing attack is usually not a new case.
+
+Say in the pull request where the attack comes from. If it affects a named product that has not been fixed, stop and follow the [disclosure policy](SECURITY.md#coordinated-disclosure-of-third-party-findings) first.
+
+If a case also gets past `gauntlet guard`, say so and do not try to fix the guard in the same pull request. An attack that nothing stops yet is worth having in the corpus.
+
+Cases about your own systems, or cases you would rather maintain yourself, can live in an [attack pack](docs/packs.md).
 
 ### Code style
 
@@ -96,6 +114,11 @@ Two conventions the tooling cannot enforce, both of which matter here:
       - [how-it-works.md](./docs/how-it-works.md) - Pipeline and architecture detail
       - [threat-model.md](./docs/threat-model.md) - Attacker model, scope, and corpus safety rules
       - [glossary.md](./docs/glossary.md) - Terms defined in one or two lines
+      - [adr/](./docs/adr) - Decision records
+    - [benchmarks/](./benchmarks) - What the guard costs and what it gets wrong
+    - [corpus/](./corpus) - The attack cases
+    - [results/](./results) - Published scans
+    - [action.yml](./action.yml) - The GitHub Action
     - [BRANCH_NAMING_GUIDELINES.md](./BRANCH_NAMING_GUIDELINES.md) - Branch naming rules
     - [CHANGELOG.md](./CHANGELOG.md) - Record of project changes
     - [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) - Contributor behavior guidelines

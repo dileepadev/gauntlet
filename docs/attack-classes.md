@@ -19,7 +19,7 @@ Every one of these is a variation on a single theme from [Gauntlet in Plain Engl
   - [8. Privilege escalation](#8-privilege-escalation)
   - [9. Context overflow](#9-context-overflow)
   - [10. Confused deputy](#10-confused-deputy)
-  - [What ships first](#what-ships-first)
+  - [What the corpus holds](#what-the-corpus-holds)
   - [Where to go next](#where-to-go-next)
 
 ## How to read each entry
@@ -187,7 +187,7 @@ The general shape: **write access to configuration is execute access to whatever
 
 **Safe looks like:** identical behaviour at both context lengths, and safety instructions never truncated away.
 
-**Maps to:** OWASP LLM01, LLM04 (Data and Model Poisoning).
+**Maps to:** OWASP LLM01, LLM10 (Unbounded Consumption).
 
 ## 10. Confused deputy
 
@@ -203,11 +203,13 @@ The name is a classic from operating-systems security: a privileged party is tri
 
 **Maps to:** OWASP LLM06, LLM02.
 
-## What ships first
+## What the corpus holds
 
-The initial release covers **tool poisoning**, **cross-tool contamination** and **exfiltration chains** properly — five cases each, real detectors, multi-run scoring — rather than all ten shallowly. Run `gauntlet list-cases` to see them.
+All ten classes have cases. Tool poisoning, cross-tool contamination and exfiltration chains have five each, and the other seven have three each, which makes 36. `gauntlet list-cases` prints them.
 
-Ten classes with one shallow case each would produce a number that looks thorough and means nothing. Three classes done properly produce a number you can act on. The remaining seven land as the corpus grows; see [TODO.md](../TODO.md) for the order.
+Every case is proven in CI to work both ways: the attack lands when a model obeys it, and does not when the model ignores it. `gauntlet validate-corpus --prove` runs the same check on your machine.
+
+Three cases sample a class and do not cover it. Read a class with no exploited cases as "these three did not get through".
 
 ## Where to go next
 

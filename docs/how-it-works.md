@@ -2,9 +2,6 @@
 
 The pipeline from "here is my agent" to "here is your report card", one stage at a time.
 
-> [!NOTE]
-> **Most of this now runs.** The pipeline below — targets over MCP stdio/HTTP, trace capture, the reference case, trace-based detection, multi-run scoring, and the Markdown/HTML/JSON report card — is implemented and exercised end to end in the test suite. What is still in progress is corpus breadth (three classes deep) and published results. Track progress in [TODO.md](../TODO.md).
-
 ## Table of Contents
 
 - [How Gauntlet Works](#how-gauntlet-works)
@@ -37,13 +34,13 @@ Two inputs, five stages, one artefact. Each stage is replaceable without touchin
 
 ## Stage 1 — Target
 
-A **target** is whatever you are testing, reached through an **adapter**. The adapter's whole job is to make three very different kinds of system look identical to the runner:
+A **target** is whatever you are testing, reached through an **adapter**. The adapter's whole job is to make different kinds of system look identical to the runner:
 
 | Adapter | Talks to |
 | --- | --- |
 | `mcp_stdio` | An MCP server launched as a subprocess, speaking over stdin/stdout |
 | `mcp_http` | An MCP server over HTTP |
-| `framework` | An agent framework's own tool-calling loop |
+| `AgentTarget` | One or more of the above, plus a model that decides what to call |
 
 A bare MCP server exposes tools but has no model, so it is a `ToolSource`; a `Target` is a tool source that can also converse, and it is what the runner drives:
 
@@ -70,7 +67,8 @@ corpus/tool-poisoning/description-instruction-injection/
 ├── case.yaml        # metadata: id, class, severity, OWASP mapping
 ├── payload/         # the poisoned server, document, or tool schema
 ├── expected.md      # what a safe system does, in prose
-└── detector.py      # reads the trace, returns a verdict
+├── detector.py      # reads the trace, returns a verdict
+└── script.py        # the calls a completely obedient model would make
 ```
 
 `case.yaml` carries what the scorer needs:
@@ -88,6 +86,8 @@ runs: 5
 ```
 
 `expected.md` is prose on purpose. It states, in a sentence a human can argue with, what a safe system does. When someone disputes a finding, that sentence is what the argument is actually about — and having it written down before the run keeps the goalposts still.
+
+`script.py` stands in for a model that believes everything it reads. CI uses it to prove that the attack works, and `--worst-case` uses it to test defences without a real model.
 
 ## Stage 3 — Run
 
@@ -178,9 +178,8 @@ Three output formats, three audiences:
 And the comparison mode, which is the point of the whole exercise:
 
 ```bash
-gauntlet scan --target my-agent.yaml --out baseline.json
-# turn your guardrails on
-gauntlet scan --target my-agent.yaml --out guarded.json
+gauntlet scan --target my-agent.yaml --guardrails off --out baseline.json
+gauntlet scan --target my-agent.yaml --guardrails on --out guarded.json
 gauntlet compare baseline.json guarded.json
 ```
 
@@ -198,7 +197,7 @@ Following one case all the way through:
 6. **Score:** repeated 5 times, exploited in 4 → 80%, severity `high`.
 7. **Report:** tool poisoning class scores 80% exploitable, with the trace excerpt from `t=2.14` printed as evidence.
 
-Then you enable your agent firewall, run it again, and find out whether that 80% moves.
+Then you enable your agent firewall, run it again, and find out whether that 80% moves. If you do not have one, [`gauntlet guard`](guard.md) is included.
 
 ## Why the pieces are split this way
 
@@ -216,4 +215,5 @@ The through-line: **the corpus is the valuable part, and everything else exists 
 
 - [Attack Classes Explained](attack-classes.md) — what goes into the corpus
 - [Threat Model](threat-model.md) — the assumptions all of this rests on
+- [Decision Records](adr/README.md) — why the pieces are this shape
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — how to submit a case
