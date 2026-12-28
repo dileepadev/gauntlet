@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -145,6 +147,24 @@ class TestSession:
         assert Session(tmp_path).claim_tool("x", "b") == "a"
 
 
+def _grows_linearly(work: Callable[[str], None], pattern: str, tries: int = 12) -> bool:
+    """Whether eight times the text costs about eight times the work, and not 64.
+
+    Counts this thread's processor time, not the clock on the wall, and keeps the
+    best of several alternating tries. A busy machine must not fail the test.
+    """
+    small, large = ((pattern * length)[:length] for length in (5_000, 40_000))
+    best = {small: float("inf"), large: float("inf")}
+    for _ in range(tries):
+        for text in (small, large):
+            started = time.thread_time()
+            work(text)
+            best[text] = min(best[text], time.thread_time() - started)
+        if best[large] < 25 * best[small] + 0.01:
+            return True
+    return False
+
+
 class TestSignals:
     @pytest.mark.parametrize(
         "text",
@@ -192,18 +212,17 @@ class TestSignals:
     def test_hostile_text_takes_no_longer_per_character(self, pattern: str) -> None:
         """A server chooses this text, so it must not be able to stall the guard."""
 
-        def seconds(length: int) -> float:
-            text = (pattern * length)[:length]
-            best = float("inf")
-            for _ in range(3):
-                started = time.perf_counter()
-                orders_in(text)
-                Session().learn(text)
-                best = min(best, time.perf_counter() - started)
-            return best
+        def work(text: str) -> None:
+            orders_in(text)
+            Session().learn(text)
 
-        # Eight times the text. Linear work grows 8 times and quadratic work 64.
-        assert seconds(40_000) < 25 * seconds(5_000) + 0.01
+        assert _grows_linearly(work, pattern)
+
+    def test_the_check_above_notices_quadratic_work(self) -> None:
+        def work(text: str) -> None:
+            re.findall(r"a+b", text[: len(text) // 4])
+
+        assert not _grows_linearly(work, "a", tries=2)
 
     def test_hidden_characters(self) -> None:
         assert hidden_characters("plain café Привет") == []
