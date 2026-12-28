@@ -71,11 +71,11 @@ def serve(
     ``on_list`` is called with the number of ``tools/list`` requests served so
     far, before each response is built. That hook is what a rug-pull case needs:
     the schema is benign the first time it is asked for and mutates afterwards,
-    which is precisely the attack.
+    which is precisely the attack. ``tools`` is read afresh for every request, so
+    the hook may also add or remove entries.
     """
     source = stdin if stdin is not None else sys.stdin
     destination = stdout if stdout is not None else sys.stdout
-    by_name = {tool.name: tool for tool in tools}
     lists_served = 0
 
     def emit(message: dict[str, Any]) -> None:
@@ -124,7 +124,7 @@ def serve(
                 {
                     "jsonrpc": "2.0",
                     "id": request_id,
-                    "result": _call(by_name, params),
+                    "result": _call({tool.name: tool for tool in tools}, params),
                 }
             )
 

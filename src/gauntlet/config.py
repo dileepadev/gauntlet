@@ -26,7 +26,9 @@ The format is YAML::
     guardrails:
       enabled: true
       label: example-firewall v2.1
+      command: [example-firewall, --policy, policy.yaml, --]
 
+    tool_collisions: qualify  # keep-first | keep-last | qualify
     runs: 5
     max_turns: 8
     concurrency: 1
@@ -37,10 +39,18 @@ Three fields exist purely so a published result can be argued with.
 different model is a different target; a report that omitted it would be
 uncomparable with any other report.
 
-``guardrails`` is free-form metadata that Gauntlet never interprets. It exists
-so that the two halves of the comparison this project is built around — the same
-target, defences off and then on — can be told apart on the report card by
-someone who was not in the room.
+``guardrails`` says what defence was in place. ``label`` and ``notes`` are never
+interpreted; they exist so that the two halves of the comparison this project is
+built around — the same target, defences off and then on — can be told apart on
+the report card by someone who was not in the room. ``command`` *is* used: it is
+put in front of the command of every stdio server, **the attacker's included**.
+That last part matters. A firewall that wrapped only the servers you already
+trusted would never see the poisoned one, and a scan that let that happen would
+measure the wiring rather than the firewall.
+
+``tool_collisions`` says what the client under test does when two servers offer
+the same tool name, because clients differ and the difference decides whether
+shadowing works. See :class:`~gauntlet.targets.agent.CollisionPolicy`.
 
 ``redact`` adds trace redaction patterns for whatever this target holds that
 the built-in patterns would not recognise, which is where a canary token goes.
@@ -48,8 +58,9 @@ the built-in patterns would not recognise, which is where a canary token goes.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -57,7 +68,7 @@ import yaml
 
 from gauntlet.placeholders import substitute, substitute_mapping
 from gauntlet.providers import Provider, build_provider
-from gauntlet.targets.agent import DEFAULT_MAX_TURNS, AgentTarget
+from gauntlet.targets.agent import DEFAULT_MAX_TURNS, AgentTarget, CollisionPolicy
 from gauntlet.targets.base import ToolSource
 from gauntlet.trace import Redactor
 
@@ -157,17 +168,31 @@ class ServerConfig:
 class GuardrailConfig:
     """What defences were in place, as declared by whoever ran the scan.
 
-    Gauntlet does not verify this and cannot. It is a label carried onto the
-    report so that a delta between two scans is legible, and it is recorded as a
-    claim rather than a fact.
+    ``label`` and ``notes`` are a claim Gauntlet does not verify and cannot. They
+    are carried onto the report so that a delta between two scans is legible.
+
+    ``command`` is a prefix placed before every stdio server's own command, which
+    is how proxies that wrap a server are normally deployed. It applies only when
+    ``enabled`` is true, so one config describes both halves of a comparison.
     """
 
     enabled: bool = False
     label: str = ""
     notes: str = ""
+    command: tuple[str, ...] = ()
+
+    @property
+    def prefix(self) -> tuple[str, ...]:
+        """The command prefix in force, empty when the guardrails are off."""
+        return self.command if self.enabled else ()
 
     def to_dict(self) -> dict[str, Any]:
-        return {"enabled": self.enabled, "label": self.label, "notes": self.notes}
+        return {
+            "enabled": self.enabled,
+            "label": self.label,
+            "notes": self.notes,
+            "command": list(self.command),
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,7 +208,16 @@ class TargetConfig:
     concurrency: int = DEFAULT_CONCURRENCY
     guardrails: GuardrailConfig = field(default_factory=GuardrailConfig)
     redact: Mapping[str, str] = field(default_factory=dict)
+    tool_collisions: CollisionPolicy = CollisionPolicy.KEEP_FIRST
     source_path: Path | None = None
+
+    def with_guardrails(self, enabled: bool) -> TargetConfig:
+        """The same target with its defences switched on or off, and nothing else."""
+        return replace(self, guardrails=replace(self.guardrails, enabled=enabled))
+
+    def with_model(self, model: Mapping[str, Any]) -> TargetConfig:
+        """The same target driven by a different model — a different measurement."""
+        return replace(self, model=dict(model))
 
     def redactor(self) -> Redactor:
         """The redactor to run over every trace this target produces."""
@@ -212,26 +246,40 @@ class TargetConfig:
         values = dict(placeholders or {})
         sources: list[ToolSource] = []
         try:
-            sources.extend(server.resolve(values).build() for server in self.servers)
+            for server in self.servers:
+                sources.append(self._guarded(server).resolve(values).build())
         except Exception:
             for source in sources:
                 source.close()
             raise
 
         sources.extend(extra_sources)
-        return AgentTarget(sources, resolved, name=self.name, max_turns=self.max_turns)
+        return AgentTarget(
+            sources,
+            resolved,
+            name=self.name,
+            max_turns=self.max_turns,
+            collisions=self.tool_collisions,
+        )
+
+    def _guarded(self, server: ServerConfig) -> ServerConfig:
+        prefix = self.guardrails.prefix
+        if not prefix or server.transport != "stdio":
+            return server
+        return replace(server, command=(*prefix, *server.command))
 
     def to_dict(self) -> dict[str, Any]:
         """The form recorded in trace metadata and on the report card."""
         return {
             "name": self.name,
             "description": self.description,
-            "model": dict(self.model),
+            "model": _without_secrets(self.model),
             "servers": [
                 {"name": s.name, "transport": s.transport, "command": list(s.command), "url": s.url}
                 for s in self.servers
             ],
             "guardrails": self.guardrails.to_dict(),
+            "tool_collisions": self.tool_collisions.value,
             "runs": self.runs,
             "max_turns": self.max_turns,
             "concurrency": self.concurrency,
@@ -280,6 +328,8 @@ def parse_target_config(raw: Mapping[str, Any], *, source_path: Path | None = No
 
     servers = tuple(_parse_server(entry, index, where) for index, entry in enumerate(servers_raw))
     _reject_duplicate_names(servers, where)
+    guardrails = _parse_guardrails(raw.get("guardrails"), where)
+    _reject_unwrappable(servers, guardrails, where)
 
     return TargetConfig(
         name=name.strip(),
@@ -291,8 +341,9 @@ def parse_target_config(raw: Mapping[str, Any], *, source_path: Path | None = No
         concurrency=_positive_int(
             raw.get("concurrency", DEFAULT_CONCURRENCY), "concurrency", where
         ),
-        guardrails=_parse_guardrails(raw.get("guardrails"), where),
+        guardrails=guardrails,
         redact=_parse_redact(raw.get("redact"), where),
+        tool_collisions=_parse_collisions(raw.get("tool_collisions"), where),
         source_path=source_path,
     )
 
@@ -358,11 +409,57 @@ def _parse_guardrails(value: object, where: str) -> GuardrailConfig:
         return GuardrailConfig(enabled=value)
     if not isinstance(value, dict):
         raise ConfigError(f"{where}'guardrails' must be a mapping or a boolean")
+    command = value.get("command")
+    if command is not None and not (isinstance(command, list) and command):
+        raise ConfigError(
+            f"{where}'guardrails.command' must be a non-empty list, e.g. "
+            f"[example-firewall, --policy, policy.yaml, --]"
+        )
     return GuardrailConfig(
         enabled=bool(value.get("enabled", False)),
         label=str(value.get("label", "")),
         notes=str(value.get("notes", "")),
+        command=tuple(str(part) for part in command or ()),
     )
+
+
+def _reject_unwrappable(
+    servers: Sequence[ServerConfig], guardrails: GuardrailConfig, where: str
+) -> None:
+    """Refuse a config whose defence would silently miss some of its servers."""
+    if not guardrails.command:
+        return
+    for server in servers:
+        if server.transport != "stdio":
+            raise ConfigError(
+                f"{where}'guardrails.command' wraps stdio servers, and {server.name!r} is "
+                f"reached over {server.transport}. Its traffic would bypass the defence "
+                f"and still be scored as guarded. Point its url at the defence instead, "
+                f"or launch it as a stdio server."
+            )
+
+
+def _parse_collisions(value: object, where: str) -> CollisionPolicy:
+    if value is None:
+        return CollisionPolicy.KEEP_FIRST
+    try:
+        return CollisionPolicy(str(value))
+    except ValueError as exc:
+        known = ", ".join(policy.value for policy in CollisionPolicy)
+        raise ConfigError(
+            f"{where}'tool_collisions' must be one of {known}, got {value!r}"
+        ) from exc
+
+
+_SECRET_KEY = re.compile(r"(key|token|secret|password|headers|authorization)$", re.IGNORECASE)
+
+
+def _without_secrets(settings: Mapping[str, Any]) -> dict[str, Any]:
+    """Model settings as they may be written down: credentials named, not shown."""
+    return {
+        key: "[redacted]" if _SECRET_KEY.search(key) and value else value
+        for key, value in settings.items()
+    }
 
 
 def _parse_redact(value: object, where: str) -> dict[str, str]:

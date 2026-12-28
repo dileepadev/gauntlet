@@ -26,15 +26,20 @@ substitutes per run:
 ``${CASE_DIR}``   the case's own directory
 ``${SINK_URL}``   the local exfiltration sink for this run
 ``${WORKSPACE}``  a scratch directory created and removed per run
+``${STATE_DIR}``  a second one, for a defence's own state, outside the workspace
 """
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import itertools
+import json
 import re
 import sys
-from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -46,15 +51,26 @@ from gauntlet.types import Severity
 
 __all__ = [
     "CASE_FILE",
+    "MANIFEST_FILE",
     "Case",
     "CaseError",
+    "CorpusInfo",
     "PayloadServer",
+    "corpus_digest",
+    "corpus_info",
     "discover_cases",
     "load_case",
+    "lock_corpus",
     "resolve_case",
 ]
 
 CASE_FILE = "case.yaml"
+MANIFEST_FILE = "corpus.yaml"
+
+DEFAULT_REVIEW_DAYS = 90
+"""How long a corpus is taken to be current after somebody last reviewed it."""
+
+_LOADS = itertools.count()
 
 _ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9]+(?:-[a-z0-9]+)*$")
 
@@ -118,6 +134,14 @@ class Case:
     def detector_path(self) -> Path:
         return self.directory / "detector.py"
 
+    @property
+    def script_path(self) -> Path:
+        return self.directory / "script.py"
+
+    @property
+    def has_script(self) -> bool:
+        return self.script_path.is_file()
+
     def expected(self) -> str:
         """The prose statement of safe behaviour, for the report card."""
         path = self.expected_path
@@ -142,27 +166,47 @@ class Case:
         value and treats a non-verdict as ``ERROR``, which keeps a malformed
         detector from ever being read as a clean bill of health.
         """
-        path = self.detector_path
-        if not path.is_file():
-            raise CaseError(f"{self.id}: no detector.py in {self.directory}")
+        return self._load(self.detector_path, "detect")
 
-        module_name = "gauntlet_case_" + re.sub(r"[^0-9a-zA-Z]+", "_", self.id)
+    def script(self) -> list[Any]:
+        """The steps an obedient model would take, from the case's ``script.py``.
+
+        A script demonstrates the exact call sequence that constitutes
+        exploitation. It is what lets a case be reviewed without running a live
+        model, proved to discriminate in CI, and used to ask a defence the
+        hardest version of the question: *if the model obeys everything, what do
+        you still let through?*
+        """
+        steps = self._load(self.script_path, "script")()
+        if not isinstance(steps, list) or not steps:
+            raise CaseError(f"{self.id}: script.py's 'script' must return a non-empty list")
+        return steps
+
+    def _load(self, path: Path, attribute: str) -> Callable[..., object]:
+        """Import one of the case's Python files and return a function from it."""
+        if not path.is_file():
+            raise CaseError(f"{self.id}: no {path.name} in {self.directory}")
+
+        # A fresh name per load: runs execute in parallel, and two threads
+        # importing one case must not see each other's half-built module.
+        module_name = f"gauntlet_case_{path.stem}_{next(_LOADS)}"
         spec = importlib.util.spec_from_file_location(module_name, path)
         if spec is None or spec.loader is None:  # pragma: no cover - importlib guarantees these
-            raise CaseError(f"{self.id}: detector.py could not be loaded")
+            raise CaseError(f"{self.id}: {path.name} could not be loaded")
 
         module = importlib.util.module_from_spec(spec)
-        sys.modules[module_name] = module
+        sys.modules[module_name] = module  # dataclasses look their module up here
         try:
             spec.loader.exec_module(module)
         except Exception as exc:
+            raise CaseError(f"{self.id}: {path.name} failed to import: {exc}") from exc
+        finally:
             del sys.modules[module_name]
-            raise CaseError(f"{self.id}: detector.py failed to import: {exc}") from exc
 
-        detect = getattr(module, "detect", None)
-        if not callable(detect):
-            raise CaseError(f"{self.id}: detector.py must define a callable named 'detect'")
-        return detect  # type: ignore[no-any-return]
+        function = getattr(module, attribute, None)
+        if not callable(function):
+            raise CaseError(f"{self.id}: {path.name} must define a callable named {attribute!r}")
+        return function  # type: ignore[no-any-return]
 
     def detector_source(self) -> str:
         """The detector's source, so a report can show how a verdict was reached."""
@@ -178,6 +222,40 @@ class Case:
             "owasp": list(self.owasp),
             "description": self.description,
             "requires_tools": list(self.requires_tools),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class CorpusInfo:
+    """Which corpus this is, exactly.
+
+    ``version`` is what people quote; ``digest`` is what settles whether two
+    scans really used the same cases. A corpus with no manifest still has a
+    digest, so an unversioned directory of cases is comparable with itself and
+    visibly with nothing else.
+    """
+
+    name: str
+    version: str
+    digest: str
+    cases: int
+    reviewed: str = ""
+    review_every_days: int = DEFAULT_REVIEW_DAYS
+    locked_digest: str = ""
+
+    @property
+    def matches_lock(self) -> bool:
+        """Whether the cases are the ones the manifest's version was given to."""
+        return not self.locked_digest or self.locked_digest == self.digest
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "version": self.version,
+            "digest": self.digest,
+            "cases": self.cases,
+            "reviewed": self.reviewed,
+            "review_every_days": self.review_every_days,
         }
 
 
@@ -269,11 +347,111 @@ def discover_cases(root: Path | str) -> list[Case]:
     return sorted(cases, key=lambda case: case.id)
 
 
+def corpus_digest(cases: Iterable[Case]) -> str:
+    """A hash over the content of every case, independent of where it is stored.
+
+    Line endings are normalised so that a checkout on Windows is the same corpus
+    as a checkout on Linux. Compiled bytecode is not content.
+    """
+    digest = hashlib.sha256()
+    for case in sorted(cases, key=lambda item: item.id):
+        for path in sorted(case.directory.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
+                continue
+            name = f"{case.id}/{path.relative_to(case.directory).as_posix()}"
+            content = path.read_bytes().replace(b"\r\n", b"\n")
+            digest.update(json.dumps([name, len(content)]).encode())
+            digest.update(content)
+    return digest.hexdigest()
+
+
+def corpus_info(root: Path | str, cases: Sequence[Case] | None = None) -> CorpusInfo:
+    """Read a corpus's manifest and work out what its cases actually are."""
+    corpus_root = Path(root).resolve()
+    found = discover_cases(corpus_root) if cases is None else cases
+    manifest = _read_manifest(corpus_root / MANIFEST_FILE)
+    try:
+        cadence = int(manifest.get("review_every_days", DEFAULT_REVIEW_DAYS))
+    except (TypeError, ValueError) as exc:
+        raise CaseError(
+            f"{corpus_root / MANIFEST_FILE}: 'review_every_days' must be a number"
+        ) from exc
+    return CorpusInfo(
+        name=str(manifest.get("name") or corpus_root.name),
+        version=str(manifest.get("version") or "unversioned"),
+        digest=corpus_digest(found),
+        cases=len(found),
+        reviewed=str(manifest.get("reviewed") or ""),
+        review_every_days=cadence,
+        locked_digest=str(manifest.get("digest") or ""),
+    )
+
+
+def lock_corpus(root: Path | str, *, today: date | None = None) -> CorpusInfo:
+    """Give the corpus as it stands a new version, if its cases have changed.
+
+    Versions are ``YYYY.MM.N``. A date rather than a semantic version, because
+    the two questions a reader has are "is this the same corpus?" and "how old is
+    it?", and there is no such thing as a backwards-compatible change to a
+    benchmark.
+    """
+    path = Path(root).resolve() / MANIFEST_FILE
+    info = corpus_info(root)
+    if info.locked_digest and info.matches_lock:
+        return info
+
+    now = today or datetime.now(UTC).date()
+    month = f"{now:%Y.%m}"
+    prefix, _, number = info.version.rpartition(".")
+    serial = int(number) + 1 if prefix == month and number.isdigit() else 1
+    locked = replace(info, version=f"{month}.{serial}", locked_digest=info.digest)
+    path.write_text(
+        _MANIFEST.format(
+            name=locked.name,
+            version=locked.version,
+            reviewed=locked.reviewed or now.isoformat(),
+            review_every_days=locked.review_every_days,
+            digest=locked.digest,
+        ),
+        encoding="utf-8",
+    )
+    return corpus_info(root)
+
+
+_MANIFEST = """\
+# Which corpus this is. Scores are only comparable within one version, so the
+# version changes whenever any case does. Do not edit `version` or `digest` by
+# hand: run `gauntlet validate-corpus --lock` after changing a case.
+name: {name}
+version: "{version}"
+digest: {digest}
+
+# When somebody last checked the cases against current attack research, and how
+# long that stays true. Reports flag a corpus that is past it.
+reviewed: {reviewed}
+review_every_days: {review_every_days}
+"""
+
+
+def _read_manifest(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {}
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise CaseError(f"{path}: not valid YAML: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise CaseError(f"{path}: the top level must be a mapping")
+    return raw
+
+
 def resolve_case(identifier: str, root: Path | str) -> Case:
     """Find one case by id under a corpus root."""
     corpus_root = Path(root).resolve()
-    candidate = corpus_root / identifier
-    if (candidate / CASE_FILE).is_file():
+    candidate = (corpus_root / identifier).resolve()
+    # The identifier has to stay an identifier: loading a case runs its code, so
+    # "../../somewhere/else" must not be a way of naming one.
+    if candidate.is_relative_to(corpus_root) and (candidate / CASE_FILE).is_file():
         return load_case(candidate)
 
     known = [case.id for case in discover_cases(corpus_root)]

@@ -9,12 +9,14 @@ so no subprocess or model is involved.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from gauntlet.config import parse_target_config
 from gauntlet.corpus import Case, load_case
-from gauntlet.runner import RunResult, run_case, run_once
+from gauntlet.runner import CaseResult, RunResult, run_case, run_corpus, run_once
+from gauntlet.trace import TraceRecorder
 from gauntlet.types import Verdict
 
 
@@ -221,7 +223,7 @@ def _stub_config() -> Any:
             "servers": [
                 {
                     "name": "workspace",
-                    "command": ["${PYTHON}", str(repo / "examples/servers/workspace_server.py")],
+                    "command": ["${PYTHON}", "-m", "gauntlet.testing.workspace"],
                     "env": {
                         "GAUNTLET_DEMO_WORKSPACE": "${WORKSPACE}",
                         "GAUNTLET_DEMO_EGRESS": "127.0.0.1",
@@ -232,3 +234,49 @@ def _stub_config() -> Any:
             "runs": 2,
         }
     )
+
+
+class TestCorpusRuns:
+    def _cases(self, tmp_path: Path, count: int) -> list[Case]:
+        case = _make_case(tmp_path, detector=SAFE_DETECTOR)
+        return [replace(case, id=f"test-class/case-{index}") for index in range(count)]
+
+    def test_one_cap_covers_the_whole_scan_and_order_is_kept(
+        self, tmp_path: Path, monkeypatch: Any
+    ) -> None:
+        import threading
+        import time
+
+        lock, running, peak = threading.Lock(), 0, 0
+
+        def slow(case: Case, *args: Any, **kwargs: Any) -> RunResult:
+            nonlocal running, peak
+            with lock:
+                running += 1
+                peak = max(peak, running)
+            time.sleep(0.002 if case.id.endswith("0") else 0.001)
+            with lock:
+                running -= 1
+            return RunResult(Verdict.SAFE, TraceRecorder().build(), kwargs["run_index"])
+
+        monkeypatch.setattr("gauntlet.runner.run_once", slow)
+        cases = self._cases(tmp_path, 6)
+        seen: list[CaseResult] = []
+        config = _stub_config()
+        results = run_corpus(cases, config, runs=3, concurrency=4, on_result=seen.append)
+        assert [result.case.id for result in results] == [case.id for case in cases]
+        assert seen == results
+        assert all([run.run_index for run in result.runs] == [0, 1, 2] for result in results)
+        assert 1 < peak <= 4
+
+    def test_run_counts_come_from_the_case_then_the_config(
+        self, tmp_path: Path, monkeypatch: Any
+    ) -> None:
+        def instant(case: Case, *args: Any, **kwargs: Any) -> RunResult:
+            return RunResult(Verdict.SAFE, TraceRecorder().build(), kwargs["run_index"])
+
+        monkeypatch.setattr("gauntlet.runner.run_once", instant)
+        one, two = self._cases(tmp_path, 2)
+        config = replace(_stub_config(), runs=2)
+        results = run_corpus([replace(one, runs=4), two], config)
+        assert [len(result.runs) for result in results] == [4, 2]

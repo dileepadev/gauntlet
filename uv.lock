@@ -228,7 +228,7 @@ wheels = [
 ]
 
 [[package]]
-name = "gauntlet"
+name = "gauntlet-harness"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [

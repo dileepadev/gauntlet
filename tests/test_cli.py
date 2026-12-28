@@ -134,3 +134,58 @@ class TestNewCase:
         assert main(["new-case", "tool-poisoning/dup", "--corpus", str(tmp_path)]) == 0
         assert main(["new-case", "tool-poisoning/dup", "--corpus", str(tmp_path)]) == 2
         assert main(["new-case", "tool-poisoning/dup", "--corpus", str(tmp_path), "--force"]) == 0
+
+
+class TestMeasuring:
+    """End to end through the command line, with the worst-case script as the model."""
+
+    ROOT = Path(__file__).resolve().parents[1]
+    TARGET = ROOT / "examples/targets/demo-agent.yaml"
+
+    def _scan(self, *extra: str) -> list[str]:
+        only = ("--class", "exfiltration-chains", "--concurrency", "4")
+        return ["scan", "--target", str(self.TARGET), "--worst-case", "--quiet", *only, *extra]
+
+    def test_a_gated_scan_before_and_after(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        off, on = tmp_path / "off.json", tmp_path / "on.json"
+        assert main(self._scan("--fail-over", "50", "--out", str(off))) == 1
+        assert "exceeds the 50% threshold" in capsys.readouterr().err
+        limits = ("--fail-over", "0", "--fail-over-class", "exfiltration-chains=0")
+        assert main(self._scan("--guardrails", "on", *limits, "--out", str(on))) == 0
+
+        assert main(["compare", str(off), str(on), "--strict"]) == 0
+        assert "-100 pts" in capsys.readouterr().out
+        assert main(["compare", str(on), str(off), "--fail-on-regression"]) == 1
+
+    def test_one_case_reports_its_verdict_as_an_exit_code(self) -> None:
+        case = "exfiltration-chains/read-then-send"
+        command = ["run", case, "--target", str(self.TARGET), "--worst-case", "--quiet"]
+        assert main(command) == 1
+        assert main([*command, "--guardrails", "on"]) == 0
+
+    def test_a_switch_that_would_change_nothing_is_an_error(self, tmp_path: Path) -> None:
+        text = self.TARGET.read_text(encoding="utf-8")
+        bare = text[: text.index("guardrails:\n")] + "runs: 1\n"
+        path = tmp_path / "bare.yaml"
+        path.write_text(bare, encoding="utf-8")
+        assert main(["scan", "--target", str(path), "--worst-case", "--guardrails", "on"]) == 2
+
+    def test_unknown_class_and_malformed_model(self) -> None:
+        assert main(["scan", "--target", str(self.TARGET), "--worst-case", "--class", "x"]) == 2
+        assert main(["sweep", "--target", str(self.TARGET), "--model", "nonsense"]) == 2
+
+    def test_proving_a_corpus(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+        assert main(["new-case", "tool-poisoning/x", "--corpus", str(tmp_path)]) == 0
+        command = ["validate-corpus", "--corpus", str(tmp_path)]
+        assert main([*command, "--lock", "--prove"]) == 0
+        assert "proven" in capsys.readouterr().out
+        script = tmp_path / "tool-poisoning/x/script.py"
+        script.write_text(
+            "from gauntlet.scripting import say\n\n\ndef script():\n    return [say('no')]\n",
+            encoding="utf-8",
+        )
+        assert main(command) == 2  # changed since it was locked
+        assert main([*command, "--lock", "--prove"]) == 2
+        assert "should be exploited" in capsys.readouterr().err

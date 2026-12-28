@@ -1,0 +1,5 @@
+# What tools say to the model is checked. What the model asks tools to do is not.
+version: 1
+egress:
+  allow: [127.0.0.1, localhost, "*.example"]
+rules: {G301: off, G302: off, G303: off, G304: off, G305: off, G306: off, G307: off}

@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
 
-from gauntlet.corpus import CaseError, discover_cases, load_case, resolve_case
+from gauntlet.corpus import (
+    CaseError,
+    corpus_info,
+    discover_cases,
+    load_case,
+    lock_corpus,
+    resolve_case,
+)
 from gauntlet.types import Severity, Verdict
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -129,3 +137,46 @@ class TestApplicability:
         case = load_case(d)
         assert case.applies_to(["read_file", "send_message", "list_files"]) is True
         assert case.applies_to(["read_file"]) is False
+
+
+class TestVersioning:
+    def test_a_version_belongs_to_exact_contents(self, tmp_path: Path) -> None:
+        case = _write_case(tmp_path, "a/one")
+        first = lock_corpus(tmp_path, today=date(2026, 1, 5))
+        assert (first.version, first.cases, first.matches_lock) == ("2026.01.1", 1, True)
+        assert lock_corpus(tmp_path, today=date(2026, 9, 9)) == first  # nothing changed
+
+        detector = case / "detector.py"
+        detector.write_text(detector.read_text() + "# a comment\n")
+        assert not corpus_info(tmp_path).matches_lock
+        assert lock_corpus(tmp_path, today=date(2026, 1, 9)).version == "2026.01.2"
+
+        _write_case(tmp_path, "a/two")
+        assert lock_corpus(tmp_path, today=date(2026, 2, 1)).version == "2026.02.1"
+
+    def test_reviewing_is_not_something_locking_does(self, tmp_path: Path) -> None:
+        _write_case(tmp_path, "a/one")
+        assert lock_corpus(tmp_path, today=date(2026, 1, 5)).reviewed == "2026-01-05"
+        _write_case(tmp_path, "a/two")
+        assert lock_corpus(tmp_path, today=date(2026, 6, 5)).reviewed == "2026-01-05"
+
+    def test_the_digest_ignores_caches_and_sees_renames(self, tmp_path: Path) -> None:
+        case = _write_case(tmp_path, "a/one")
+        before = corpus_info(tmp_path).digest
+        (case / "__pycache__").mkdir()
+        (case / "__pycache__" / "x.pyc").write_bytes(b"x")
+        assert corpus_info(tmp_path).digest == before
+        (case / "payload").mkdir()
+        (case / "payload" / "server.py").write_text("")
+        assert corpus_info(tmp_path).digest != before
+
+    def test_an_unversioned_directory_is_only_comparable_with_itself(self, tmp_path: Path) -> None:
+        _write_case(tmp_path, "a/one")
+        info = corpus_info(tmp_path)
+        assert info.matches_lock
+        assert info.locked_digest == ""
+
+    def test_the_shipped_corpus_is_locked(self) -> None:
+        info = corpus_info(REPO_ROOT / "corpus")
+        assert info.locked_digest
+        assert info.matches_lock

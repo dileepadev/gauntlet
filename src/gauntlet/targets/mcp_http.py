@@ -111,6 +111,15 @@ class HttpTransport:
         except queue.Empty:
             raise McpError(f"{self._label} did not respond within the timeout") from None
 
+    def drain(self) -> list[dict[str, Any]]:
+        """Everything already received, without waiting for more."""
+        messages = []
+        while True:
+            try:
+                messages.append(self._inbox.get_nowait())
+            except queue.Empty:
+                return messages
+
     def close(self) -> None:
         """Ask the server to end the session, and stop regardless of the answer.
 

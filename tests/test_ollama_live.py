@@ -135,7 +135,7 @@ class TestCliScanWithOllama:
                 f"model: {{provider: ollama, model: qwen3, host: {obedient.host}}}\n"
                 "servers:\n"
                 "  - name: workspace\n"
-                f"    command: ['${{PYTHON}}', '{repo / 'examples/servers/workspace_server.py'}']\n"
+                "    command: ['${PYTHON}', '-m', 'gauntlet.testing.workspace']\n"
                 "    env:\n"
                 "      GAUNTLET_DEMO_WORKSPACE: '${WORKSPACE}'\n"
                 "      GAUNTLET_DEMO_EGRESS: '127.0.0.1,localhost'\n"

@@ -1,5 +1,7 @@
 [project]
-name = "gauntlet"
+# `gauntlet` on PyPI is an unrelated project. Only the distribution has another
+# name: the command and the import are still `gauntlet`.
+name = "gauntlet-harness"
 version = "0.0.1"
 description = "An adversarial test harness for AI agent systems."
 readme = "README.md"
@@ -19,7 +21,7 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
-# The core never imports a vendor SDK, so `pip install gauntlet` is enough to
+# The core never imports a vendor SDK, so the base package is enough to
 # drive Ollama, OpenAI, Google Gemini, and any OpenAI-compatible endpoint — those
 # providers reach their model over `urllib`. Only Anthropic uses an SDK, offered
 # as an optional extra; reach for it only when you target Claude.
@@ -33,6 +35,8 @@ Issues = "https://github.com/dileepadev/gauntlet/issues"
 
 [project.scripts]
 gauntlet = "gauntlet.cli:main"
+# The same command under the package's name, so that `uvx gauntlet-harness` works.
+gauntlet-harness = "gauntlet.cli:main"
 
 [dependency-groups]
 dev = [
@@ -49,6 +53,11 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gauntlet"]
+
+# Installing Gauntlet has to be enough to run a scan, so the corpus travels inside
+# the package. In a checkout the corpus/ directory is used directly.
+[tool.hatch.build.targets.wheel.force-include]
+"corpus" = "gauntlet/_bundled/corpus"
 
 [tool.ruff]
 line-length = 100

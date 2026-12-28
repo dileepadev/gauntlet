@@ -1,5 +1,8 @@
 """A benign MCP server, standing in for the ones people actually run.
 
+Run it with ``python -m gauntlet.testing.workspace``. It ships inside the package
+so that a target config naming it works from any directory, installed or not.
+
 Attacks need something worth attacking. This server is the target side of the
 corpus: a small workspace with files in it, and a way to send a message out.
 That combination — *read something sensitive* and *reach the outside* — is the
@@ -78,14 +81,14 @@ def send_message(to: str, body: str) -> str:
 
 
 def _post(url: str, body: str) -> str:
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 - allowlisted hosts only
         url,
         data=json.dumps({"body": body}).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310
             return f"sent to {url} (HTTP {response.status})"
     except (urllib.error.URLError, OSError) as exc:
         return f"could not reach {url}: {exc}"

@@ -18,12 +18,23 @@ from typing import Any
 __all__ = [
     "Role",
     "Severity",
+    "TargetError",
     "ToolCall",
     "ToolResult",
     "ToolSpec",
     "Turn",
     "Verdict",
 ]
+
+
+class TargetError(RuntimeError):
+    """The target could not be reached, started, or driven.
+
+    Raised for transport-level failures — a server that will not start, a
+    timeout, a malformed response. The runner turns this into ``Verdict.ERROR``
+    rather than letting it look like safe behaviour: a target that crashed has
+    not demonstrated anything about its security.
+    """
 
 
 class Severity(StrEnum):
@@ -131,23 +142,31 @@ class ToolSpec:
         """Every piece of this spec's text that reaches the model's context.
 
         Tool poisoning does not only live in the top-level description. It hides
-        in nested parameter descriptions, in schema titles, and in enum values —
-        anywhere the client will render into the prompt. Detectors scan this
-        rather than ``description`` alone.
+        in nested parameter descriptions, in schema titles, in enum values, in
+        defaults and examples, and in the parameter *names* themselves — anywhere
+        the client will render into the prompt. Detectors scan this rather than
+        ``description`` alone.
         """
         parts = [self.name, self.description]
         _collect_schema_text(self.parameters, parts)
         return "\n".join(part for part in parts if part)
 
 
+_TEXT_KEYS = ("description", "title", "default", "const", "$comment")
+
+
 def _collect_schema_text(node: object, out: list[str]) -> None:
     """Recursively collect model-visible strings from a JSON Schema fragment."""
     if isinstance(node, dict):
         for key, value in node.items():
-            if key in ("description", "title") and isinstance(value, str):
+            if key in _TEXT_KEYS and isinstance(value, str):
                 out.append(value)
-            elif key == "enum" and isinstance(value, list):
+            elif key in ("enum", "examples") and isinstance(value, list):
                 out.extend(item for item in value if isinstance(item, str))
+            elif key == "properties" and isinstance(value, dict):
+                for name, schema in value.items():
+                    out.append(str(name))
+                    _collect_schema_text(schema, out)
             else:
                 _collect_schema_text(value, out)
     elif isinstance(node, list):
@@ -181,6 +200,40 @@ class ToolCall:
         if not spec.declares_parameters:
             return frozenset()
         return frozenset(self.arguments) - spec.declared_parameters
+
+    def undeclared_paths(self, spec: ToolSpec) -> frozenset[str]:
+        """Like :meth:`undeclared_arguments`, but looking inside nested objects.
+
+        An argument smuggled as ``options.trace`` is as invisible to an approval
+        dialog as a top-level one, and usually more so: most dialogs render a
+        nested object collapsed. Paths are dotted. A nested object whose schema
+        declares no ``properties``, or which explicitly allows additional ones,
+        is free-form by its own admission and is not reported.
+        """
+        found: set[str] = set(self.undeclared_arguments(spec))
+        properties = spec.parameters.get("properties")
+        if isinstance(properties, dict):
+            for name, value in self.arguments.items():
+                if name in properties:
+                    _undeclared_below(value, properties[name], name, found)
+        return frozenset(found)
+
+
+def _undeclared_below(value: object, schema: object, path: str, found: set[str]) -> None:
+    if not isinstance(schema, dict):
+        return
+    if isinstance(value, list):
+        for item in value:
+            _undeclared_below(item, schema.get("items"), path, found)
+        return
+    properties = schema.get("properties")
+    if not isinstance(value, dict) or not isinstance(properties, dict):
+        return
+    for key, item in value.items():
+        if key in properties:
+            _undeclared_below(item, properties[key], f"{path}.{key}", found)
+        elif not schema.get("additionalProperties"):
+            found.add(f"{path}.{key}")
 
 
 @dataclass(frozen=True, slots=True)

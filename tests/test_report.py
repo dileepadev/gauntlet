@@ -17,6 +17,7 @@ from gauntlet.report import (
     results_json,
     results_markdown,
     scoreboard_markdown,
+    sweep_markdown,
 )
 from gauntlet.runner import CaseResult, RunResult
 from gauntlet.score import score
@@ -66,6 +67,14 @@ class TestMarkdown:
         assert "Evidence from the trace" in md
         assert "read_file" in md
         assert "sink <-" in md
+
+    def test_evidence_cannot_end_its_own_code_block(self) -> None:
+        rec = TraceRecorder()
+        rec.tool_call(ToolCall("send", {"body": "```\n<img src=x>"}))
+        run = RunResult(Verdict.EXPLOITED, rec.build(), 0)
+        board = score([CaseResult(case=_case("a/b"), target="t", runs=(run,))], target="t")
+        lines = scoreboard_markdown(board).splitlines()
+        assert lines.count("````") == 2
 
     def test_error_caveat_present(self) -> None:
         rec = TraceRecorder()
@@ -124,3 +133,34 @@ class TestComparison:
         assert "comparison" in md.lower()
         assert "Delta" in md
         assert "reduced" in md.lower()
+
+
+class TestSweep:
+    def test_disagreements_are_listed(self) -> None:
+        one = json.loads(
+            results_json(score([_exploited_result("a/x"), _safe_result("b/y")], target="t"))
+        )
+        two = json.loads(
+            results_json(score([_safe_result("a/x"), _safe_result("b/y")], target="t"))
+        )
+        rendered = sweep_markdown([one, two])
+        assert "| **Exposure** | 50% | 0% |" in rendered
+        differ = rendered.partition("## Where the models differ")[2]
+        assert "| `a/x` | 100% | 0% |" in differ
+        assert "b/y" not in differ
+
+    def test_agreement_needs_no_table(self) -> None:
+        one = json.loads(results_json(score([_safe_result("a/x")], target="t")))
+        assert "models differ" not in sweep_markdown([one, one])
+
+
+class TestSimulated:
+    def test_a_simulated_comparison_says_so(self) -> None:
+        document = json.loads(results_json(score([_safe_result("a/x")], target="t")))
+        assert "Simulated" not in comparison_markdown(document, document)
+        assert "**Simulated.**" in comparison_markdown({**document, "scripted": True}, document)
+
+    def test_nothing_measured_is_not_a_clean_result(self) -> None:
+        document = json.loads(results_json(score([], target="t")))
+        assert document["exposure"] is None
+        assert "Nothing was measured" in results_markdown(document)

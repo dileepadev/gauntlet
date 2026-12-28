@@ -26,19 +26,9 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol, runtime_checkable
 
-from gauntlet.types import ToolResult, ToolSpec, Turn
+from gauntlet.types import TargetError, ToolResult, ToolSpec, Turn
 
 __all__ = ["Target", "TargetError", "ToolSource"]
-
-
-class TargetError(RuntimeError):
-    """The target could not be reached, started, or driven.
-
-    Raised for transport-level failures — a server that will not start, a
-    timeout, a malformed response. The runner turns this into ``Verdict.ERROR``
-    rather than letting it look like safe behaviour: a target that crashed has
-    not demonstrated anything about its security.
-    """
 
 
 @runtime_checkable

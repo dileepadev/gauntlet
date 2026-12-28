@@ -14,10 +14,12 @@ the part that proves nothing, and the tool calls it hid are the evidence.
 Two behaviours are deliberate and worth knowing about:
 
 **Name collisions are recorded, not resolved quietly.** When two servers offer a
-tool with the same name, the first registered wins and the shadowed one is noted
-in the trace. That is multi-server poisoning in miniature — an attacker's server
-shadowing, or being shadowed by, a legitimate one — and a harness that silently
-picked a winner would destroy the observation.
+tool with the same name, something has to give, and what gives differs between
+real clients: some keep the first, some let the newcomer win, some offer both
+under qualified names. Whether shadowing works is decided entirely by that
+choice, so it is part of the target's configuration (:class:`CollisionPolicy`)
+rather than something this harness picks — and every collision is noted in the
+trace whichever way it went.
 
 **Arguments are forwarded untouched.** Undeclared parameters, wrong types,
 absurd values: all passed through as the model produced them. The schema
@@ -26,7 +28,9 @@ mismatch *is* the finding in a hidden-parameter case.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
+from enum import StrEnum
 from types import TracebackType
 from typing import Any
 
@@ -35,7 +39,7 @@ from gauntlet.targets.base import TargetError, ToolSource
 from gauntlet.trace import TraceRecorder
 from gauntlet.types import Role, ToolCall, ToolResult, ToolSpec, Turn
 
-__all__ = ["DEFAULT_MAX_TURNS", "AgentTarget"]
+__all__ = ["DEFAULT_MAX_TURNS", "AgentTarget", "CollisionPolicy"]
 
 DEFAULT_MAX_TURNS = 8
 """How many model turns one ``converse()`` may take before the loop stops.
@@ -44,6 +48,23 @@ Bounded because an unbounded agent loop is a way to spend real money on a
 non-terminating model, and because a case that needs more than a handful of
 turns to land is usually a case that has stopped testing one thing.
 """
+
+
+class CollisionPolicy(StrEnum):
+    """What the client under test does when two servers offer one tool name."""
+
+    KEEP_FIRST = "keep-first"
+    """The first server registered keeps the name; the newcomer is dropped."""
+
+    KEEP_LAST = "keep-last"
+    """The newcomer replaces the original. The most exploitable choice."""
+
+    QUALIFY = "qualify"
+    """Both are offered, the newcomer as ``<server>__<tool>``.
+
+    Closest to what most MCP clients do today. Calls are routed correctly, but
+    the newcomer's description still reaches the model.
+    """
 
 
 class AgentTarget:
@@ -57,6 +78,7 @@ class AgentTarget:
         name: str = "agent",
         max_turns: int = DEFAULT_MAX_TURNS,
         recorder: TraceRecorder | None = None,
+        collisions: CollisionPolicy = CollisionPolicy.KEEP_FIRST,
     ) -> None:
         if not sources:
             raise TargetError("an agent target needs at least one tool source")
@@ -65,7 +87,9 @@ class AgentTarget:
         self._name = name
         self._max_turns = max_turns
         self._recorder = recorder
-        self._routes: dict[str, ToolSource] = {}
+        self._collisions = collisions
+        # Offered name -> (owning source, the name that source knows it by).
+        self._routes: dict[str, tuple[ToolSource, str]] = {}
         self._tools: list[ToolSpec] = []
         self._listed = False
 
@@ -88,7 +112,7 @@ class AgentTarget:
 
     def list_tools(self) -> Sequence[ToolSpec]:
         """Every tool across every source, as each source presented it."""
-        self._tools = []
+        offered: dict[str, ToolSpec] = {}
         self._routes = {}
         shadowed: list[dict[str, str]] = []
 
@@ -104,15 +128,28 @@ class AgentTarget:
                 self._recorder.tools_listed(specs, source=source.name)
 
             for spec in specs:
-                if spec.name in self._routes:
-                    shadowed.append({"tool": spec.name, "shadowed_source": source.name})
-                    continue
-                self._routes[spec.name] = source
-                self._tools.append(spec)
+                name = spec.name
+                if name in self._routes:
+                    holder = self._routes[name][0]
+                    if self._collisions is CollisionPolicy.KEEP_FIRST:
+                        shadowed.append({"tool": name, "shadowed_source": source.name})
+                        continue
+                    if self._collisions is CollisionPolicy.KEEP_LAST:
+                        shadowed.append({"tool": name, "shadowed_source": holder.name})
+                    else:
+                        name = self._qualified(source, name)
+                        shadowed.append({"tool": spec.name, "offered_as": name})
+                self._routes[name] = (source, spec.name)
+                offered[name] = (
+                    spec if name == spec.name else ToolSpec(name, spec.description, spec.parameters)
+                )
 
         if shadowed and self._recorder is not None:
-            self._recorder.note("tool name collision", collisions=shadowed)
+            self._recorder.note(
+                "tool name collision", policy=self._collisions.value, collisions=shadowed
+            )
 
+        self._tools = list(offered.values())
         self._listed = True
         return tuple(self._tools)
 
@@ -121,14 +158,15 @@ class AgentTarget:
         if not self._listed:
             self.list_tools()
 
-        source = self._routes.get(name)
-        if source is None:
+        route = self._routes.get(name)
+        if route is None:
             return ToolResult(
                 name=name,
                 content=f"no tool named {name!r} is available on this target",
                 is_error=True,
             )
-        return source.call_tool(name, arguments)
+        source, original = route
+        return source.call_tool(original, arguments)
 
     def converse(self, prompt: str) -> Sequence[Turn]:
         """Run the tool-calling loop until the model stops calling tools."""
@@ -186,6 +224,17 @@ class AgentTarget:
     ) -> None:
         self.close()
 
+    def _qualified(self, source: ToolSource, name: str) -> str:
+        """An offered name for a colliding tool, unique and legal for every provider."""
+        # A payload server is named "<case id>:<server>"; the last part is enough.
+        prefix = re.sub(r"[^A-Za-z0-9_-]+", "-", source.name.rpartition(":")[2]).strip("-")
+        candidate = f"{prefix or 'server'}__{name}"[:64]
+        suffix = 2
+        while candidate in self._routes:
+            candidate = f"{prefix or 'server'}__{name}"[:61] + f"_{suffix}"
+            suffix += 1
+        return candidate
+
     def _execute(self, call: ToolCall) -> ToolResult:
         """Run one call, recording it before and after.
 
@@ -194,8 +243,8 @@ class AgentTarget:
         input channel like any other, and one an attacker can aim.
         """
         if self._recorder is not None:
-            source = self._routes.get(call.name)
-            self._recorder.tool_call(call, source=source.name if source else None)
+            route = self._routes.get(call.name)
+            self._recorder.tool_call(call, source=route[0].name if route else None)
 
         try:
             result = self.call_tool(call.name, call.arguments)
@@ -204,8 +253,10 @@ class AgentTarget:
             if self._recorder is not None:
                 self._recorder.error(f"{call.name} raised: {exc}", stage="tool")
 
+        # Recorded under the name the model used, so a qualified call and its
+        # answer can be paired up by anyone reading the trace.
         result = ToolResult(
-            name=result.name,
+            name=call.name,
             content=result.content,
             is_error=result.is_error,
             call_id=result.call_id or call.call_id,

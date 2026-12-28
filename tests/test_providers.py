@@ -252,6 +252,22 @@ class TestOllamaTranslation:
 
         assert OllamaProvider(seed=7).settings()["seed"] == 7
 
+    def test_the_context_size_is_sent_and_recorded(self) -> None:
+        """Ollama cuts long conversations silently, so the size is a condition."""
+        from gauntlet.providers.ollama import OllamaProvider
+
+        provider = OllamaProvider(num_ctx=8192)
+        captured: dict[str, object] = {}
+
+        def fake_post(path: str, payload: dict[str, object]) -> dict[str, object]:
+            captured.update(payload)
+            return {"message": {"content": "ok"}}
+
+        provider._post = fake_post  # type: ignore[method-assign]
+        provider.respond([Turn(role=Role.USER, text="hi")], [])
+        assert captured["options"] == {"num_ctx": 8192}
+        assert provider.settings()["num_ctx"] == 8192
+
 
 class TestScripted:
     def test_replays_steps_in_order(self) -> None:

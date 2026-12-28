@@ -8,7 +8,7 @@ most of the ecosystem — which is exactly the leverage a test harness wants, si
 a corpus is only interesting if it can be pointed at what people actually run.
 
 It is reached with :mod:`urllib` rather than the ``openai`` SDK, on purpose: the
-zero-dependency path keeps ``pip install gauntlet`` enough to start, and the one
+zero-dependency path keeps the base package enough to start, and the one
 endpoint used here is small and has been stable for years.
 
 The load-bearing discipline, shared with every provider: **tool calls are passed

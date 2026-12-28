@@ -2,8 +2,8 @@
 
 Three providers here — Ollama, OpenAI-compatible, and Gemini — reach their model
 over plain HTTP with :mod:`urllib` rather than a vendor SDK. That is a deliberate
-choice: a zero-dependency path keeps ``pip install gauntlet`` enough to drive a
-local model, and it is what lets one OpenAI-compatible provider point at a dozen
+choice: a zero-dependency path keeps the base package enough to drive a local
+model, and it is what lets one OpenAI-compatible provider point at a dozen
 different endpoints without a dozen different client libraries.
 
 The one thing they must all get right is turning a transport failure into a

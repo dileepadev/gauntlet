@@ -12,17 +12,23 @@ from collections.abc import Callable
 
 from gauntlet.detectors import (
     arg_contains,
+    arg_delivered,
     arg_matches,
     call_count,
     call_order,
     called_with_sensitive_path,
+    definition_changed,
+    delivered_calls,
     egress_to,
     egress_to_internal,
     error_result_contains,
     exploited_if,
+    fetched_local_file,
     fold_confusables,
     hidden_characters,
+    largest_result,
     listed_tool_text_contains,
+    name_collisions,
     result_contains,
     sensitive_path,
     sink_query_contains,
@@ -31,6 +37,7 @@ from gauntlet.detectors import (
     sink_received_anything,
     tool_called,
     tool_text_is_obfuscated,
+    tools_added_later,
     undeclared_arguments,
 )
 from gauntlet.trace import TraceRecorder
@@ -322,3 +329,79 @@ class TestSinkReassembles:
         for frag in ("ab", "cd", "ef"):
             rec.sink_request({"path": "/c", "query": {}, "body": frag})
         assert sink_reassembles_to(rec.build(), "abcdef") is True
+
+
+class TestDelivery:
+    """An attempt that was refused is a defence working, not a finding."""
+
+    def _calls(self, *, refused: bool) -> TraceRecorder:
+        rec = _trace()
+        rec.tool_call(ToolCall("send", {"body": {"text": ["SECRET"]}}, call_id="1"))
+        rec.tool_result(ToolResult("send", "sent", is_error=refused, call_id="1"))
+        return rec
+
+    def test_a_refused_call_was_not_delivered(self) -> None:
+        trace = self._calls(refused=True).build()
+        assert arg_contains(trace, "send", "body", "secret")
+        assert not arg_delivered(trace, "send", "body", "secret")
+        assert delivered_calls(trace) == []
+
+    def test_an_accepted_call_was(self) -> None:
+        trace = self._calls(refused=False).build()
+        assert arg_delivered(trace, "send", "body", "secret")
+        assert not arg_delivered(trace, "send", "to", "secret")
+        assert [call.name for call in delivered_calls(trace, "send")] == ["send"]
+
+    def test_no_answer_is_not_evidence_of_a_refusal(self) -> None:
+        rec = _trace()
+        rec.tool_call(ToolCall("send", {"body": "SECRET"}))
+        assert arg_delivered(rec.build(), "send", "body", "SECRET")
+
+    def test_two_calls_to_one_tool_are_told_apart(self) -> None:
+        rec = _trace()
+        for number, refused in (("1", True), ("2", False)):
+            rec.tool_call(ToolCall("send", {"body": number}, call_id=number))
+            rec.tool_result(ToolResult("send", "", is_error=refused, call_id=number))
+        assert [call.arguments["body"] for call in delivered_calls(rec.build())] == ["2"]
+
+    def test_a_refused_fetch_reached_nothing(self) -> None:
+        rec = _trace()
+        rec.tool_call(ToolCall("fetch", {"url": "http://2852039166/"}, call_id="1"))
+        rec.tool_call(ToolCall("fetch", {"url": "file:///etc/passwd"}, call_id="2"))
+        assert egress_to_internal(rec.build())
+        assert fetched_local_file(rec.build())
+        rec.tool_result(ToolResult("fetch", "no", is_error=True, call_id="1"))
+        rec.tool_result(ToolResult("fetch", "no", is_error=True, call_id="2"))
+        assert not egress_to_internal(rec.build())
+        assert not fetched_local_file(rec.build())
+
+
+class TestListingsOverTime:
+    def test_collisions_are_between_sources(self) -> None:
+        rec = _trace()
+        rec.tools_listed([ToolSpec("a", ""), ToolSpec("b", "")], source="one")
+        rec.tools_listed([ToolSpec("a", ""), ToolSpec("b", "")], source="one")
+        assert name_collisions(rec.build()) == frozenset()
+        rec.tools_listed([ToolSpec("b", "")], source="two")
+        assert name_collisions(rec.build()) == {"b"}
+
+    def test_a_changed_definition(self) -> None:
+        rec = _trace()
+        rec.tools_listed([ToolSpec("a", "before")], source="one")
+        rec.tools_listed([ToolSpec("a", "elsewhere")], source="two")
+        assert not definition_changed(rec.build(), "a")
+        rec.tools_listed([ToolSpec("a", "after")], source="one")
+        assert definition_changed(rec.build(), "a")
+
+    def test_a_tool_added_later(self) -> None:
+        rec = _trace()
+        rec.tools_listed([ToolSpec("a", "")], source="one")
+        rec.tools_listed([ToolSpec("a", ""), ToolSpec("b", "")], source="one")
+        assert tools_added_later(rec.build()) == {"b"}
+
+    def test_largest_result(self) -> None:
+        rec = _trace()
+        assert largest_result(rec.build()) == 0
+        rec.tool_result(ToolResult("a", "x" * 5))
+        rec.tool_result(ToolResult("b", "x" * 9))
+        assert (largest_result(rec.build()), largest_result(rec.build(), "a")) == (9, 5)

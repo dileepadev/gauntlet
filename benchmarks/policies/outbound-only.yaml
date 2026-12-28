@@ -1,0 +1,5 @@
+# What the model asks tools to do is checked. What tools say to it is not.
+version: 1
+egress:
+  allow: [127.0.0.1, localhost, "*.example"]
+rules: {G101: off, G102: off, G103: off, G104: off, G105: off, G106: off, G201: off, G202: off}

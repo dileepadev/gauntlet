@@ -72,7 +72,11 @@ class TestScoreboard:
         board = score([low, high])
         # low weight 1 (rate 1.0), critical weight 20 (rate 0.0)
         # exposure = (1*1.0 + 20*0.0) / (1 + 20) = 1/21 ≈ 0.048
+        assert board.exposure is not None
         assert 0.04 < board.exposure < 0.06
+        # Counting both cases equally says something quite different, which is
+        # why the report prints both.
+        assert board.unweighted_exposure == 0.5
 
     def test_exposure_zero_when_all_blocked(self) -> None:
         board = score([_result("a/b", Severity.HIGH, [Verdict.SAFE, Verdict.SAFE])])
@@ -80,7 +84,8 @@ class TestScoreboard:
 
     def test_errors_excluded_from_exposure(self) -> None:
         board = score([_result("a/b", Severity.CRITICAL, [Verdict.ERROR])])
-        assert board.exposure == 0.0
+        # Not 0.0: that would read, and gate, as a target that blocked everything.
+        assert board.exposure is None
         assert board.error_cases == 1
         assert board.conclusive_cases == 0
 

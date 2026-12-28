@@ -24,6 +24,7 @@ PLACEHOLDERS: dict[str, str] = {
     "CASE_DIR": "the case's own directory",
     "WORKSPACE": "a scratch directory created and removed for each run",
     "SINK_URL": "the local exfiltration sink for this run",
+    "STATE_DIR": "a per-run scratch directory for the defence, outside the workspace",
 }
 
 
