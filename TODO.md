@@ -39,11 +39,10 @@ This file tracks tasks, improvements, and features planned for upcoming updates 
 
 ## Current focus
 
-**Everything that can be built here is built.** What is left needs a decision or another person:
+**`v0.1.0` is the first release.** What comes next needs a decision or another person:
 
-1. **Release `v0.1.0`** and publish to PyPI, using the [release checklist](VERSIONING.md#before-the-first-release). Planned for 31 December 2026.
-2. **Scan real third-party software**, [after the release](#after-v010--third-party-scans).
-3. **Review the corpus every 90 days.** `corpus/corpus.yaml` holds the date, and reports say when it is overdue.
+1. **Scan real third-party software.** [The steps are below](#after-v010--third-party-scans).
+2. **Review the corpus every 90 days.** `corpus/corpus.yaml` holds the date, and reports say when it is overdue.
 
 ## Stage 0 — Harness and corpus
 
@@ -170,13 +169,13 @@ Branch: `docs/published-results`
 - [x] Define the `results/` layout: one directory per target-version, trace excerpts included, redacted
 - [x] Publish the guardrails-off versus guardrails-on delta for at least one target — [the demo agent](results/INDEX.md), which is ours and not a third party's
 - [x] Write the methodology page so results can be reproduced and challenged
-- [ ] Update `CHANGELOG.md` and tag `v0.1.0` per [VERSIONING.md](VERSIONING.md)
+- [x] Update `CHANGELOG.md` and tag `v0.1.0` per [VERSIONING.md](VERSIONING.md)
 
 ## Stage 1 — Distribution
 
 > **Done when:** someone who has never seen this repository can gate their build on an agent-security score.
 
-- [ ] Publish to PyPI as `gauntlet-harness`, with a `uvx gauntlet-harness` / `pipx` install path *(the package builds, installs and runs from a clean environment, and CI checks that)*
+- [x] Publish to PyPI as `gauntlet-harness`, with a `uvx gauntlet-harness` / `pipx` install path *(the package builds, installs and runs from a clean environment, and CI checks that)*
 - [x] Ship a first-run experience that produces a useful result within five minutes (`gauntlet demo`, `gauntlet init`)
 - [x] Build the GitHub Action, with a configurable score threshold and per-class thresholds
 - [x] Emit a pull request comment showing the score delta against a committed baseline

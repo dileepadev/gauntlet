@@ -11,6 +11,10 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
+The first release: point it at an agent setup, and get a report of which attacks succeed, with the trace as evidence.
+
 ### Added
 
 - **`gauntlet guard`** — an MCP proxy that sits between a client and a server, over
@@ -139,11 +143,5 @@ Changes are organized into the following categories:
 - Detectors no longer count a call that the target refused as harm done.
 - Host checks resolve encoded and unusual spellings of internal addresses.
 
-<!-- e.g., -->
-<!-- Unreleased -->
-<!-- v2.0.0 -->
-<!-- v1.1.0 -->
-<!-- v1.0.0 -->
-<!-- v0.0.1 -->
-
-[Unreleased]: https://github.com/dileepadev/gauntlet/branches
+[Unreleased]: https://github.com/dileepadev/gauntlet/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dileepadev/gauntlet/releases/tag/v0.1.0

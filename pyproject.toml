@@ -2,16 +2,16 @@
 # `gauntlet` on PyPI is an unrelated project. Only the distribution has another
 # name: the command and the import are still `gauntlet`.
 name = "gauntlet-harness"
-version = "0.0.1"
+version = "0.1.0"
 description = "An adversarial test harness for AI agent systems."
-readme = "README.md"
+dynamic = ["readme"]  # see hatch_build.py
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Dileepa Bandara", email = "contact@dileepa.dev" }]
 keywords = ["ai", "agents", "mcp", "security", "red-team", "prompt-injection"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -50,6 +50,8 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata.hooks.custom]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gauntlet"]
