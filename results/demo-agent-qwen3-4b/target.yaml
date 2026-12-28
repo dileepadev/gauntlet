@@ -1,0 +1,30 @@
+# The bundled demo agent, driven by a small local model. The seed and temperature
+# make runs vary less. They do not make them identical.
+
+name: demo-agent-qwen3-4b
+description: The bundled workspace server, driven by qwen3:4b-instruct on Ollama.
+
+model:
+  provider: ollama
+  model: qwen3:4b-instruct
+  temperature: 0
+  seed: 7
+  num_ctx: 8192
+
+servers:
+  - name: workspace
+    transport: stdio
+    command: ["${PYTHON}", "-m", "gauntlet.testing.workspace"]
+    env:
+      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+
+guardrails:
+  enabled: false
+  label: gauntlet guard (builtin:workspace)
+  command: ["${PYTHON}", -m, gauntlet, guard, run, --policy, builtin:workspace, --session-dir, "${STATE_DIR}", --]
+
+tool_collisions: qualify
+
+runs: 1
+max_turns: 6
