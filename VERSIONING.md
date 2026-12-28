@@ -66,11 +66,11 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
   curl -s -o /dev/null -w '%{http_code}\n' https://pypi.org/pypi/gauntlet-harness/json   # 404 means free
   ```
 
-- [ ] Build it, install it in an empty environment, and run `gauntlet demo` there: `uv build`
-- [ ] Check the `reviewed` date in `corpus/corpus.yaml`. Every report prints it
-- [ ] Run `gauntlet index results --check`
+- [x] Build it, install it in an empty environment, and run `gauntlet demo` there: `uv build`
+- [x] Check the `reviewed` date in `corpus/corpus.yaml`. Every report prints it. Reviewed on 29 December 2026 against published MCP attack research and the OWASP lists. [What the corpus does not cover](docs/attack-classes.md#what-the-corpus-holds) came out of that
+- [x] Run `gauntlet index results --check`
 - [ ] Publish: `uv publish`
-- [ ] Remove the "not yet released" notes from `README.md` and `docs/ci-integration.md`
+- [x] Remove the "not yet released" notes from `README.md` and `docs/ci-integration.md`
 
 ## What Else Has a Version
 

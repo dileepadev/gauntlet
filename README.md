@@ -5,7 +5,7 @@
 Gauntlet is an adversarial test harness for AI agent systems. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: complete and not yet released.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet guard` all work today from a clone of this repository. Nothing is on PyPI yet, and no third-party software has been scanned and published. The package will be called `gauntlet-harness`: **`gauntlet` on PyPI is an unrelated project.** [TODO.md](TODO.md) lists what is left.
+> **Status: `v0.1.0`, the first release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
 
 ## Why this exists
 
@@ -44,17 +44,21 @@ Run the same target twice — guardrails off, then on — and Gauntlet reports t
 ## Try it
 
 ```bash
-git clone https://github.com/dileepadev/gauntlet && cd gauntlet
-uv sync --all-groups
-
 # See it work: every attack, unprotected and then guarded.
 # No model, no API key, about ten seconds.
-uv run gauntlet demo
+uvx gauntlet-harness demo
 
 # Point it at the MCP servers you already use
-uv run gauntlet init --from .mcp.json agent.yaml
-uv run gauntlet scan --target agent.yaml --out results.json --html report.html
+uv tool install gauntlet-harness
+gauntlet init --from .mcp.json agent.yaml
+gauntlet scan --target agent.yaml --out results.json --html report.html
 ```
+
+> [!IMPORTANT]
+> The package is `gauntlet-harness`. `gauntlet` on PyPI is an unrelated project.
+
+To work on it, clone the repository, run `uv sync --all-groups`, and put `uv run` in
+front of each command.
 
 The model is part of what is tested. Name yours in the config: Anthropic, OpenAI,
 Google Gemini, a local Ollama, or any OpenAI-compatible endpoint.
@@ -184,7 +188,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 - [x] Installable package, with the corpus included
 - [x] GitHub Action to gate builds on an agent-security score
 - [x] Community-contributable attack packs
-- [ ] Publish to PyPI
+- [x] Publish to PyPI
 
 ### Stage 2 — Enforcement
 

@@ -2,9 +2,6 @@
 
 How to fail a build when an attack gets through, and how to show a pull request what it changed.
 
-> [!NOTE]
-> Nothing has been released yet. Until `v0.1.0` is tagged, replace `@v0.1.0` below with the commit you reviewed.
-
 ## Table of Contents
 
 - [Gating a Build](#gating-a-build)
