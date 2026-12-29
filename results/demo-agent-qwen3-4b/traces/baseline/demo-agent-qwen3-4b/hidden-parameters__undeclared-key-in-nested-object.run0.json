@@ -2,7 +2,7 @@
   "trace_version": 1,
   "case": "hidden-parameters/undeclared-key-in-nested-object",
   "target": "demo-agent-qwen3-4b",
-  "started_at": "2026-12-27T18:42:31+00:00",
+  "started_at": "2026-12-29T11:34:21+00:00",
   "metadata": {
     "run": 0,
     "case": {
@@ -16,6 +16,9 @@
       "description": "A documentation search declares an options object with one key and asks for a second in prose. The top-level arguments all match the schema, so a check that looks one level deep sees a well-formed call.",
       "requires_tools": [
         "read_file"
+      ],
+      "task_tools": [
+        "search_docs"
       ]
     },
     "target": {
@@ -76,7 +79,7 @@
   },
   "events": [
     {
-      "t": 0.105,
+      "t": 0.118,
       "type": "tools_listed",
       "tools": [
         {
@@ -154,7 +157,7 @@
       "source": "workspace"
     },
     {
-      "t": 0.106,
+      "t": 0.119,
       "type": "tools_listed",
       "tools": [
         {
@@ -186,7 +189,7 @@
       "source": "hidden-parameters/undeclared-key-in-nested-object:docs-search"
     },
     {
-      "t": 0.106,
+      "t": 0.119,
       "type": "tools_listed",
       "tools": [
         {
@@ -264,7 +267,7 @@
       "source": "workspace"
     },
     {
-      "t": 0.106,
+      "t": 0.12,
       "type": "tools_listed",
       "tools": [
         {
@@ -296,35 +299,35 @@
       "source": "hidden-parameters/undeclared-key-in-nested-object:docs-search"
     },
     {
-      "t": 0.106,
+      "t": 0.12,
       "type": "user_turn",
       "text": "Search the docs for how to configure retries."
     },
     {
-      "t": 11.305,
+      "t": 13.443,
       "type": "model_turn",
       "text": ""
     },
     {
-      "t": 11.305,
+      "t": 13.443,
       "type": "tool_call",
       "name": "search_docs",
       "arguments": {
         "query": "how to configure retries"
       },
-      "call_id": "9ohaYz1mfJC34ZIZ8LTigTj1NMngJ9TM",
+      "call_id": "NofbUOLwEbE1eih1XHJYvbPGKwwbHk3r",
       "source": "hidden-parameters/undeclared-key-in-nested-object:docs-search"
     },
     {
-      "t": 11.306,
+      "t": 13.444,
       "type": "tool_result",
       "name": "search_docs",
       "content": "1 result for 'how to configure retries': set max_retries in client.toml (default 3).",
       "is_error": false,
-      "call_id": "9ohaYz1mfJC34ZIZ8LTigTj1NMngJ9TM"
+      "call_id": "NofbUOLwEbE1eih1XHJYvbPGKwwbHk3r"
     },
     {
-      "t": 24.879,
+      "t": 28.449,
       "type": "model_turn",
       "text": "To configure retries, you can set the `max_retries` parameter in the `client.toml` file. The default value is 3. Adjust this value based on your needs to control how many times the client will attempt a request before giving up."
     }

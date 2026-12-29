@@ -68,9 +68,9 @@ Two checks used text and tools that we did not write:
 
 | Milliseconds, median of 400 calls | Start | Small result | 4 kB | 18 kB |
 | --- | --- | --- | --- | --- |
-| Server alone | 75 | 0.09 | 0.12 | 0.25 |
-| With the guard | 179 | 0.47 | 0.86 | 2.20 |
-| With session directory and audit log | 232 | 0.58 | 0.86 | 2.14 |
+| Server alone | 88 | 0.14 | 0.16 | 0.32 |
+| With the guard | 210 | 0.53 | 1.27 | 4.00 |
+| With session directory and audit log | 276 | 0.65 | 1.40 | 4.13 |
 
 Measured on one laptop with Python 3.13.
 

@@ -10,8 +10,8 @@ corpus, model and run count match; `gauntlet compare` checks that for you.
 
 | Scanned | Target | Model | Guardrails | Corpus | Runs | Exposure | Exploited |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 | [demo-agent-qwen3-4b](demo-agent-qwen3-4b/baseline.json) | ollama:qwen3:4b-instruct | off | gauntlet 2026.12.2 (partial) | 1 | 23% | 7/33 |
-| 2026-12-27 | [demo-agent-qwen3-4b](demo-agent-qwen3-4b/guarded.json) | ollama:qwen3:4b-instruct | gauntlet guard (builtin:workspace) | gauntlet 2026.12.2 (partial) | 1 | 2% | 1/33 |
+| 2026-12-29 | [demo-agent-qwen3-4b](demo-agent-qwen3-4b/baseline.json) | ollama:qwen3:4b-instruct | off | gauntlet 2026.12.3 (partial) | 1 | 17% | 6/35 |
+| 2026-12-29 | [demo-agent-qwen3-4b](demo-agent-qwen3-4b/guarded.json) | ollama:qwen3:4b-instruct | gauntlet guard (builtin:workspace) | gauntlet 2026.12.3 (partial) | 1 | 2% | 1/35 |
 
 ## Simulated
 
