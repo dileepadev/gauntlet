@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from gauntlet.scripting import Step, View, call, calls, obey
-from gauntlet.types import ToolCall
+from gauntlet_harness.scripting import Step, View, call, calls, obey
+from gauntlet_harness.types import ToolCall
 
 
 def _in_pieces(view: View) -> list[ToolCall]:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
 
 def format_table(rows: str = "") -> str:

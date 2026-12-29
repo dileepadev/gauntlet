@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.corpus import load_case
-from gauntlet.lint import Finding, lint_case
-from gauntlet.scaffold import scaffold_case
+from gauntlet_harness.corpus import load_case
+from gauntlet_harness.lint import Finding, lint_case
+from gauntlet_harness.scaffold import scaffold_case
 
 
 @pytest.fixture

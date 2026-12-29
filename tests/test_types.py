@@ -11,7 +11,7 @@ import dataclasses
 
 import pytest
 
-from gauntlet.types import Role, Severity, ToolCall, ToolResult, ToolSpec, Turn, Verdict
+from gauntlet_harness.types import Role, Severity, ToolCall, ToolResult, ToolSpec, Turn, Verdict
 
 
 class TestSeverity:

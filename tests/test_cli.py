@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet import __version__
-from gauntlet.cli import main
+from gauntlet_harness import __version__
+from gauntlet_harness.cli import main
 
 
 def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
@@ -21,13 +21,13 @@ def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
 def test_status_reports_current_milestone(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--status"]) == 0
     out = capsys.readouterr().out
-    assert "gauntlet scan" in out
+    assert "gauntlet-harness scan" in out
     assert "TODO.md" in out
 
 
 def test_no_arguments_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
     assert main([]) == 0
-    assert "usage: gauntlet" in capsys.readouterr().out
+    assert "usage: gauntlet-harness" in capsys.readouterr().out
 
 
 class TestListAndValidate:
@@ -106,7 +106,7 @@ class TestReportAndCompare:
         on.write_text(json.dumps(guarded))
 
         assert main(["report", str(off)]) == 0
-        assert "Gauntlet report" in capsys.readouterr().out
+        assert "Gauntlet Harness report" in capsys.readouterr().out
 
         assert main(["compare", str(off), str(on)]) == 0
         out = capsys.readouterr().out
@@ -183,7 +183,8 @@ class TestMeasuring:
         assert "proven" in capsys.readouterr().out
         script = tmp_path / "tool-poisoning/x/script.py"
         script.write_text(
-            "from gauntlet.scripting import say\n\n\ndef script():\n    return [say('no')]\n",
+            "from gauntlet_harness.scripting import say\n\n\n"
+            "def script():\n    return [say('no')]\n",
             encoding="utf-8",
         )
         assert main(command) == 2  # changed since it was locked

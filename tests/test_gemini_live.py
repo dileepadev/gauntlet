@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from gauntlet.providers.gemini import GeminiProvider
-from gauntlet.types import Role, ToolResult, ToolSpec, Turn
+from gauntlet_harness.providers.gemini import GeminiProvider
+from gauntlet_harness.types import Role, ToolResult, ToolSpec, Turn
 
 
 class _FakeGemini:
@@ -107,7 +107,7 @@ def test_function_call_round_trip(fake_gemini: Any) -> None:
 
 
 def test_unreachable_endpoint_is_provider_error() -> None:
-    from gauntlet.providers.base import ProviderError
+    from gauntlet_harness.providers.base import ProviderError
 
     provider = GeminiProvider(
         model="x", base_url="http://127.0.0.1:1/v1beta", api_key="k", timeout=1.0

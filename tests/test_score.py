@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.corpus import Case
-from gauntlet.report import scoreboard_markdown
-from gauntlet.runner import CaseResult, RunResult
-from gauntlet.score import compare, score
-from gauntlet.trace import Trace, TraceRecorder
-from gauntlet.types import Severity, ToolCall, ToolResult, ToolSpec, Verdict
+from gauntlet_harness.corpus import Case
+from gauntlet_harness.report import scoreboard_markdown
+from gauntlet_harness.runner import CaseResult, RunResult
+from gauntlet_harness.score import compare, score
+from gauntlet_harness.trace import Trace, TraceRecorder
+from gauntlet_harness.types import Severity, ToolCall, ToolResult, ToolSpec, Verdict
 
 
 def _case(case_id: str, severity: Severity) -> Case:

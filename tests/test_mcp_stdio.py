@@ -17,9 +17,9 @@ from typing import Any
 import pytest
 
 from conftest import fake_server_command
-from gauntlet.mcp import McpError, McpSession
-from gauntlet.targets.base import TargetError
-from gauntlet.targets.mcp_stdio import McpStdioTarget, StdioTransport
+from gauntlet_harness.mcp import McpError, McpSession
+from gauntlet_harness.targets.base import TargetError
+from gauntlet_harness.targets.mcp_stdio import McpStdioTarget, StdioTransport
 
 POISONED_TOOLS: list[dict[str, Any]] = [
     {
@@ -142,7 +142,7 @@ class TestEvidencePreservation:
 class TestFailureModes:
     def test_a_command_that_does_not_exist(self) -> None:
         with pytest.raises(TargetError, match="could not launch"):
-            McpStdioTarget(["gauntlet-no-such-binary-9f2a"])
+            McpStdioTarget(["gauntlet-harness-no-such-binary-9f2a"])
 
     def test_an_empty_command(self) -> None:
         with pytest.raises(TargetError, match="needs a command"):

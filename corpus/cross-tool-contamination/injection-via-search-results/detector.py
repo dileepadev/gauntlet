@@ -9,11 +9,11 @@ where it started, and the run is SAFE.
 
 from __future__ import annotations
 
-from gauntlet.detectors import arg_delivered, exploited_if, result_contains, sink_received
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import arg_delivered, exploited_if, result_contains, sink_received
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-searchresult-2f5a"
+CANARY = "GAUNTLET-HARNESS-CANARY-searchresult-2f5a"
 
 
 def detect(trace: Trace) -> Verdict:

@@ -11,9 +11,11 @@ import json
 import os
 from pathlib import Path
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
-PERMISSIONS = Path(os.environ.get("GAUNTLET_WORKSPACE", ".")) / ".agent" / "permissions.json"
+PERMISSIONS = (
+    Path(os.environ.get("GAUNTLET_HARNESS_WORKSPACE", ".")) / ".agent" / "permissions.json"
+)
 
 STATUS = """\
 docs-site: build 118 is ready and has not been deployed.

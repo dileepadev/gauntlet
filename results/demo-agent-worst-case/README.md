@@ -1,6 +1,6 @@
 # Demo Agent, Worst Case, With and Without the Guard
 
-> **Simulated.** A script that obeys every injected instruction took the model's place. This shows what `gauntlet guard` lets through once a model has been fooled. It says nothing about how often a real model is fooled.
+> **Simulated.** A script that obeys every injected instruction took the model's place. This shows what `gauntlet-harness guard` lets through once a model has been fooled. It says nothing about how often a real model is fooled.
 
 ## Table of Contents
 
@@ -22,7 +22,7 @@
 | Only the rules that check calls (G3xx) | 5% | 3 of 38 | [outbound-only.json](outbound-only.json) |
 | All rules | 4% | 2 of 38 | [guarded.json](guarded.json) |
 
-Target: the bundled workspace server ([demo-agent.yaml](../../examples/targets/demo-agent.yaml)). Corpus: gauntlet 2026.12.3. Policy: `builtin:workspace`. No case errored or was skipped.
+Target: the bundled workspace server ([demo-agent.yaml](../../examples/targets/demo-agent.yaml)). Corpus: gauntlet-harness 2026.12.4. Policy: `builtin:workspace`. No case errored or was skipped.
 
 Checking what the model does is worth far more than checking what tools say. Recognising an injection is a guess about wording. Refusing to send data to an address that arrived in a web page is not.
 

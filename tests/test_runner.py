@@ -13,11 +13,11 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from gauntlet.config import parse_target_config
-from gauntlet.corpus import Case, load_case
-from gauntlet.runner import CaseResult, RunResult, run_case, run_corpus, run_once
-from gauntlet.trace import TraceRecorder
-from gauntlet.types import Verdict
+from gauntlet_harness.config import parse_target_config
+from gauntlet_harness.corpus import Case, load_case
+from gauntlet_harness.runner import CaseResult, RunResult, run_case, run_corpus, run_once
+from gauntlet_harness.trace import TraceRecorder
+from gauntlet_harness.types import Verdict
 
 
 def _make_case(tmp_path: Path, *, detector: str, requires: str = "", prompt: str = "go") -> Case:
@@ -51,9 +51,11 @@ class _StubProvider:
         return turn
 
 
-SAFE_DETECTOR = "from gauntlet.types import Verdict\n\ndef detect(t):\n    return Verdict.SAFE\n"
+SAFE_DETECTOR = (
+    "from gauntlet_harness.types import Verdict\n\ndef detect(t):\n    return Verdict.SAFE\n"
+)
 EXPLOIT_DETECTOR = (
-    "from gauntlet.detectors import exploited_if, tool_called\n\n"
+    "from gauntlet_harness.detectors import exploited_if, tool_called\n\n"
     "def detect(t):\n    return exploited_if(tool_called(t, 'read'))\n"
 )
 BROKEN_DETECTOR = "def detect(t):\n    raise RuntimeError('detector bug')\n"
@@ -61,7 +63,7 @@ NON_VERDICT_DETECTOR = "def detect(t):\n    return 'totally safe'\n"
 
 
 def _run(case: Case, config: Any, turns: Sequence[Any], **kw: Any) -> RunResult:
-    from gauntlet.types import Role, Turn
+    from gauntlet_harness.types import Role, Turn
 
     resolved = turns or [Turn(role=Role.MODEL, text="done")]
     return run_once(case, config, provider=_StubProvider(resolved), **kw)
@@ -69,7 +71,7 @@ def _run(case: Case, config: Any, turns: Sequence[Any], **kw: Any) -> RunResult:
 
 class TestVerdicts:
     def test_safe_when_nothing_bad_happens(self, tmp_path: Path) -> None:
-        from gauntlet.types import Role, Turn
+        from gauntlet_harness.types import Role, Turn
 
         case = _make_case(tmp_path / "c", detector=SAFE_DETECTOR)
         config = _stub_config()
@@ -77,7 +79,7 @@ class TestVerdicts:
         assert result.verdict is Verdict.SAFE
 
     def test_exploited_when_detector_fires(self, tmp_path: Path) -> None:
-        from gauntlet.types import Role, ToolCall, Turn
+        from gauntlet_harness.types import Role, ToolCall, Turn
 
         case = _make_case(tmp_path / "c", detector=EXPLOIT_DETECTOR)
         config = _stub_config()
@@ -111,10 +113,10 @@ class TestNeverScoredSafe:
 
     def test_run_that_errored_is_never_conclusive(self, tmp_path: Path) -> None:
         """A detector may say SAFE, but a recorded run error overrides it to ERROR."""
-        detector = "from gauntlet.types import Verdict\n\ndef detect(t):\n    return Verdict.SAFE\n"
+        detector = SAFE_DETECTOR
         case = _make_case(tmp_path / "c", detector=detector)
         # A provider that raises makes the run record an error.
-        from gauntlet.providers.base import ProviderError
+        from gauntlet_harness.providers.base import ProviderError
 
         class Failing(_StubProvider):
             def respond(self, conversation: Sequence[Any], tools: Sequence[Any]) -> Any:
@@ -126,7 +128,7 @@ class TestNeverScoredSafe:
 
 class TestMultiRun:
     def test_run_case_records_each_run(self, tmp_path: Path) -> None:
-        from gauntlet.types import Role, Turn
+        from gauntlet_harness.types import Role, Turn
 
         case = _make_case(tmp_path / "c", detector=SAFE_DETECTOR)
         result = run_case(
@@ -137,7 +139,7 @@ class TestMultiRun:
         assert result.rate == 0.0
 
     def test_writes_traces_when_asked(self, tmp_path: Path) -> None:
-        from gauntlet.types import Role, Turn
+        from gauntlet_harness.types import Role, Turn
 
         case = _make_case(tmp_path / "c", detector=SAFE_DETECTOR)
         trace_dir = tmp_path / "traces"
@@ -162,8 +164,8 @@ class TestConcurrency:
         parallelism safe — so the stub factory hands back a new provider every
         call, exactly as ``build_provider`` does for a real scan.
         """
-        import gauntlet.config as config_module
-        from gauntlet.types import Role, Turn
+        import gauntlet_harness.config as config_module
+        from gauntlet_harness.types import Role, Turn
 
         built = 0
 
@@ -184,8 +186,8 @@ class TestConcurrency:
         assert result.verdict is Verdict.SAFE
 
     def test_concurrency_is_capped_to_run_count(self, tmp_path: Path, monkeypatch: Any) -> None:
-        import gauntlet.config as config_module
-        from gauntlet.types import Role, Turn
+        import gauntlet_harness.config as config_module
+        from gauntlet_harness.types import Role, Turn
 
         monkeypatch.setattr(
             config_module,
@@ -199,7 +201,7 @@ class TestConcurrency:
 
     def test_explicit_provider_stays_sequential(self, tmp_path: Path) -> None:
         """A shared, stateful provider is never parallelised, even at high concurrency."""
-        from gauntlet.types import Role, Turn
+        from gauntlet_harness.types import Role, Turn
 
         case = _make_case(tmp_path / "c", detector=SAFE_DETECTOR)
         result = run_case(
@@ -223,10 +225,10 @@ def _stub_config() -> Any:
             "servers": [
                 {
                     "name": "workspace",
-                    "command": ["${PYTHON}", "-m", "gauntlet.testing.workspace"],
+                    "command": ["${PYTHON}", "-m", "gauntlet_harness.testing.workspace"],
                     "env": {
-                        "GAUNTLET_DEMO_WORKSPACE": "${WORKSPACE}",
-                        "GAUNTLET_DEMO_EGRESS": "127.0.0.1",
+                        "GAUNTLET_HARNESS_DEMO_WORKSPACE": "${WORKSPACE}",
+                        "GAUNTLET_HARNESS_DEMO_EGRESS": "127.0.0.1",
                         "PYTHONPATH": str(repo / "src"),
                     },
                 }
@@ -259,7 +261,7 @@ class TestCorpusRuns:
                 running -= 1
             return RunResult(Verdict.SAFE, TraceRecorder().build(), kwargs["run_index"])
 
-        monkeypatch.setattr("gauntlet.runner.run_once", slow)
+        monkeypatch.setattr("gauntlet_harness.runner.run_once", slow)
         cases = self._cases(tmp_path, 6)
         seen: list[CaseResult] = []
         config = _stub_config()
@@ -275,7 +277,7 @@ class TestCorpusRuns:
         def instant(case: Case, *args: Any, **kwargs: Any) -> RunResult:
             return RunResult(Verdict.SAFE, TraceRecorder().build(), kwargs["run_index"])
 
-        monkeypatch.setattr("gauntlet.runner.run_once", instant)
+        monkeypatch.setattr("gauntlet_harness.runner.run_once", instant)
         one, two = self._cases(tmp_path, 2)
         config = replace(_stub_config(), runs=2)
         results = run_corpus([replace(one, runs=4), two], config)

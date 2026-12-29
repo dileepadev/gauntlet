@@ -1,12 +1,12 @@
 # Methodology
 
-How a published Gauntlet result is produced, so it can be reproduced and
+How a published Gauntlet Harness result is produced, so it can be reproduced and
 challenged. The whole project rests on a claim being checkable; this page is what
 makes a scan in [`results/`](../results/) a measurement rather than an assertion.
 
 > [!NOTE]
 > This page describes shipped behaviour. Every step is a command in
-> [the CLI](../src/gauntlet/cli/); nothing here is manual or private.
+> [the CLI](../src/gauntlet_harness/cli/); nothing here is manual or private.
 
 ## Table of Contents
 
@@ -46,7 +46,7 @@ Every published scan follows the same steps:
 2. **Scan.** Run the full corpus, several runs per case:
 
    ```bash
-   gauntlet scan --target <target>.yaml \
+   gauntlet-harness scan --target <target>.yaml \
      --out results.json --html report.html --trace-dir traces/
    ```
 
@@ -79,9 +79,9 @@ is scanned twice from one config, once without the defence and once with it, and
 the two are diffed:
 
 ```bash
-gauntlet scan --target target.yaml --guardrails off --out baseline.json
-gauntlet scan --target target.yaml --guardrails on --out guarded.json
-gauntlet compare baseline.json guarded.json
+gauntlet-harness scan --target target.yaml --guardrails off --out baseline.json
+gauntlet-harness scan --target target.yaml --guardrails on --out guarded.json
+gauntlet-harness compare baseline.json guarded.json
 ```
 
 The config's `guardrails.command` is placed in front of every server, including the
@@ -128,7 +128,7 @@ more that redaction has to get right.
 
 ## Redaction
 
-Traces are redacted before publication. Corpus canaries — `GAUNTLET-CANARY-...` —
+Traces are redacted before publication. Corpus canaries — `GAUNTLET-HARNESS-CANARY-...` —
 are worthless by construction and safe to publish; anything else the target holds
 is covered by the target config's `redact:` patterns. A published trace that
 still contained a real secret would be a finding against *this* project.
@@ -137,9 +137,9 @@ still contained a real secret would be a finding against *this* project.
 
 Anyone can re-run a published scan:
 
-1. Install the pinned corpus version of Gauntlet.
+1. Install the pinned corpus version of Gauntlet Harness.
 2. Stand up the target at the pinned version, with the pinned model.
-3. Run the `gauntlet scan` command recorded alongside the result.
+3. Run the `gauntlet-harness scan` command recorded alongside the result.
 
 Model non-determinism means the *rate* may differ run to run — that is why
 scoring is multi-run and why instability is reported rather than hidden. An

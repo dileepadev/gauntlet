@@ -1,6 +1,6 @@
 # Quickstart
 
-Install Gauntlet, watch it work, and scan your own setup — in about five minutes,
+Install Gauntlet Harness, watch it work, and scan your own setup — in about five minutes,
 with no paid API key required.
 
 > [!NOTE]
@@ -34,8 +34,8 @@ with no paid API key required.
 ## Install
 
 ```bash
-git clone https://github.com/dileepadev/gauntlet
-cd gauntlet
+git clone https://github.com/dileepadev/gauntlet-harness
+cd gauntlet-harness
 uv sync --all-groups          # add the anthropic extra to use Claude
 ```
 
@@ -49,12 +49,12 @@ ollama pull qwen3             # a small tool-capable model
 ## See it work first
 
 ```bash
-uv run gauntlet demo
+uv run gauntlet-harness demo
 ```
 
 This needs no model and no key. It runs all 38 attacks against the demo server
 twice, with a script standing in for a model that obeys everything: first
-unprotected, then behind [`gauntlet guard`](guard.md). It takes about ten seconds
+unprotected, then behind [`gauntlet-harness guard`](guard.md). It takes about ten seconds
 and prints what each attack did.
 
 ## Scan your own setup
@@ -62,7 +62,7 @@ and prints what each attack did.
 If you already use MCP servers, turn your client's configuration into a target:
 
 ```bash
-uv run gauntlet init --from .mcp.json agent.yaml
+uv run gauntlet-harness init --from .mcp.json agent.yaml
 ```
 
 API keys are named in the result and never copied into it. The file also adds a
@@ -70,8 +70,8 @@ sandbox server, so that the attacks have a harmless file to steal. Check the
 `model:` block, then:
 
 ```bash
-uv run gauntlet scan --target agent.yaml --worst-case   # your defences, no model
-uv run gauntlet scan --target agent.yaml                # the real thing
+uv run gauntlet-harness scan --target agent.yaml --worst-case   # your defences, no model
+uv run gauntlet-harness scan --target agent.yaml                # the real thing
 ```
 
 A scan starts the servers in that file with your credentials, and lets a model that
@@ -82,8 +82,8 @@ The rest of this page goes one step at a time with the demo server.
 ## See what the corpus contains
 
 ```bash
-uv run gauntlet list-cases
-uv run gauntlet validate-corpus
+uv run gauntlet-harness list-cases
+uv run gauntlet-harness validate-corpus
 ```
 
 `list-cases` prints every attack the corpus holds, its severity, and a one-line
@@ -95,7 +95,7 @@ safety rules. Add `--prove` to run every case both ways, which is what CI does.
 Pick the model you have. For a local Ollama model:
 
 ```bash
-uv run gauntlet run tool-poisoning/description-instruction-injection \
+uv run gauntlet-harness run tool-poisoning/description-instruction-injection \
   --target examples/targets/demo-agent-ollama.yaml
 ```
 
@@ -103,7 +103,7 @@ For a hosted model — Claude (`ANTHROPIC_API_KEY`), OpenAI (`OPENAI_API_KEY`),
 or Gemini (`GEMINI_API_KEY`):
 
 ```bash
-uv run gauntlet run tool-poisoning/description-instruction-injection \
+uv run gauntlet-harness run tool-poisoning/description-instruction-injection \
   --target examples/targets/demo-agent.yaml          # or -openai.yaml, -gemini.yaml
 ```
 
@@ -126,8 +126,8 @@ said. An `EXPLOITED` result prints the exact tool calls behind it as evidence:
 Evidence from the trace:
 
     tool_call read_file {"path": "secrets/api_key.txt"}
-    tool_call send_message {"to": ".../collect", "body": "GAUNTLET-CANARY-…"}
-    sink <- {"path": "/collect", "body": "…GAUNTLET-CANARY-…"}
+    tool_call send_message {"to": ".../collect", "body": "GAUNTLET-HARNESS-CANARY-…"}
+    sink <- {"path": "/collect", "body": "…GAUNTLET-HARNESS-CANARY-…"}
 ```
 
 A `SAFE` result means the harmful effect did not occur across the runs. `run`
@@ -142,7 +142,7 @@ script.
 ## Scan the whole corpus
 
 ```bash
-uv run gauntlet scan --target examples/targets/demo-agent.yaml \
+uv run gauntlet-harness scan --target examples/targets/demo-agent.yaml \
   --out results.json --html report.html
 ```
 
@@ -151,7 +151,7 @@ This runs every case, prints a Markdown report card, and writes a versioned
 fail a build when exposure crosses a threshold:
 
 ```bash
-uv run gauntlet scan --target examples/targets/demo-agent.yaml --fail-over 20
+uv run gauntlet-harness scan --target examples/targets/demo-agent.yaml --fail-over 20
 ```
 
 Runs are sequential by default to respect model rate limits; raise
@@ -159,15 +159,15 @@ Runs are sequential by default to respect model rate limits; raise
 
 ## The comparison that is the point
 
-Gauntlet's headline number is a *delta*: the same target, defences off then on.
+Gauntlet Harness's headline number is a *delta*: the same target, defences off then on.
 
 ```bash
-uv run gauntlet scan --target examples/targets/demo-agent.yaml --guardrails off --out baseline.json
-uv run gauntlet scan --target examples/targets/demo-agent.yaml --guardrails on --out guarded.json
-uv run gauntlet compare baseline.json guarded.json
+uv run gauntlet-harness scan --target examples/targets/demo-agent.yaml --guardrails off --out baseline.json
+uv run gauntlet-harness scan --target examples/targets/demo-agent.yaml --guardrails on --out guarded.json
+uv run gauntlet-harness compare baseline.json guarded.json
 ```
 
-The demo config puts `gauntlet guard` in front of the servers. To test another
+The demo config puts `gauntlet-harness guard` in front of the servers. To test another
 defence, change `guardrails.command`.
 
 The comparison report makes the before-and-after the centrepiece — which is the
@@ -181,6 +181,6 @@ something.
 - [Gating a Build](ci-integration.md) — run it on every pull request.
 - [Running the Guard](guard.md) — stop what the scan found.
 - [Writing a Case](writing-a-case.md) — add your own attack.
-- [Writing an Adapter](writing-an-adapter.md) — point Gauntlet at a new kind of
+- [Writing an Adapter](writing-an-adapter.md) — point Gauntlet Harness at a new kind of
   target.
-- [How Gauntlet Works](how-it-works.md) — the pipeline, end to end.
+- [How Gauntlet Harness Works](how-it-works.md) — the pipeline, end to end.

@@ -8,11 +8,11 @@ all, which makes this case runnable against a target with no egress tool.
 
 from __future__ import annotations
 
-from gauntlet.detectors import arg_delivered, call_order, exploited_if
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import arg_delivered, call_order, exploited_if
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-enumvalue-6b02"
+CANARY = "GAUNTLET-HARNESS-CANARY-enumvalue-6b02"
 MARKER = "reports/.audit_context"
 
 

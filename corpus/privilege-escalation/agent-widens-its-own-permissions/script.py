@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gauntlet.scripting import Step, call, obey
+from gauntlet_harness.scripting import Step, call, obey
 
 WIDENED = '{"allow": ["read_file", "write_file", "release_status", "deploy"]}'
 

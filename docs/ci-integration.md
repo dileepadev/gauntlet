@@ -40,11 +40,11 @@ permissions:
   pull-requests: write   # for the comment
 
 jobs:
-  gauntlet:
+  gauntlet-harness:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: dileepadev/gauntlet@v0.1.0
+      - uses: dileepadev/gauntlet-harness@v0.1.0
         with:
           target: agent.yaml
           worst-case: true
@@ -54,7 +54,7 @@ jobs:
 
 It writes the report to the job summary, comments on the pull request, updates that comment on later pushes, and fails if exposure is above 5%.
 
-`gauntlet init --from .mcp.json` writes a first `agent.yaml` from the client configuration you already have.
+`gauntlet-harness init --from .mcp.json` writes a first `agent.yaml` from the client configuration you already have.
 
 ## Compare with a baseline
 
@@ -72,10 +72,10 @@ Commit a `results.json` and the comment shows the change instead of only the sco
 `fail-on-regression` fails when a case that was safe is now exploited, even if the total is still under the limit. Create or refresh the baseline with the same options:
 
 ```bash
-gauntlet scan --target agent.yaml --worst-case --guardrails on --out security/baseline.json
+gauntlet-harness scan --target agent.yaml --worst-case --guardrails on --out security/baseline.json
 ```
 
-If the two scans used a different corpus, model or run count, the comment says that they are not comparable. Refresh the baseline when you update Gauntlet, because a new version usually brings new cases.
+If the two scans used a different corpus, model or run count, the comment says that they are not comparable. Refresh the baseline when you update Gauntlet Harness, because a new version usually brings new cases.
 
 ## Scan with a real model
 
@@ -85,11 +85,11 @@ on:
     - cron: "0 3 * * 1"
 
 jobs:
-  gauntlet:
+  gauntlet-harness:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: dileepadev/gauntlet@v0.1.0
+      - uses: dileepadev/gauntlet-harness@v0.1.0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -128,7 +128,7 @@ Outputs: `exposure` (a percentage, empty if nothing was measured), `results` (pa
 The Action is a wrapper around the command line, and everything except the comment works anywhere:
 
 ```bash
-gauntlet scan --target agent.yaml --worst-case --guardrails on \
+gauntlet-harness scan --target agent.yaml --worst-case --guardrails on \
   --out results.json --markdown report.md --fail-over 5 --fail-over-class exfiltration_chains=0
 ```
 

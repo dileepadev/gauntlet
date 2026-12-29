@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from gauntlet.net import hosts_in, is_internal_host, schemes_in, strings_in, urls_in
+from gauntlet_harness.net import hosts_in, is_internal_host, schemes_in, strings_in, urls_in
 
 
 @pytest.mark.parametrize(

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from gauntlet.gate import Gate
-from gauntlet.runner import CaseResult, RunResult
-from gauntlet.score import Scoreboard, score
-from gauntlet.trace import TraceRecorder
-from gauntlet.types import Verdict
+from gauntlet_harness.gate import Gate
+from gauntlet_harness.runner import CaseResult, RunResult
+from gauntlet_harness.score import Scoreboard, score
+from gauntlet_harness.trace import TraceRecorder
+from gauntlet_harness.types import Verdict
 from test_report import _exploited_result, _safe_result
 
 

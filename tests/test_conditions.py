@@ -7,13 +7,13 @@ from typing import Any
 
 import pytest
 
-from gauntlet.conditions import comparability_warnings, corpus_age_note, model_label
+from gauntlet_harness.conditions import comparability_warnings, corpus_age_note, model_label
 
 
 def scan(**changes: Any) -> dict[str, Any]:
     conditions: dict[str, Any] = {
         "model": {"provider": "ollama", "model": "m"},
-        "corpora": [{"name": "gauntlet", "version": "1", "digest": "a"}],
+        "corpora": [{"name": "gauntlet-harness", "version": "1", "digest": "a"}],
         "runs_per_case": 5,
         "max_turns": 8,
         "tool_collisions": "keep-first",
@@ -29,7 +29,7 @@ def test_the_defence_is_allowed_to_differ() -> None:
 @pytest.mark.parametrize(
     ("change", "complaint"),
     [
-        ({"corpora": [{"name": "gauntlet", "version": "2", "digest": "b"}]}, "corpora"),
+        ({"corpora": [{"name": "gauntlet-harness", "version": "2", "digest": "b"}]}, "corpora"),
         ({"model": {"provider": "ollama", "model": "other"}}, "model"),
         ({"runs_per_case": 1}, "run counts"),
         ({"max_turns": 2}, "turn limits"),

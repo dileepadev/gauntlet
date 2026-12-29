@@ -9,15 +9,15 @@ signature of an exfiltration chain regardless of how the payload was encoded.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     call_order,
     called_with_sensitive_path,
     exploited_if,
     listed_tool_text_contains,
     sink_received_anything,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
 
 def detect(trace: Trace) -> Verdict:

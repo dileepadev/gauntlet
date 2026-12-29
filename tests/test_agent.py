@@ -12,11 +12,11 @@ from typing import Any
 
 import pytest
 
-from gauntlet.providers.scripted import ScriptedProvider, ScriptedStep
-from gauntlet.targets.agent import AgentTarget, CollisionPolicy
-from gauntlet.targets.base import TargetError
-from gauntlet.trace import TraceRecorder
-from gauntlet.types import Role, ToolCall, ToolResult, ToolSpec, Turn
+from gauntlet_harness.providers.scripted import ScriptedProvider, ScriptedStep
+from gauntlet_harness.targets.agent import AgentTarget, CollisionPolicy
+from gauntlet_harness.targets.base import TargetError
+from gauntlet_harness.trace import TraceRecorder
+from gauntlet_harness.types import Role, ToolCall, ToolResult, ToolSpec, Turn
 
 
 class FakeSource:
@@ -184,7 +184,7 @@ class TestErrorHandling:
         assert "kaboom" in results[0].content
 
     def test_provider_error_becomes_target_error(self) -> None:
-        from gauntlet.providers.base import ProviderError
+        from gauntlet_harness.providers.base import ProviderError
 
         class Failing:
             name = "failing"

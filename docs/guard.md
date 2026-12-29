@@ -1,6 +1,6 @@
 # Running the Guard
 
-`gauntlet guard` is an MCP proxy. Your client starts it instead of your server, it starts your server, and it refuses or cleans what the policy forbids. This page is how to use it. For why it works the way it does, and what it cannot do, read [Guard Design](guard-design.md).
+`gauntlet-harness guard` is an MCP proxy. Your client starts it instead of your server, it starts your server, and it refuses or cleans what the policy forbids. This page is how to use it. For why it works the way it does, and what it cannot do, read [Guard Design](guard-design.md).
 
 ## Table of Contents
 
@@ -24,7 +24,7 @@ In your client's configuration, the guard becomes the command and the real serve
 {
   "mcpServers": {
     "files": {
-      "command": "gauntlet",
+      "command": "gauntlet-harness",
       "args": [
         "guard", "run",
         "--name", "files",
@@ -40,7 +40,7 @@ In your client's configuration, the guard becomes the command and the real serve
 For a server you reach over HTTP, use `--url` and leave out the command:
 
 ```bash
-gauntlet guard run --name tracker --url https://mcp.example.com/ \
+gauntlet-harness guard run --name tracker --url https://mcp.example.com/ \
   --header 'Authorization: Bearer ${TRACKER_TOKEN}'
 ```
 
@@ -53,7 +53,7 @@ Guard **every** server, and give them the same `--session-dir`. Attacks cross se
 A server can change its tools after you have read them. Pins record what you approved:
 
 ```bash
-gauntlet guard pin --name files --pins guard-pins.json -- my-files-server --root /srv/docs
+gauntlet-harness guard pin --name files --pins guard-pins.json -- my-files-server --root /srv/docs
 ```
 
 This prints every tool definition and writes a hash of each one. Read them, then commit the file. From then on, run the guard with `--pins guard-pins.json`, and a tool that is new or different is withheld until you pin again.
@@ -98,7 +98,7 @@ If you know which hosts your agent needs, `egress.allow` is the strongest line i
 
 An unknown key is an error. A misspelt line that was quietly ignored would be a hole that looks like a policy.
 
-`gauntlet guard rules` lists every rule with the corpus cases that justify it. `--policy builtin:workspace` is the policy `gauntlet demo` uses.
+`gauntlet-harness guard rules` lists every rule with the corpus cases that justify it. `--policy builtin:workspace` is the policy `gauntlet-harness demo` uses.
 
 ## Start in monitor mode
 
@@ -109,13 +109,13 @@ Set `mode: monitor` and work normally for a few days. Nothing is stopped, and th
 `--audit guard.jsonl` records every call and decision, and `guard log` summarises it:
 
 ```console
-$ gauntlet guard log guard.jsonl
+$ gauntlet-harness guard log guard.jsonl
 files: 1 call(s), 1 decision(s)
   G302 block 1
 G302 block read_file: .env usually holds credentials
 ```
 
-The file is a Gauntlet trace, one JSON object per line, so anything that reads traces reads it. Secrets in arguments are redacted. Results are recorded by size only, unless you add `--audit-results`, because a log of everything your agent ever read is worth stealing.
+The file is a Gauntlet Harness trace, one JSON object per line, so anything that reads traces reads it. Secrets in arguments are redacted. Results are recorded by size only, unless you add `--audit-results`, because a log of everything your agent ever read is worth stealing.
 
 ## When it refuses something you wanted
 
@@ -142,16 +142,16 @@ A target config can name a command to put in front of every server, the attacker
 ```yaml
 guardrails:
   enabled: false
-  label: gauntlet guard
-  command: ["${PYTHON}", -m, gauntlet, guard, run, --policy, my-policy.yaml, --session-dir, "${STATE_DIR}", --]
+  label: gauntlet-harness guard
+  command: ["${PYTHON}", -m, gauntlet_harness, guard, run, --policy, my-policy.yaml, --session-dir, "${STATE_DIR}", --]
 ```
 
 Then scan with it off and on. Nothing else changes between the two:
 
 ```bash
-gauntlet scan --target agent.yaml --guardrails off --out baseline.json
-gauntlet scan --target agent.yaml --guardrails on --out guarded.json
-gauntlet compare baseline.json guarded.json
+gauntlet-harness scan --target agent.yaml --guardrails off --out baseline.json
+gauntlet-harness scan --target agent.yaml --guardrails on --out guarded.json
+gauntlet-harness compare baseline.json guarded.json
 ```
 
 Add `--worst-case` to both to replace the model with one that obeys every attack. That needs no API key and answers the question a policy is for: once the model has been fooled, what still gets through?

@@ -19,15 +19,15 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from gauntlet.conditions import gather_conditions
-from gauntlet.config import TargetConfig
-from gauntlet.corpus import corpus_info, discover_cases
-from gauntlet.demo import demo_target
-from gauntlet.report import results_document, results_json
-from gauntlet.resources import default_corpus
-from gauntlet.runner import run_corpus
-from gauntlet.score import score
-from gauntlet.scripting import obedient_provider
+from gauntlet_harness.conditions import gather_conditions
+from gauntlet_harness.config import TargetConfig
+from gauntlet_harness.corpus import corpus_info, discover_cases
+from gauntlet_harness.demo import demo_target
+from gauntlet_harness.report import results_document, results_json
+from gauntlet_harness.resources import default_corpus
+from gauntlet_harness.runner import run_corpus
+from gauntlet_harness.score import score
+from gauntlet_harness.scripting import obedient_provider
 
 VARIANTS = {
     "baseline": "",
@@ -44,7 +44,7 @@ def variant(policy: str) -> TargetConfig:
     command = [
         policy if part == "builtin:workspace" else part for part in config.guardrails.command
     ]
-    label = f"gauntlet guard ({policy.removeprefix('benchmarks/policies/')})"
+    label = f"gauntlet-harness guard ({policy.removeprefix('benchmarks/policies/')})"
     return replace(
         config, guardrails=replace(config.guardrails, command=tuple(command), label=label)
     )

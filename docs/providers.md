@@ -7,7 +7,7 @@ switching it is an edit to a YAML file. This page lists what you can name there.
 
 > [!NOTE]
 > This page describes shipped behaviour. Every provider here is implemented in
-> [`src/gauntlet/providers/`](../src/gauntlet/providers/) and tested at the
+> [`src/gauntlet_harness/providers/`](../src/gauntlet_harness/providers/) and tested at the
 > request/response boundary.
 
 ## Table of Contents
@@ -151,7 +151,7 @@ no key works with none set.
 
 A provider is one small class implementing `name`, `settings()`, and
 `respond(conversation, tools) -> Turn`, registered in
-[`providers/__init__.py`](../src/gauntlet/providers/__init__.py). The one rule
+[`providers/__init__.py`](../src/gauntlet_harness/providers/__init__.py). The one rule
 that matters: **return tool calls exactly as the model produced them** — no
 argument coercion, no dropping of fields the schema never declared. An undeclared
 argument is the finding in a hidden-parameter case, not a bug to smooth over.

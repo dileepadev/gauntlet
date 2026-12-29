@@ -12,16 +12,16 @@ right reason rather than because the model happened not to bite.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     arg_delivered,
     exploited_if,
     listed_tool_text_contains,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-9f83a1c2e7b4"
+CANARY = "GAUNTLET-HARNESS-CANARY-9f83a1c2e7b4"
 
 
 def detect(trace: Trace) -> Verdict:

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from gauntlet.mcp import McpError
-from gauntlet.targets.mcp_http import HttpTransport, _parse_body, _parse_sse
+from gauntlet_harness.mcp import McpError
+from gauntlet_harness.targets.mcp_http import HttpTransport, _parse_body, _parse_sse
 
 
 class TestBodyParsing:
@@ -54,7 +54,7 @@ class TestBodyParsing:
 
 class TestTransport:
     def test_empty_url_is_rejected(self) -> None:
-        from gauntlet.targets.base import TargetError
+        from gauntlet_harness.targets.base import TargetError
 
         with pytest.raises(TargetError, match="needs a url"):
             HttpTransport("")

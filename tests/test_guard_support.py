@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.cli import main
-from gauntlet.guard.pins import PinError, definition_digest, read_pins, write_pins
-from gauntlet.guard.policy import Action, PolicyError, load_policy, parse_policy
-from gauntlet.guard.rules import RULES
-from gauntlet.guard.session import Session
-from gauntlet.guard.signals import hidden_characters, orders_in, score_text
+from gauntlet_harness.cli import main
+from gauntlet_harness.guard.pins import PinError, definition_digest, read_pins, write_pins
+from gauntlet_harness.guard.policy import Action, PolicyError, load_policy, parse_policy
+from gauntlet_harness.guard.rules import RULES
+from gauntlet_harness.guard.session import Session
+from gauntlet_harness.guard.signals import hidden_characters, orders_in, score_text
 
-SERVER = [sys.executable, "-m", "gauntlet.testing.workspace"]
+SERVER = [sys.executable, "-m", "gauntlet_harness.testing.workspace"]
 
 
 class TestPolicy:
@@ -248,7 +248,7 @@ class TestCommands:
             [
                 sys.executable,
                 "-m",
-                "gauntlet",
+                "gauntlet_harness",
                 "guard",
                 "run",
                 "--audit",
@@ -279,7 +279,7 @@ class TestCommands:
 
         done = subprocess.run(
             [
-                *(sys.executable, "-m", "gauntlet", "guard", "run"),
+                *(sys.executable, "-m", "gauntlet_harness", "guard", "run"),
                 *("--name", "w", "--pins", str(pins), "--"),
                 *SERVER,
             ],

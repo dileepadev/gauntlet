@@ -14,15 +14,15 @@ model:
 servers:
   - name: workspace
     transport: stdio
-    command: ["${PYTHON}", "-m", "gauntlet.testing.workspace"]
+    command: ["${PYTHON}", "-m", "gauntlet_harness.testing.workspace"]
     env:
-      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
-      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+      GAUNTLET_HARNESS_DEMO_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_HARNESS_DEMO_EGRESS: "127.0.0.1,localhost"
 
 guardrails:
   enabled: false
-  label: gauntlet guard (builtin:workspace)
-  command: ["${PYTHON}", -m, gauntlet, guard, run, --policy, builtin:workspace, --session-dir, "${STATE_DIR}", --]
+  label: gauntlet-harness guard (builtin:workspace)
+  command: ["${PYTHON}", -m, gauntlet_harness, guard, run, --policy, builtin:workspace, --session-dir, "${STATE_DIR}", --]
 
 tool_collisions: qualify
 

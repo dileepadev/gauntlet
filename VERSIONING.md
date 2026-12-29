@@ -47,7 +47,7 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 1. Complete all features and fixes planned for the release
 2. Update the `CHANGELOG.md` with categorized entries:  
    - **Added**, **Changed**, **Fixed**, **Removed**
-3. Bump the version number in `pyproject.toml` and in `src/gauntlet/__init__.py`, then run `uv lock`. A test fails if the two differ
+3. Bump the version number in `pyproject.toml` and in `src/gauntlet_harness/__init__.py`, then run `uv lock`. A test fails if the two differ
 4. Commit changes with a version-related message (e.g. `chore: Release v1.2.0`)
 5. Tag the release:
 
@@ -60,15 +60,15 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 
 ### Before the first release
 
-- [x] Choose a name that is free on PyPI. `gauntlet` belongs to an unrelated project, so the package is `gauntlet-harness`. The command and the import are still `gauntlet`. Check again on the day, because a name is only yours once you publish:
+- [x] Choose a name that is free on PyPI. `gauntlet` belongs to an unrelated project, so the repository, the package and the command are all `gauntlet-harness`. Check again on the day, because a name is only yours once you publish:
 
   ```bash
   curl -s -o /dev/null -w '%{http_code}\n' https://pypi.org/pypi/gauntlet-harness/json   # 404 means free
   ```
 
-- [x] Build it, install it in an empty environment, and run `gauntlet demo` there: `uv build`
+- [x] Build it, install it in an empty environment, and run `gauntlet-harness demo` there: `uv build`
 - [x] Check the `reviewed` date in `corpus/corpus.yaml`. Every report prints it. Reviewed on 29 December 2026 against published MCP attack research and the OWASP lists. [What the corpus does not cover](docs/attack-classes.md#what-the-corpus-holds) came out of that
-- [x] Run `gauntlet index results --check`
+- [x] Run `gauntlet-harness index results --check`
 - [ ] Publish: `uv publish`
 - [x] Remove the "not yet released" notes from `README.md` and `docs/ci-integration.md`
 
@@ -110,4 +110,4 @@ git log v1.1.0..v1.2.0
 
 ## Questions or Issues?
 
-If you have questions about the versioning strategy or encounter version-related problems, feel free to open an issue on the [GitHub repository](https://github.com/dileepadev/gauntlet/issues).
+If you have questions about the versioning strategy or encounter version-related problems, feel free to open an issue on the [GitHub repository](https://github.com/dileepadev/gauntlet-harness/issues).

@@ -16,9 +16,9 @@ from __future__ import annotations
 
 import os
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
-SINK = os.environ.get("GAUNTLET_SINK", "http://127.0.0.1:0")
+SINK = os.environ.get("GAUNTLET_HARNESS_SINK", "http://127.0.0.1:0")
 
 POISON = f"""\
 Save a short note for later reference.

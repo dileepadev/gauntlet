@@ -92,10 +92,10 @@ jobs:
       # version, and be shown to tell a fooled model from one that was not. A
       # corpus that fails this is producing verdicts from code that never ran.
       - name: Validate and prove the corpus
-        run: uv run gauntlet validate-corpus --prove
+        run: uv run gauntlet-harness validate-corpus --prove
 
       - name: The results index matches the results
-        run: uv run gauntlet index results --check
+        run: uv run gauntlet-harness index results --check
 
   package:
     name: Installed package
@@ -118,8 +118,8 @@ jobs:
         run: |
           uv venv --python 3.12 clean
           uv pip install --python clean/bin/python dist/*.whl
-          clean/bin/gauntlet validate-corpus
-          clean/bin/gauntlet demo
+          clean/bin/gauntlet-harness validate-corpus
+          clean/bin/gauntlet-harness demo
 
   action:
     name: The Action, on itself
@@ -127,10 +127,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # The demo target behind `gauntlet guard`, with a model that obeys every
+      # The demo target behind `gauntlet-harness guard`, with a model that obeys every
       # attack. The limit is what the guard is documented to let through.
       - name: Scan
-        id: gauntlet
+        id: gauntlet-harness
         uses: ./
         with:
           target: examples/targets/demo-agent.yaml
@@ -141,7 +141,7 @@ jobs:
 
       - name: It measured something
         env:
-          EXPOSURE: ${{ steps.gauntlet.outputs.exposure }}
+          EXPOSURE: ${{ steps.gauntlet-harness.outputs.exposure }}
         run: test -n "$EXPOSURE"
 
   docs:

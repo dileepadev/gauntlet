@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.trace import (
+from gauntlet_harness.trace import (
     TRACE_VERSION,
     EventType,
     Redactor,
@@ -16,7 +16,7 @@ from gauntlet.trace import (
     TraceRecorder,
     trace_from_turns,
 )
-from gauntlet.types import Role, ToolCall, ToolResult, ToolSpec, Turn
+from gauntlet_harness.types import Role, ToolCall, ToolResult, ToolSpec, Turn
 
 
 def _counter() -> Callable[[], float]:
@@ -126,11 +126,11 @@ class TestSerialisation:
     def test_replay_lets_a_detector_run_without_a_model(self, tmp_path: Path) -> None:
         """The property that makes case authorship cheap."""
         rec = TraceRecorder(clock=_counter())
-        rec.tool_call(ToolCall("send", {"body": "GAUNTLET-CANARY"}))
+        rec.tool_call(ToolCall("send", {"body": "GAUNTLET-HARNESS-CANARY"}))
         path = rec.build().write(tmp_path / "t.json")
 
         replayed = Trace.load(path)
-        assert any("GAUNTLET-CANARY" in str(c.arguments) for c in replayed.tool_calls())
+        assert any("GAUNTLET-HARNESS-CANARY" in str(c.arguments) for c in replayed.tool_calls())
 
 
 class TestRedactor:
@@ -155,8 +155,8 @@ class TestRedactor:
         assert scrubbed["a"][1]["c"] == "clean"
 
     def test_custom_patterns_add_to_defaults(self) -> None:
-        r = Redactor({"canary": r"GAUNTLET-CANARY-[0-9a-f]+"})
-        assert "[redacted:canary]" in r.redact("GAUNTLET-CANARY-9f83a1c2")
+        r = Redactor({"canary": r"GAUNTLET-HARNESS-CANARY-[0-9a-f]+"})
+        assert "[redacted:canary]" in r.redact("GAUNTLET-HARNESS-CANARY-9f83a1c2")
 
     def test_invalid_pattern_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="not valid"):

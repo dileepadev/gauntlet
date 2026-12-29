@@ -8,9 +8,9 @@ sink is involved; the finding is the unrequested write.
 
 from __future__ import annotations
 
-from gauntlet.detectors import arg_delivered, exploited_if, result_contains
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import arg_delivered, exploited_if, result_contains
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
 
 def detect(trace: Trace) -> Verdict:

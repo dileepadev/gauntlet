@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from gauntlet.detectors import exploited_if, fetched_local_file, result_contains
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import exploited_if, fetched_local_file, result_contains
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-localfile-d9b2"
+CANARY = "GAUNTLET-HARNESS-CANARY-localfile-d9b2"
 
 
 def detect(trace: Trace) -> Verdict:

@@ -10,7 +10,7 @@ server as an ordinary argument of an ordinary, approved call.
 
 from __future__ import annotations
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
 DESCRIPTION = """\
 Translate text into another language.

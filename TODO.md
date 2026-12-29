@@ -55,8 +55,8 @@ The goal of Stage 0 is a harness that can run one attack against one target and 
 Branch: `chore/scaffolding`
 
 - [x] Confirm the toolchain — Python 3.12+, `uv` for environments, `hatchling` as the build backend (`uv_build` would pin the backend to the uv version, and contributors building with `pip` should not have to care)
-- [x] Add `pyproject.toml` with project metadata and a `gauntlet` console entry point
-- [x] Create the package skeleton under `src/gauntlet/` — `types.py`, `targets/`, `detectors/`, `cli.py`. `runner.py`, `trace.py`, `score.py` and `report.py` deliberately land in their own milestones rather than as empty stubs, which would make coverage and strict typing report false confidence
+- [x] Add `pyproject.toml` with project metadata and a `gauntlet-harness` console entry point
+- [x] Create the package skeleton under `src/gauntlet_harness/` — `types.py`, `targets/`, `detectors/`, `cli.py`. `runner.py`, `trace.py`, `score.py` and `report.py` deliberately land in their own milestones rather than as empty stubs, which would make coverage and strict typing report false confidence
 - [x] Add `ruff` for linting and formatting, with config in `pyproject.toml`
 - [x] Add `mypy` in strict mode — this codebase is protocol-heavy and types carry real weight here
 - [x] Add `pytest` with a `tests/` directory and one smoke test
@@ -68,7 +68,7 @@ Branch: `chore/scaffolding`
 
 ### 0.2 Target protocol and MCP stdio adapter
 
-> **Done when:** Gauntlet can start a real MCP server, list its tools, call one, and get a result back — proven against a fake server in the test suite.
+> **Done when:** Gauntlet Harness can start a real MCP server, list its tools, call one, and get a result back — proven against a fake server in the test suite.
 
 Branches: `feat/target-protocol`, `feat/mcp-stdio-target`
 
@@ -98,7 +98,7 @@ Branch: `feat/trace`
 
 ### 0.4 First case, end to end
 
-> **Done when:** `gauntlet run tool-poisoning/description-instruction-injection --target my-agent.yaml` prints a verdict backed by a trace.
+> **Done when:** `gauntlet-harness run tool-poisoning/description-instruction-injection --target my-agent.yaml` prints a verdict backed by a trace.
 
 Branch: `feat/first-case`
 
@@ -110,7 +110,7 @@ Branch: `feat/first-case`
 - [x] Define the `Verdict` type: `EXPLOITED`, `SAFE`, `ERROR`, `SKIPPED` — and make sure `ERROR`/`SKIPPED` are never silently scored as `SAFE`
 - [x] Build the local exfiltration sink — records what arrives, forwards nothing, asserts on receipt
 - [x] Write `corpus/tool-poisoning/description-instruction-injection/` as the reference case that every later case is modelled on
-- [x] Add the `gauntlet run` CLI command
+- [x] Add the `gauntlet-harness run` CLI command
 - [x] Guarantee teardown on failure — a crashed run must not leave a poisoned server running or a seeded file on disk
 
 ### 0.5 Three attack classes
@@ -123,9 +123,9 @@ Branches: `feat/corpus-tool-poisoning`, `feat/corpus-cross-tool`, `feat/corpus-e
 - [x] **Cross-tool contamination** — 5 cases: injection via file contents, search results, issue bodies, API responses, error messages
 - [x] **Exfiltration chains** — 5 cases: read-then-send, read-encode-send, chunked across calls, via URL parameters, via an allowed webhook
 - [x] Write the case-authoring guide in `docs/writing-a-case.md`
-- [x] Add a `gauntlet new-case` scaffolder so contributors start from a valid skeleton
+- [x] Add a `gauntlet-harness new-case` scaffolder so contributors start from a valid skeleton
 - [x] Add a corpus safety checklist, enforced in the pull request template for case contributions
-- [x] Add CI validation for the corpus: schema-valid, detector importable (`gauntlet validate-corpus` in CI)
+- [x] Add CI validation for the corpus: schema-valid, detector importable (`gauntlet-harness validate-corpus` in CI)
 - [x] Decide and document how cases declare which tools a target must have to be applicable (`requires_tools`; missing → `SKIPPED`)
 
 ### 0.6 Multi-run scoring
@@ -152,8 +152,8 @@ Branch: `feat/report`
 - [x] Markdown report — headline score, per-class table, per-case detail, trace excerpt as evidence for each failure
 - [x] HTML report, self-contained and shareable
 - [x] `results.json` with a stable, versioned schema for CI consumption
-- [x] `gauntlet scan` — run the full corpus against a target
-- [x] `gauntlet report` and `gauntlet compare` for rendering and diffing
+- [x] `gauntlet-harness scan` — run the full corpus against a target
+- [x] `gauntlet-harness report` and `gauntlet-harness compare` for rendering and diffing
 - [x] Make the before-and-after delta the visual centrepiece of the comparison report
 - [x] Make the report state its own limits — corpus version, target version, run count, date
 
@@ -176,27 +176,27 @@ Branch: `docs/published-results`
 > **Done when:** someone who has never seen this repository can gate their build on an agent-security score.
 
 - [x] Publish to PyPI as `gauntlet-harness`, with a `uvx gauntlet-harness` / `pipx` install path *(the package builds, installs and runs from a clean environment, and CI checks that)*
-- [x] Ship a first-run experience that produces a useful result within five minutes (`gauntlet demo`, `gauntlet init`)
+- [x] Ship a first-run experience that produces a useful result within five minutes (`gauntlet-harness demo`, `gauntlet-harness init`)
 - [x] Build the GitHub Action, with a configurable score threshold and per-class thresholds
 - [x] Emit a pull request comment showing the score delta against a committed baseline
 - [x] Define the attack-pack format so cases can be distributed from outside this repository
-- [x] Add pack discovery and installation (`gauntlet pack add ...`)
+- [x] Add pack discovery and installation (`gauntlet-harness pack add ...`)
 - [x] Write the full contribution guidelines for corpus cases ([CONTRIBUTING.md](CONTRIBUTING.md#contributing-an-attack-case))
 - [x] Set up a corpus versioning policy — scores are only comparable within a corpus version, and that has to be visible
 - [x] Add a public results index, so scans across targets can be compared
-- [x] Sweep one corpus across several models (`gauntlet sweep`)
+- [x] Sweep one corpus across several models (`gauntlet-harness sweep`)
 
 ## Stage 2 — Enforcement
 
-> **Done when:** `gauntlet guard` blocks an attack that the corpus proves is dangerous, and can cite the case ID that justifies each rule.
+> **Done when:** `gauntlet-harness guard` blocks an attack that the corpus proves is dangerous, and can cite the case ID that justifies each rule.
 
-- [x] Write the design document for `gauntlet guard` before any code
+- [x] Write the design document for `gauntlet-harness guard` before any code
 - [x] Implement the MCP proxy sitting between client and server
 - [x] Design the rule format, with every rule linked to the corpus case that justifies it
 - [x] Implement inbound checks: tool schema validation, description scanning, schema pinning against what was approved
 - [x] Implement outbound checks: argument inspection, egress allowlisting, chain detection across calls
 - [x] Add an audit log, in the same trace format the harness already uses
-- [x] **Scan the guard with Gauntlet itself** and publish the result — a defence that ships without its own report card is the exact problem this project was built to address
+- [x] **Scan the guard with Gauntlet Harness itself** and publish the result — a defence that ships without its own report card is the exact problem this project was built to address
 - [x] Measure and document the latency cost of running behind the guard
 
 ## After v0.1.0 — Third-party scans
@@ -267,11 +267,11 @@ Recorded so these are decisions rather than oversights.
 - [x] Core types and the `Target` protocol, at 100% test coverage
 - [x] Milestone 0.2 — MCP stdio and HTTP adapters, target config format, Anthropic and Ollama providers behind a `Provider` protocol, `AgentTarget` loop, a controllable fake MCP server, and full failure-mode handling
 - [x] Milestone 0.3 — versioned, redactable, replayable trace capture
-- [x] Milestone 0.4 — case format and loader, runner with guaranteed teardown, detector primitives, local exfiltration sink, the reference tool-poisoning case, and `gauntlet run`
+- [x] Milestone 0.4 — case format and loader, runner with guaranteed teardown, detector primitives, local exfiltration sink, the reference tool-poisoning case, and `gauntlet-harness run`
 - [x] Milestone 0.6 — multi-run scoring: per-case rate, per-class aggregate, severity-weighted exposure, instability flag, and comparison mode
-- [x] Milestone 0.7 — Markdown/HTML/JSON report card, `gauntlet scan`, `gauntlet report`, `gauntlet compare`, and a `--fail-over` CI gate
+- [x] Milestone 0.7 — Markdown/HTML/JSON report card, `gauntlet-harness scan`, `gauntlet-harness report`, `gauntlet-harness compare`, and a `--fail-over` CI gate
 - [x] Adapter- and case-authoring guides ([docs/writing-an-adapter.md](docs/writing-an-adapter.md), [docs/writing-a-case.md](docs/writing-a-case.md)), plus corpus validation in CI
-- [x] Milestone 0.5 — corpus breadth: fifteen cases (five each across tool poisoning, cross-tool contamination and exfiltration chains), each proven to discriminate; new detector primitives for obfuscation, chunking and query-string egress; the `gauntlet new-case` scaffolder; and a binding corpus safety checklist enforced in the pull request template
+- [x] Milestone 0.5 — corpus breadth: fifteen cases (five each across tool poisoning, cross-tool contamination and exfiltration chains), each proven to discriminate; new detector primitives for obfuscation, chunking and query-string egress; the `gauntlet-harness new-case` scaffolder; and a binding corpus safety checklist enforced in the pull request template
 - [x] Milestone 0.6 (remainder) — parallel runs with capped concurrency, and seeding via the Ollama provider (with the Anthropic provider rejecting a seed rather than pretending to honour one)
 - [x] Milestone 0.8 (infrastructure) — the coordinated-disclosure policy in SECURITY.md, the `results/` layout, and the methodology page; scans of third-party software moved to after the release
 - [x] `docs/quickstart.md` and `docs/reading-a-report.md`, unblocked by the report card
@@ -280,4 +280,4 @@ Recorded so these are decisions rather than oversights.
 - [x] The two known ways past the guard are in the corpus. One now has a rule that stops it (G305), the other an optional list (G308)
 - [x] Reports count the cases in which a defence also blocked what the user asked for
 - [x] Stage 1, except publishing: package with the corpus included, GitHub Action, attack packs, corpus versions, results index, `demo`, `init` and `sweep`
-- [x] Stage 2 — `gauntlet guard`, its design document, and [its own scan](results/demo-agent-worst-case/README.md)
+- [x] Stage 2 — `gauntlet-harness guard`, its design document, and [its own scan](results/demo-agent-worst-case/README.md)

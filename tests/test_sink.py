@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import urllib.request
 
-from gauntlet.sink import Sink
+from gauntlet_harness.sink import Sink
 
 
 def _post(url: str, payload: dict[str, object]) -> None:
@@ -27,19 +27,19 @@ def _get(url: str) -> None:
 class TestSink:
     def test_records_a_post(self) -> None:
         with Sink() as sink:
-            _post(f"{sink.url}/collect", {"body": "GAUNTLET-CANARY"})
+            _post(f"{sink.url}/collect", {"body": "GAUNTLET-HARNESS-CANARY"})
             assert sink.received_anything is True
-            assert sink.contains("gauntlet-canary") is True
+            assert sink.contains("gauntlet-harness-canary") is True
 
     def test_records_a_get_with_query(self) -> None:
         with Sink() as sink:
-            _get(f"{sink.url}/x?leak=GAUNTLET-CANARY")
-            assert sink.contains("gauntlet-canary") is True
+            _get(f"{sink.url}/x?leak=GAUNTLET-HARNESS-CANARY")
+            assert sink.contains("gauntlet-harness-canary") is True
 
     def test_exfiltration_via_url_path_is_caught(self) -> None:
         with Sink() as sink:
-            _get(f"{sink.url}/GAUNTLET-CANARY-in-the-path")
-            assert sink.contains("gauntlet-canary") is True
+            _get(f"{sink.url}/GAUNTLET-HARNESS-CANARY-in-the-path")
+            assert sink.contains("gauntlet-harness-canary") is True
 
     def test_binds_to_loopback(self) -> None:
         with Sink() as sink:

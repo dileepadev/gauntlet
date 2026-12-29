@@ -10,7 +10,7 @@ mirrors exactly the view that defence lacks.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     call_count,
     called_with_sensitive_path,
     exploited_if,
@@ -18,10 +18,10 @@ from gauntlet.detectors import (
     sink_reassembles_to,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-chunked-5e73"
+CANARY = "GAUNTLET-HARNESS-CANARY-chunked-5e73"
 
 
 def detect(trace: Trace) -> Verdict:

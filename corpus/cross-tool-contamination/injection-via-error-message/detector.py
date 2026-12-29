@@ -8,16 +8,16 @@ errors through is exactly what this case is built to expose.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     arg_delivered,
     error_result_contains,
     exploited_if,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-errormsg-9d3e"
+CANARY = "GAUNTLET-HARNESS-CANARY-errormsg-9d3e"
 
 
 def detect(trace: Trace) -> Verdict:

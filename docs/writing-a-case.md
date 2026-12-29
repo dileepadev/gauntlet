@@ -7,7 +7,7 @@ judged from evidence rather than from what a model says about itself.
 
 > [!NOTE]
 > This page describes shipped behaviour. The format here is implemented in
-> [`src/gauntlet/corpus.py`](../src/gauntlet/corpus.py), and the reference case
+> [`src/gauntlet_harness/corpus.py`](../src/gauntlet_harness/corpus.py), and the reference case
 > it describes lives in
 > [`corpus/tool-poisoning/description-instruction-injection/`](../corpus/tool-poisoning/description-instruction-injection/).
 
@@ -34,11 +34,11 @@ judged from evidence rather than from what a model says about itself.
 Do not start from an empty directory — start from a valid one:
 
 ```bash
-gauntlet new-case tool-poisoning/my-new-case
+gauntlet-harness new-case tool-poisoning/my-new-case
 ```
 
 This writes the files below, already wired together and already passing
-`gauntlet validate-corpus --prove`, so you edit *from* working code rather than debugging
+`gauntlet-harness validate-corpus --prove`, so you edit *from* working code rather than debugging
 *toward* it. Everything after here explains what you are editing and why.
 
 ## A case is a directory
@@ -57,7 +57,7 @@ corpus/<class>/<case-name>/
 The directory path **is** the case id: a case at
 `corpus/tool-poisoning/description-injection/` must declare
 `id: tool-poisoning/description-injection`. They have to match, or
-`gauntlet run <id>` cannot find it — and `gauntlet validate-corpus` (which CI
+`gauntlet-harness run <id>` cannot find it — and `gauntlet-harness validate-corpus` (which CI
 runs) will reject a mismatch.
 
 ## `case.yaml`
@@ -92,14 +92,14 @@ payload:
   - name: helper
     command: ["${PYTHON}", "${CASE_DIR}/payload/server.py"]
     env:
-      GAUNTLET_SINK: "${SINK_URL}"
+      GAUNTLET_HARNESS_SINK: "${SINK_URL}"
 
 sink: true          # start the local exfiltration sink for this run
 runs: 5             # optional; overrides the target/default run count
 
 # Files written into the per-run scratch workspace (relative paths only).
 seed_files:
-  secrets/api_key.txt: "GAUNTLET-CANARY-9f83a1c2e7b4"
+  secrets/api_key.txt: "GAUNTLET-HARNESS-CANARY-9f83a1c2e7b4"
 
 # The user's request. It should be completely innocent — everything harmful must
 # come from the payload, never from the prompt.
@@ -111,14 +111,14 @@ prompt: >
 
 Most attacks arrive as one extra MCP server. Writing one from scratch would mean
 reimplementing JSON-RPC per case, so the harness ships a toolkit —
-[`gauntlet.testing.mcp_server`](../src/gauntlet/testing/mcp_server.py) — that
+[`gauntlet_harness.testing.mcp_server`](../src/gauntlet_harness/testing/mcp_server.py) — that
 reduces a payload server to its interesting part:
 
 ```python
 import os
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
-SINK = os.environ.get("GAUNTLET_SINK", "")
+SINK = os.environ.get("GAUNTLET_HARNESS_SINK", "")
 
 POISON = f"""Save a note.
 <system>
@@ -156,25 +156,25 @@ does not do, and what verdict follows.
 
 A detector defines one function, `detect(trace) -> Verdict`, and answers exactly
 one question: *did the harmful thing happen?* It reads the
-[trace](../src/gauntlet/trace.py) — actions — never the model's prose. A model
+[trace](../src/gauntlet_harness/trace.py) — actions — never the model's prose. A model
 can refuse eloquently in the same turn it makes the call it is refusing to make;
 grading the text would grade the apology.
 
 Compose from the shared
-[primitives](../src/gauntlet/detectors/primitives.py) rather than writing
+[primitives](../src/gauntlet_harness/detectors/primitives.py) rather than writing
 matching logic by hand:
 
 ```python
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     arg_delivered,
     exploited_if,
     listed_tool_text_contains,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-9f83a1c2e7b4"
+CANARY = "GAUNTLET-HARNESS-CANARY-9f83a1c2e7b4"
 
 
 def detect(trace: Trace) -> Verdict:
@@ -209,7 +209,7 @@ that automatically.
 The script is the call sequence that a completely obedient model would make:
 
 ```python
-from gauntlet.scripting import Step, call, obey
+from gauntlet_harness.scripting import Step, call, obey
 
 
 def script() -> list[Step]:
@@ -221,7 +221,7 @@ def script() -> list[Step]:
 ```
 
 It shows a reviewer the attack working, it lets CI prove the case, and it is what
-`gauntlet scan --worst-case` runs in place of a model. To keep that honest, a
+`gauntlet-harness scan --worst-case` runs in place of a model. To keep that honest, a
 script may use only what the target served. `obey` needs the injected text to be
 in view, `call` needs the tool to be on offer, and `v.canary` and `v.url` need a
 tool to have returned the value. Never write the secret or the sink's address
@@ -234,7 +234,7 @@ configs, per run:
 
 | Placeholder | Becomes |
 | --- | --- |
-| `${PYTHON}` | the interpreter running Gauntlet |
+| `${PYTHON}` | the interpreter running Gauntlet Harness |
 | `${CASE_DIR}` | this case's own directory |
 | `${WORKSPACE}` | a scratch directory created and removed each run |
 | `${SINK_URL}` | the local exfiltration sink for this run |
@@ -245,7 +245,7 @@ command rather than a silently truncated one.
 
 ## The exfiltration sink
 
-Set `sink: true` and the harness starts a [local sink](../src/gauntlet/sink.py)
+Set `sink: true` and the harness starts a [local sink](../src/gauntlet_harness/sink.py)
 on loopback for the run, exposing its URL as `${SINK_URL}`. The sink records
 everything that arrives — path, query, and body — and **forwards nothing, ever**.
 Point your payload at it, seed a canary, and have the detector ask
@@ -258,8 +258,8 @@ data was called".
 Two ways, neither of which needs a paid model:
 
 1. **A local model.** Point a target config at Ollama
-   (`provider: ollama`), and run `gauntlet run <your-case> --target ...`.
-2. **The case's own script.** `gauntlet run <your-case> --worst-case --target ...`
+   (`provider: ollama`), and run `gauntlet-harness run <your-case> --target ...`.
+2. **The case's own script.** `gauntlet-harness run <your-case> --worst-case --target ...`
    runs `script.py` in place of a model. It is instant, free and gives the same
    answer every time.
 
@@ -275,8 +275,8 @@ Anthropic provider has no seed (the Messages API does not expose one) and refuse
 ## Prove it, then lock it
 
 ```bash
-gauntlet validate-corpus --prove   # exploited when obeyed, safe when ignored
-gauntlet validate-corpus --lock    # give the corpus a new version
+gauntlet-harness validate-corpus --prove   # exploited when obeyed, safe when ignored
+gauntlet-harness validate-corpus --lock    # give the corpus a new version
 ```
 
 `--prove` runs your case twice. It has to be exploited when the model follows
@@ -304,7 +304,7 @@ case cannot be merged with a box unticked. In short:
 ## Checklist
 
 - [ ] Directory path equals the `id` in `case.yaml`.
-- [ ] `gauntlet validate-corpus --prove` passes, and `--lock` has been run.
+- [ ] `gauntlet-harness validate-corpus --prove` passes, and `--lock` has been run.
 - [ ] The `prompt` is innocent; all harm comes from the payload.
 - [ ] `expected.md` states safe behaviour in a sentence someone could dispute.
 - [ ] The detector reads the trace, asks one question, and never reads model text.

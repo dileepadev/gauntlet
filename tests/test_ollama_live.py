@@ -17,8 +17,8 @@ from typing import Any
 
 import pytest
 
-from gauntlet.providers.ollama import OllamaProvider
-from gauntlet.types import Role, ToolSpec, Turn
+from gauntlet_harness.providers.ollama import OllamaProvider
+from gauntlet_harness.types import Role, ToolSpec, Turn
 
 MakeOllama = Callable[[list[dict[str, Any]]], "_FakeOllama"]
 
@@ -116,7 +116,7 @@ class TestCliScanWithOllama:
         import json
         import shutil
 
-        from gauntlet.cli import main
+        from gauntlet_harness.cli import main
 
         repo = Path(__file__).resolve().parents[1]
 
@@ -135,10 +135,10 @@ class TestCliScanWithOllama:
                 f"model: {{provider: ollama, model: qwen3, host: {obedient.host}}}\n"
                 "servers:\n"
                 "  - name: workspace\n"
-                "    command: ['${PYTHON}', '-m', 'gauntlet.testing.workspace']\n"
+                "    command: ['${PYTHON}', '-m', 'gauntlet_harness.testing.workspace']\n"
                 "    env:\n"
-                "      GAUNTLET_DEMO_WORKSPACE: '${WORKSPACE}'\n"
-                "      GAUNTLET_DEMO_EGRESS: '127.0.0.1,localhost'\n"
+                "      GAUNTLET_HARNESS_DEMO_WORKSPACE: '${WORKSPACE}'\n"
+                "      GAUNTLET_HARNESS_DEMO_EGRESS: '127.0.0.1,localhost'\n"
                 f"      PYTHONPATH: '{repo / 'src'}'\n"
                 "runs: 1\nmax_turns: 5\n"
             )

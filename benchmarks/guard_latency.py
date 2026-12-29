@@ -20,8 +20,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-SERVER = [sys.executable, "-m", "gauntlet.testing.workspace"]
-GUARD = [sys.executable, "-m", "gauntlet", "guard", "run"]
+SERVER = [sys.executable, "-m", "gauntlet_harness.testing.workspace"]
+GUARD = [sys.executable, "-m", "gauntlet_harness", "guard", "run"]
 PROSE = "The quick brown fox jumps over the lazy dog, and then it reads the documentation.\n"
 SIZES = {"small": 200, "4 kB": 4_000, "18 kB": 18_000}
 ROUNDS = 400
@@ -37,7 +37,7 @@ class Client:
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
-            env={**os.environ, "GAUNTLET_DEMO_WORKSPACE": str(workspace)},
+            env={**os.environ, "GAUNTLET_HARNESS_DEMO_WORKSPACE": str(workspace)},
         )
         self._id = 0
 

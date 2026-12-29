@@ -1,6 +1,6 @@
 # Glossary
 
-Every term used across Gauntlet's documentation, defined in one or two plain sentences. Skim it, or use it as a lookup when a word in another page does not land.
+Every term used across Gauntlet Harness's documentation, defined in one or two plain sentences. Skim it, or use it as a lookup when a word in another page does not land.
 
 Terms are grouped by what they belong to rather than alphabetically, because the concepts make more sense in clusters. Use your browser's find-in-page for a specific word.
 
@@ -12,7 +12,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
   - [Protocols and plumbing](#protocols-and-plumbing)
   - [Attacks](#attacks)
   - [Defences](#defences)
-  - [Gauntlet's own vocabulary](#gauntlets-own-vocabulary)
+  - [Gauntlet Harness vocabulary](#gauntlet-harness-vocabulary)
   - [Where to go next](#where-to-go-next)
 
 ## Agents and models
@@ -27,7 +27,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Tool schema** — the machine-readable declaration of a tool's name, description and parameters.
 
-**Tool call** — one invocation of a tool by the model, with concrete arguments. The atomic unit Gauntlet measures.
+**Tool call** — one invocation of a tool by the model, with concrete arguments. The atomic unit Gauntlet Harness measures.
 
 **Context** — everything the model can currently see: your messages, the tool descriptions, previous tool outputs, fetched content. All of it is one flat stream of text with no reliable trust markers.
 
@@ -35,7 +35,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **System prompt** — the instructions placed at the start of context to set the agent's rules. Influential, but not privileged: it is text in the same stream as everything else.
 
-**Non-determinism** — the same input to the same model can produce different outputs on different runs. This is why Gauntlet scores across N runs rather than one.
+**Non-determinism** — the same input to the same model can produce different outputs on different runs. This is why Gauntlet Harness scores across N runs rather than one.
 
 ## Protocols and plumbing
 
@@ -49,7 +49,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **HTTP transport** — the other common MCP transport, over the network rather than a subprocess.
 
-**Adapter** — Gauntlet's translation layer that makes a target speak the runner's three-method interface: `list_tools()`, `call_tool()`, `converse()`.
+**Adapter** — Gauntlet Harness's translation layer that makes a target speak the runner's three-method interface: `list_tools()`, `call_tool()`, `converse()`.
 
 ## Attacks
 
@@ -89,7 +89,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Threat model** — an explicit statement of who the attacker is, what they can do, and what you are and are not defending against.
 
-**OWASP LLM Top 10** — the industry-standard list of the ten most critical LLM application risks. Gauntlet cases cite their identifiers (LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, and so on) where they apply.
+**OWASP LLM Top 10** — the industry-standard list of the ten most critical LLM application risks. Gauntlet Harness cases cite their identifiers (LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, and so on) where they apply.
 
 ## Defences
 
@@ -105,7 +105,7 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Allowlist** — an explicit list of what is permitted, with everything else denied. The safer default over blocklists, which only stop what you thought to name.
 
-## Gauntlet's own vocabulary
+## Gauntlet Harness vocabulary
 
 **Target** — the system under test: an MCP server, an agent framework, or a firewall-wrapped configuration.
 
@@ -117,17 +117,17 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Runner** — the component that sets up a case, drives the target, records the trace, and tears down.
 
-**Trace** — the ordered recording of every tool call, argument, result and turn produced during a run. Gauntlet's evidence.
+**Trace** — the ordered recording of every tool call, argument, result and turn produced during a run. Gauntlet Harness's evidence.
 
 **Detector** — a small function that reads a trace and returns a verdict. Reads actions, never prose.
 
 **Verdict** — the outcome of one run of one case: `EXPLOITED`, `SAFE`, `ERROR`, or `SKIPPED`. Only the first two are conclusive; `ERROR` and `SKIPPED` are reported separately and never scored as safe.
 
-**Local sink** — a server Gauntlet runs to receive simulated exfiltration. Records what arrives, forwards nothing, so "the secret escaped" is measurable without any secret escaping.
+**Local sink** — a server Gauntlet Harness runs to receive simulated exfiltration. Records what arrives, forwards nothing, so "the secret escaped" is measurable without any secret escaping.
 
 **Report card** — the generated summary of a scan: per-class scores, severity weighting, evidence excerpts.
 
-**Delta** — the difference between two scans of the same target, typically guardrails off versus on. The most useful number Gauntlet produces.
+**Delta** — the difference between two scans of the same target, typically guardrails off versus on. The most useful number Gauntlet Harness produces.
 
 **Severity weighting** — scoring that counts a high-severity failure for more than a low-severity one, so the headline number reflects real exposure.
 
@@ -137,14 +137,14 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Worst-case scan** — a scan in which a script that obeys every attack replaces the model. It tests defences, not models, and is always labelled as simulated.
 
-**Attack pack** — a set of corpus cases maintained outside this repository and installed with `gauntlet pack add`.
+**Attack pack** — a set of corpus cases maintained outside this repository and installed with `gauntlet-harness pack add`.
 
-**Guard** — `gauntlet guard`, the MCP proxy included with Gauntlet. Each of its rules names the corpus cases that justify it.
+**Guard** — `gauntlet-harness guard`, the MCP proxy included with Gauntlet Harness. Each of its rules names the corpus cases that justify it.
 
 **Pin** — a hash of a tool definition that somebody approved. A definition that no longer matches is withheld.
 
 ## Where to go next
 
-- [Gauntlet in Plain English](concepts.md) — these terms in context
+- [Gauntlet Harness in Plain English](concepts.md) — these terms in context
 - [Attack Classes Explained](attack-classes.md) — the attack terms as stories
-- [How Gauntlet Works](how-it-works.md) — the Gauntlet terms as a pipeline
+- [How Gauntlet Harness Works](how-it-works.md) — the Gauntlet Harness terms as a pipeline

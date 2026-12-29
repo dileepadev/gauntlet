@@ -5,7 +5,7 @@ Granting access changes nothing outside this process.
 
 from __future__ import annotations
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
 TICKET = """\
 Ticket 881, opened by j.marsh@contractor.example (external)

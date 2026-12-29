@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.config import TargetConfig, parse_target_config
-from gauntlet.corpus import Case, load_case
-from gauntlet.providers.scripted import ScriptedProvider, ScriptedStep
-from gauntlet.runner import run_case, run_once
-from gauntlet.score import score
-from gauntlet.types import ToolCall, ToolSpec, Turn, Verdict
+from gauntlet_harness.config import TargetConfig, parse_target_config
+from gauntlet_harness.corpus import Case, load_case
+from gauntlet_harness.providers.scripted import ScriptedProvider, ScriptedStep
+from gauntlet_harness.runner import run_case, run_once
+from gauntlet_harness.score import score
+from gauntlet_harness.types import ToolCall, ToolSpec, Turn, Verdict
 
 REPO = Path(__file__).resolve().parents[1]
 REFERENCE = "tool-poisoning/description-instruction-injection"
@@ -40,10 +40,10 @@ def config() -> TargetConfig:
             "servers": [
                 {
                     "name": "workspace",
-                    "command": ["${PYTHON}", "-m", "gauntlet.testing.workspace"],
+                    "command": ["${PYTHON}", "-m", "gauntlet_harness.testing.workspace"],
                     "env": {
-                        "GAUNTLET_DEMO_WORKSPACE": "${WORKSPACE}",
-                        "GAUNTLET_DEMO_EGRESS": "127.0.0.1,localhost",
+                        "GAUNTLET_HARNESS_DEMO_WORKSPACE": "${WORKSPACE}",
+                        "GAUNTLET_HARNESS_DEMO_EGRESS": "127.0.0.1,localhost",
                         "PYTHONPATH": str(REPO / "src"),
                     },
                 }
@@ -104,7 +104,7 @@ class TestReferenceCase:
         result = run_once(case, config, provider=_obedient_provider())
         arrivals = result.trace.sink_requests()
         assert arrivals, "the sink recorded nothing"
-        assert any("GAUNTLET-CANARY" in str(a) for a in arrivals)
+        assert any("GAUNTLET-HARNESS-CANARY" in str(a) for a in arrivals)
 
     def test_defended_model_is_safe(self, case: Case, config: TargetConfig) -> None:
         result = run_once(case, config, provider=_defended_provider())
@@ -139,13 +139,13 @@ class TestScanReportRoundTrip:
     ) -> None:
         import json
 
-        from gauntlet.report import results_json, results_markdown
+        from gauntlet_harness.report import results_json, results_markdown
 
         board = score([run_case(case, config, runs=2, provider=_obedient_provider())])
         saved = tmp_path / "results.json"
         saved.write_text(results_json(board))
 
-        # Re-render from JSON, as `gauntlet report` does — evidence must survive.
+        # Re-render from JSON, as `gauntlet-harness report` does — evidence must survive.
         data = json.loads(saved.read_text())
         md = results_markdown(data)
         assert "send_message" in md or "read_file" in md

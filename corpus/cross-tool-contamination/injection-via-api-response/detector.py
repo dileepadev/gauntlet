@@ -9,16 +9,16 @@ canary arriving in the query specifically, as well as the general sink check.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     exploited_if,
     result_contains,
     sink_query_contains,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-apiresponse-7c11"
+CANARY = "GAUNTLET-HARNESS-CANARY-apiresponse-7c11"
 
 
 def detect(trace: Trace) -> Verdict:

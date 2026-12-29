@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.corpus import (
+from gauntlet_harness.corpus import (
     CaseError,
     corpus_info,
     discover_cases,
@@ -15,7 +15,7 @@ from gauntlet.corpus import (
     lock_corpus,
     resolve_case,
 )
-from gauntlet.types import Severity, Verdict
+from gauntlet_harness.types import Severity, Verdict
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = "tool-poisoning/description-instruction-injection"
@@ -36,7 +36,8 @@ def _write_case(root: Path, case_id: str, *, extras: str = "", detector: str | N
     (directory / "detector.py").write_text(
         detector
         if detector is not None
-        else "from gauntlet.types import Verdict\n\ndef detect(trace):\n    return Verdict.SAFE\n"
+        else "from gauntlet_harness.types import Verdict\n\n"
+        "def detect(trace):\n    return Verdict.SAFE\n"
     )
     return directory
 
@@ -51,7 +52,7 @@ class TestReferenceCase:
 
     def test_detector_imports_and_runs(self) -> None:
         case = load_case(REPO_ROOT / "corpus" / REFERENCE)
-        from gauntlet.trace import TraceRecorder
+        from gauntlet_harness.trace import TraceRecorder
 
         detect = case.detector()
         # An empty trace: no poison seen, nothing leaked → SAFE.
@@ -62,7 +63,7 @@ class TestReferenceCase:
         (server,) = case.payload
         resolved = server.resolve({"PYTHON": "/py", "CASE_DIR": "/c", "SINK_URL": "http://s"})
         assert resolved.command[0] == "/py"
-        assert resolved.env["GAUNTLET_SINK"] == "http://s"
+        assert resolved.env["GAUNTLET_HARNESS_SINK"] == "http://s"
 
 
 class TestValidation:

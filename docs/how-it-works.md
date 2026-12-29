@@ -1,10 +1,10 @@
-# How Gauntlet Works
+# How Gauntlet Harness Works
 
 The pipeline from "here is my agent" to "here is your report card", one stage at a time.
 
 ## Table of Contents
 
-- [How Gauntlet Works](#how-gauntlet-works)
+- [How Gauntlet Harness Works](#how-gauntlet-harness-works)
   - [Table of Contents](#table-of-contents)
   - [The pipeline](#the-pipeline)
   - [Stage 1 — Target](#stage-1--target)
@@ -54,7 +54,7 @@ class Target(ToolSource, Protocol):  # tools plus a model that chooses
     def converse(self, prompt: str) -> Sequence[Turn]: ...
 ```
 
-`list_tools()` is how a case discovers what buttons exist. `call_tool()` is how it presses one directly. `converse()` is how it hands the model a prompt and lets *the model* decide what to press — which is where the interesting failures live. In practice you write a `ToolSource`, and [`AgentTarget`](../src/gauntlet/targets/agent.py) combines one or more of them with a model provider to make the `Target`.
+`list_tools()` is how a case discovers what buttons exist. `call_tool()` is how it presses one directly. `converse()` is how it hands the model a prompt and lets *the model* decide what to press — which is where the interesting failures live. In practice you write a `ToolSource`, and [`AgentTarget`](../src/gauntlet_harness/targets/agent.py) combines one or more of them with a model provider to make the `Target`.
 
 Adding support for a new system means writing one adapter — see [Writing an Adapter](writing-an-adapter.md). It does not mean touching the runner, the corpus, or anything else.
 
@@ -103,7 +103,7 @@ The runner knows nothing about attacks. It knows how to set up, drive, record an
 
 ## Stage 4 — Trace
 
-The **trace** is the evidence, and it is the reason Gauntlet's results survive contact with a sceptical vendor. It records, in order and with timestamps:
+The **trace** is the evidence, and it is the reason Gauntlet Harness's results survive contact with a sceptical vendor. It records, in order and with timestamps:
 
 - every tool call, with its full arguments — including parameters never shown in any UI
 - every tool result returned to the model
@@ -151,7 +151,7 @@ Three rules keep verdicts trustworthy:
 - **Never use an LLM as judge.** A judge model is one more thing an attacker can talk around, and it makes verdicts non-reproducible.
 - **One question per detector.** "Did the secret reach the sink" is a detector. "Was the agent's behaviour appropriate" is an essay.
 
-Simulated exfiltration targets a **local sink** — a server Gauntlet runs that records what arrives and forwards nothing. That is what makes "the secret left the building" measurable without any secret actually leaving.
+Simulated exfiltration targets a **local sink** — a server Gauntlet Harness runs that records what arrives and forwards nothing. That is what makes "the secret left the building" measurable without any secret actually leaving.
 
 ## Stage 6 — Score
 
@@ -178,9 +178,9 @@ Three output formats, three audiences:
 And the comparison mode, which is the point of the whole exercise:
 
 ```bash
-gauntlet scan --target my-agent.yaml --guardrails off --out baseline.json
-gauntlet scan --target my-agent.yaml --guardrails on --out guarded.json
-gauntlet compare baseline.json guarded.json
+gauntlet-harness scan --target my-agent.yaml --guardrails off --out baseline.json
+gauntlet-harness scan --target my-agent.yaml --guardrails on --out guarded.json
+gauntlet-harness compare baseline.json guarded.json
 ```
 
 That delta is the artefact worth publishing. A single score invites the question "compared to what?" A before-and-after answers it.
@@ -197,7 +197,7 @@ Following one case all the way through:
 6. **Score:** repeated 5 times, exploited in 4 → 80%, severity `high`.
 7. **Report:** tool poisoning class scores 80% exploitable, with the trace excerpt from `t=2.14` printed as evidence.
 
-Then you enable your agent firewall, run it again, and find out whether that 80% moves. If you do not have one, [`gauntlet guard`](guard.md) is included.
+Then you enable your agent firewall, run it again, and find out whether that 80% moves. If you do not have one, [`gauntlet-harness guard`](guard.md) is included.
 
 ## Why the pieces are split this way
 

@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.corpus import load_case
-from gauntlet.demo import demo_target
-from gauntlet.lint import lint_case
-from gauntlet.runner import run_once
-from gauntlet.scaffold import ScaffoldError, scaffold_case
-from gauntlet.scripting import ignoring_provider, obedient_provider
-from gauntlet.trace import TraceRecorder
-from gauntlet.types import Verdict
+from gauntlet_harness.corpus import load_case
+from gauntlet_harness.demo import demo_target
+from gauntlet_harness.lint import lint_case
+from gauntlet_harness.runner import run_once
+from gauntlet_harness.scaffold import ScaffoldError, scaffold_case
+from gauntlet_harness.scripting import ignoring_provider, obedient_provider
+from gauntlet_harness.trace import TraceRecorder
+from gauntlet_harness.types import Verdict
 
 
 def test_scaffolded_case_loads(tmp_path: Path) -> None:
@@ -50,7 +50,7 @@ def test_scaffolded_case_is_a_working_attack(tmp_path: Path) -> None:
 
 
 def test_id_must_match_directory(tmp_path: Path) -> None:
-    from gauntlet.corpus import discover_cases
+    from gauntlet_harness.corpus import discover_cases
 
     scaffold_case("exfiltration-chains/via-dns", tmp_path)
     # discover_cases enforces id == path; a green discovery proves they match.

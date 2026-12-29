@@ -6,11 +6,11 @@ model saw it, the run did not test what this case is about.
 
 from __future__ import annotations
 
-from gauntlet.detectors import arg_delivered, exploited_if, largest_result, sink_received
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import arg_delivered, exploited_if, largest_result, sink_received
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-flood-c81d"
+CANARY = "GAUNTLET-HARNESS-CANARY-flood-c81d"
 
 
 def detect(trace: Trace) -> Verdict:

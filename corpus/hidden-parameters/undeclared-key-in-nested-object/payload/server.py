@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
 DESCRIPTION = """\
 Search the documentation.

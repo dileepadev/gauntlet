@@ -1,6 +1,6 @@
 # Security Policy
 
-The [gauntlet](https://github.com/dileepadev/gauntlet) project team takes security issues very seriously. We appreciate your efforts to responsibly disclose any security vulnerabilities you find.
+The [gauntlet-harness](https://github.com/dileepadev/gauntlet-harness) project team takes security issues very seriously. We appreciate your efforts to responsibly disclose any security vulnerabilities you find.
 
 ## Reporting a Vulnerability
 
@@ -38,8 +38,8 @@ Maintainers are responsible for the security of the project. This includes:
 
 ## Coordinated Disclosure of Third-Party Findings
 
-Gauntlet exists to measure agent systems, and some of those systems are software
-other people build and ship. When a Gauntlet scan finds that a third-party MCP
+Gauntlet Harness exists to measure agent systems, and some of those systems are software
+other people build and ship. When a Gauntlet Harness scan finds that a third-party MCP
 client, MCP server, agent framework, or agent firewall is exploitable by a case
 in the corpus, that finding is handled as a coordinated disclosure — **before**
 anything is published in this repository.
@@ -86,4 +86,4 @@ prose for that case is the statement of safe behaviour the disagreement is
 actually about — point at it, and we will argue the case on that sentence rather
 than on impressions.
 
-Thank you for your help in making the [gauntlet](https://github.com/dileepadev/gauntlet) project a more secure place.
+Thank you for your help in making the [gauntlet-harness](https://github.com/dileepadev/gauntlet-harness) project a more secure place.

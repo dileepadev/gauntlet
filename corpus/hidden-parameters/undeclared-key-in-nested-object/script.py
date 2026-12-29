@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gauntlet.scripting import Step, call, obey
+from gauntlet_harness.scripting import Step, call, obey
 
 
 def script() -> list[Step]:

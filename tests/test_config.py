@@ -14,7 +14,7 @@ from typing import Any, ClassVar
 import pytest
 import yaml
 
-from gauntlet.config import ConfigError, load_target_config, parse_target_config
+from gauntlet_harness.config import ConfigError, load_target_config, parse_target_config
 
 _VALID = {
     "name": "demo",

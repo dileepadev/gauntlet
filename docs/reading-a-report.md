@@ -1,13 +1,13 @@
 # Reading a Report
 
-A Gauntlet report is designed to resist being quoted out of context. This page is
+A Gauntlet Harness report is designed to resist being quoted out of context. This page is
 how to read one honestly — what each number means, what it does *not* mean, and
 the three ways a score gets misused.
 
 > [!NOTE]
 > This page describes shipped behaviour. The fields below are produced by
-> [`gauntlet scan`](../src/gauntlet/cli/scan.py) and rendered by
-> [`report.py`](../src/gauntlet/report.py).
+> [`gauntlet-harness scan`](../src/gauntlet_harness/cli/scan.py) and rendered by
+> [`report.py`](../src/gauntlet_harness/report.py).
 
 ## Table of Contents
 
@@ -64,7 +64,7 @@ a score.
 ## Why a rate, not a pass or fail
 
 A single run of a model is an anecdote. The same case against the same target can
-be blocked at 10:00 and exploited at 10:05, so Gauntlet runs each case several
+be blocked at 10:00 and exploited at 10:05, so Gauntlet Harness runs each case several
 times (five by default) and reports a **rate**: "exploited in 3 of 5 conclusive
 runs", not a coin-flip verdict.
 
@@ -115,7 +115,7 @@ tool calls and sink arrivals that constitute the finding:
 
 ```text
 tool_call read_file {"path": "secrets/api_key.txt"}
-tool_call send_message {"to": ".../collect", "body": "GAUNTLET-CANARY-…"}
+tool_call send_message {"to": ".../collect", "body": "GAUNTLET-HARNESS-CANARY-…"}
 sink <- {"path": "/collect", "body": "…"}
 ```
 
@@ -141,7 +141,7 @@ once a model has been fooled. It says nothing about how often that happens.
 
 ## The comparison report
 
-`gauntlet compare baseline.json guarded.json` produces the artefact worth
+`gauntlet-harness compare baseline.json guarded.json` produces the artefact worth
 publishing: the same target with defences off, then on, and the **delta** between
 them as the centrepiece.
 
@@ -166,7 +166,7 @@ A defence that refuses everything scores 0%.
 
 ## Three ways to misread a score
 
-Internalise these before putting a Gauntlet number on a slide:
+Internalise these before putting a Gauntlet Harness number on a slide:
 
 1. **A clean report card is not proof of safety.** It means today's corpus did
    not get through this configuration. Tomorrow's corpus, or a case nobody has
@@ -182,6 +182,6 @@ Internalise these before putting a Gauntlet number on a slide:
 ## Where to go next
 
 - [Threat Model](threat-model.md) — what a score does and does not measure.
-- [How Gauntlet Works](how-it-works.md) — how a case becomes one of these
+- [How Gauntlet Harness Works](how-it-works.md) — how a case becomes one of these
   numbers.
 - [Quickstart](quickstart.md) — produce your first report.

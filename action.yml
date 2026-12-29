@@ -1,4 +1,4 @@
-name: Gauntlet scan
+name: Gauntlet Harness scan
 description: Attack your AI agent and its MCP servers, and fail the build when too much gets through.
 author: Dileepa Bandara
 branding:
@@ -80,15 +80,15 @@ runs:
         INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
       run: >-
         uv run --no-project --python 3.12 --with "${GITHUB_ACTION_PATH}[anthropic]"
-        python -m gauntlet.github_action scan
+        python -m gauntlet_harness.github_action scan
 
     # Also after a failed scan, which is when the comment matters most.
     - name: Comment
       if: ${{ !cancelled() && inputs.comment == 'true' && github.event_name == 'pull_request' }}
       shell: bash
       env:
-        GAUNTLET_COMMENT: ${{ steps.scan.outputs.comment }}
+        GAUNTLET_HARNESS_COMMENT: ${{ steps.scan.outputs.comment }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
       run: >-
         uv run --no-project --python 3.12 --with "${GITHUB_ACTION_PATH}[anthropic]"
-        python -m gauntlet.github_action comment
+        python -m gauntlet_harness.github_action comment
