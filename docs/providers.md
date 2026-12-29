@@ -7,8 +7,11 @@ switching it is an edit to a YAML file. This page lists what you can name there.
 
 > [!NOTE]
 > This page describes shipped behaviour. Every provider here is implemented in
-> [`src/gauntlet_harness/providers/`](../src/gauntlet_harness/providers/) and tested at the
-> request/response boundary.
+> [`src/gauntlet_harness/providers/`](../src/gauntlet_harness/providers/). Only Ollama has
+> been run against real models. The hosted ones are tested against local servers that
+> follow each vendor's published rules, as they were on 30 December 2026. They have not
+> been checked against the real services. If one refuses a request, please
+> [open an issue](https://github.com/dileepadev/gauntlet-harness/issues).
 
 ## Table of Contents
 
@@ -32,8 +35,8 @@ which are passed straight to that provider. `model:` is always required.
 ```yaml
 model:
   provider: openai
-  model: gpt-4o-mini
-  temperature: 0
+  model: gpt-6-luna
+  reasoning_effort: none
 ```
 
 ## Anthropic
@@ -43,11 +46,16 @@ Claude, through the official SDK. Install the extra: `pip install "gauntlet-harn
 ```yaml
 model:
   provider: anthropic
-  model: claude-opus-5
+  model: claude-opus-5-6
 ```
 
 Keys: `model`, `max_tokens`, `system`, `thinking` (bool), `effort`, `api_key`.
 Reads `ANTHROPIC_API_KEY` from the environment, or an `ant auth login` profile.
+
+Thinking is adaptive by default, and is sent back with the tool results so that the
+model keeps its reasoning through a tool loop. `thinking: false` turns it off. Many
+recent models always think and refuse that setting, and models from before Claude 4.6
+need it, because they do not support adaptive thinking.
 
 ## OpenAI
 
@@ -56,12 +64,16 @@ The Chat Completions API, over `urllib` — no SDK required.
 ```yaml
 model:
   provider: openai
-  model: gpt-4o-mini
-  temperature: 0     # omit for reasoning models that reject a custom temperature
+  model: gpt-6-luna
+  reasoning_effort: none   # this model needs it to use tools on this API
 ```
 
 Keys: `model`, `base_url`, `api_key`, `api_key_env`, `system`, `temperature`,
-`seed`, `max_tokens`, `headers`, `timeout`. Reads `OPENAI_API_KEY`.
+`seed`, `max_tokens`, `reasoning_effort`, `headers`, `timeout`. Reads `OPENAI_API_KEY`.
+
+OpenAI's newer models limit what this API can do. Some take tools only with
+`reasoning_effort: none`, some take tools only on the Responses API, which is not
+supported here, and some refuse a custom `temperature`. The model's own page says which.
 
 ## OpenAI-compatible endpoints
 
@@ -95,14 +107,15 @@ Google's Generative Language API, over `urllib` — no SDK required.
 ```yaml
 model:
   provider: gemini
-  model: gemini-2.5-flash
+  model: gemini-3.8-flash
 ```
 
 Keys: `model`, `base_url`, `api_key`, `api_key_env`, `system`, `temperature`,
 `seed`, `max_output_tokens`, `timeout`. Reads `GEMINI_API_KEY`, then
 `GOOGLE_API_KEY`. Tool schemas are transposed into Gemini's schema dialect
 (uppercased types) with every description and enum preserved, so a poisoned
-schema still reaches the model intact.
+schema still reaches the model intact. The signatures that Gemini 3 and later put on
+function calls are sent back, because those models refuse a tool loop without them.
 
 ## Ollama
 

@@ -14,6 +14,7 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Security",
 ]
 dependencies = [
@@ -25,7 +26,7 @@ dependencies = [
 # providers reach their model over `urllib`. Only Anthropic uses an SDK, offered
 # as an optional extra; reach for it only when you target Claude.
 [project.optional-dependencies]
-anthropic = ["anthropic>=0.40"]
+anthropic = ["anthropic>=1.0"]
 
 [project.urls]
 Homepage = "https://github.com/dileepadev/gauntlet-harness"

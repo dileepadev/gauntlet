@@ -418,6 +418,46 @@ class TestOpenAITranslation:
     def test_seed_and_settings(self) -> None:
         assert self._provider(seed=9).settings()["seed"] == 9
 
+    @pytest.mark.parametrize(
+        ("extra", "field", "absent"),
+        [
+            ({}, "max_completion_tokens", "max_tokens"),
+            ({"base_url": "http://localhost:1/v1"}, "max_tokens", "max_completion_tokens"),
+        ],
+    )
+    def test_output_limit_and_reasoning_effort(
+        self, monkeypatch: pytest.MonkeyPatch, extra: dict[str, str], field: str, absent: str
+    ) -> None:
+        """OpenAI's own endpoint renamed the output limit; compatible hosts did not."""
+        import gauntlet_harness.providers.openai as mod
+
+        sent: dict[str, Any] = {}
+
+        def fake_post(url: str, payload: dict[str, Any], **kw: Any) -> dict[str, Any]:
+            sent.update(payload)
+            return {"choices": [{"message": {"content": "done"}}]}
+
+        monkeypatch.setattr(mod, "post_json", fake_post)
+        provider = self._provider(max_tokens=50, reasoning_effort="none", **extra)
+        provider.respond([Turn(role=Role.USER, text="hi")], [])
+        assert sent[field] == 50
+        assert absent not in sent
+        assert sent["reasoning_effort"] == "none"
+        assert provider.settings()["reasoning_effort"] == "none"
+
+    def test_unset_options_stay_off_the_wire(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import gauntlet_harness.providers.openai as mod
+
+        sent: dict[str, Any] = {}
+
+        def fake_post(url: str, payload: dict[str, Any], **kw: Any) -> dict[str, Any]:
+            sent.update(payload)
+            return {"choices": [{"message": {"content": "done"}}]}
+
+        monkeypatch.setattr(mod, "post_json", fake_post)
+        self._provider().respond([Turn(role=Role.USER, text="hi")], [])
+        assert set(sent) == {"model", "messages"}
+
 
 class TestGeminiTranslation:
     def _provider(self, **kw: Any) -> Any:

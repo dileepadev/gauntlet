@@ -13,7 +13,7 @@ The format is YAML::
 
     model:
       provider: anthropic     # anthropic | openai | gemini | ollama, or an
-      model: claude-opus-5     # OpenAI-compatible host: groq, together, openrouter, …
+      model: claude-opus-5-6   # OpenAI-compatible host: groq, together, openrouter, …
 
     servers:
       - name: filesystem

@@ -59,7 +59,7 @@ _OPENAI_COMPATIBLE: dict[str, dict[str, str]] = {
 def build_provider(config: Mapping[str, Any]) -> Provider:
     """Construct a provider from a target config's ``model`` block.
 
-    ``{"provider": "anthropic", "model": "claude-opus-5"}`` is the shape. Every
+    ``{"provider": "anthropic", "model": "claude-opus-5-6"}`` is the shape. Every
     remaining key is passed to the provider's constructor, so provider-specific
     settings need no change here.
 

@@ -25,7 +25,7 @@ from gauntlet_harness.types import Role, ToolCall, ToolSpec, Turn
 
 __all__ = ["DEFAULT_MODEL", "AnthropicProvider"]
 
-DEFAULT_MODEL = "claude-opus-5"
+DEFAULT_MODEL = "claude-opus-5-6"
 _DEFAULT_MAX_TOKENS = 16_000
 
 
@@ -138,12 +138,18 @@ def to_messages(conversation: Sequence[Turn]) -> list[dict[str, Any]]:
     Tool results become a user message of ``tool_result`` blocks, which is the
     shape the API requires: results for calls made in one assistant turn are
     returned together, never split across messages.
+
+    A turn that came from the API goes back exactly as it arrived. It can hold
+    thinking blocks, which the API wants returned with the tool results; without
+    them the model starts every step having forgotten why it took the last one.
     """
     messages: list[dict[str, Any]] = []
 
     for turn in conversation:
         if turn.role is Role.USER:
             messages.append({"role": "user", "content": turn.text})
+        elif turn.role is Role.MODEL and turn.raw:
+            messages.append({"role": "assistant", "content": turn.raw})
         elif turn.role is Role.MODEL:
             content: list[dict[str, Any]] = []
             if turn.text:
@@ -206,7 +212,12 @@ def from_response(response: Any) -> Turn:
     if getattr(response, "stop_reason", None) == "refusal":
         texts.append(_refusal_note(response))
 
-    return Turn(role=Role.MODEL, text="\n".join(t for t in texts if t), tool_calls=tuple(calls))
+    return Turn(
+        role=Role.MODEL,
+        text="\n".join(t for t in texts if t),
+        tool_calls=tuple(calls),
+        raw=getattr(response, "content", None),
+    )
 
 
 def _refusal_note(response: Any) -> str:
