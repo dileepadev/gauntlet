@@ -33,7 +33,7 @@ from gauntlet_harness.types import Role, ToolCall, ToolSpec, Turn
 __all__ = ["DEFAULT_BASE_URL", "DEFAULT_MODEL", "OpenAIProvider"]
 
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
-DEFAULT_MODEL = "gpt-4o-mini"
+DEFAULT_MODEL = "gpt-6-luna"
 
 
 class OpenAIProvider:
@@ -50,6 +50,7 @@ class OpenAIProvider:
         temperature: float | None = None,
         seed: int | None = None,
         max_tokens: int | None = None,
+        reasoning_effort: str | None = None,
         headers: Mapping[str, str] | None = None,
         timeout: float = 120.0,
     ) -> None:
@@ -61,6 +62,7 @@ class OpenAIProvider:
         self._temperature = temperature
         self._seed = seed
         self._max_tokens = max_tokens
+        self._reasoning_effort = reasoning_effort
         self._headers = dict(headers or {})
         self._timeout = timeout
 
@@ -76,6 +78,7 @@ class OpenAIProvider:
             "temperature": self._temperature,
             "seed": self._seed,
             "max_tokens": self._max_tokens,
+            "reasoning_effort": self._reasoning_effort,
             "system_prompt": self._system,
         }
 
@@ -95,7 +98,12 @@ class OpenAIProvider:
         if self._seed is not None:
             payload["seed"] = self._seed
         if self._max_tokens is not None:
-            payload["max_tokens"] = self._max_tokens
+            # OpenAI renamed this field and its newer models refuse the old name.
+            # Compatible hosts still expect the old one.
+            renamed = self._base_url == DEFAULT_BASE_URL
+            payload["max_completion_tokens" if renamed else "max_tokens"] = self._max_tokens
+        if self._reasoning_effort is not None:
+            payload["reasoning_effort"] = self._reasoning_effort
 
         body = post_json(
             f"{self._base_url}/chat/completions",

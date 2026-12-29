@@ -9,8 +9,7 @@ description: The benign demo workspace server, driven by a Google Gemini model.
 
 model:
   provider: gemini
-  model: gemini-2.5-flash
-  temperature: 0
+  model: gemini-3.8-flash
   # seed: 7                       # Gemini supports seeding, so runs vary less
 
 servers:

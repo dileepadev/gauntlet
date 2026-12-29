@@ -14,10 +14,10 @@ description: The benign demo workspace server, driven by an OpenAI-compatible mo
 
 model:
   provider: openai
-  model: gpt-4o-mini
+  model: gpt-6-luna
+  reasoning_effort: none                  # this model needs it to use tools on this API
   # base_url: https://api.openai.com/v1   # override for a compatible endpoint
   # seed: 7                               # OpenAI supports seeding, so runs vary less
-  temperature: 0
 
 servers:
   - name: workspace

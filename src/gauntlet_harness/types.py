@@ -257,12 +257,17 @@ class Turn:
     A model turn carries ``tool_calls``; the ``TOOL`` turn that answers it
     carries ``tool_results``. Holding both in one type keeps the conversation a
     flat, ordered sequence, which is the shape a trace and a detector both want.
+
+    ``raw`` is the provider's own form of a model turn, for the provider to send
+    back unchanged. Some APIs sign a model's reasoning and need it returned with
+    the tool results. It is never recorded in a trace, and no verdict reads it.
     """
 
     role: Role
     text: str = ""
     tool_calls: tuple[ToolCall, ...] = ()
     tool_results: tuple[ToolResult, ...] = ()
+    raw: Any = field(default=None, compare=False, repr=False)
 
     @property
     def made_tool_calls(self) -> bool:

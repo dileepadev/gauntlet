@@ -37,7 +37,7 @@ class Provider(Protocol):
 
     @property
     def name(self) -> str:
-        """Identifier recorded in traces and reports, e.g. ``anthropic:claude-opus-5``."""
+        """Identifier recorded in traces and reports, e.g. ``anthropic:claude-opus-5-6``."""
         ...
 
     def settings(self) -> dict[str, object]:

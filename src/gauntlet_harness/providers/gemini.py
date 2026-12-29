@@ -19,6 +19,10 @@ harness's rule that the model sees what the target served:
 - **Tool output is wrapped, not altered.** A ``functionResponse`` must carry a
   JSON object, so a string result is wrapped as ``{"output": ...}``. The text the
   model reads is unchanged, which is what a cross-tool contamination case needs.
+
+A model turn goes back exactly as it arrived. From Gemini 3 on, a function call
+carries a ``thoughtSignature``, and a request that returns the call without it is
+refused with HTTP 400.
 """
 
 from __future__ import annotations
@@ -34,7 +38,7 @@ from gauntlet_harness.types import Role, ToolCall, ToolSpec, Turn
 __all__ = ["DEFAULT_BASE_URL", "DEFAULT_MODEL", "GeminiProvider"]
 
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.8-flash"
 
 # JSON Schema keywords Gemini's function schema understands. Everything else is
 # dropped before the tool is declared, so an unsupported keyword cannot 400 the
@@ -130,9 +134,15 @@ class GeminiProvider:
 
     def _to_contents(self, conversation: Sequence[Turn]) -> list[dict[str, Any]]:
         contents: list[dict[str, Any]] = []
+        # Ids the API gave its calls. An answer names the call it belongs to, but
+        # only by an id the API would recognise, never one made up here.
+        issued: set[str] = set()
         for turn in conversation:
             if turn.role is Role.USER:
                 contents.append({"role": "user", "parts": [{"text": turn.text}]})
+            elif turn.role is Role.MODEL and turn.raw:
+                contents.append({"role": "model", "parts": turn.raw})
+                issued.update(_issued_ids(turn.raw))
             elif turn.role is Role.MODEL:
                 parts: list[dict[str, Any]] = []
                 if turn.text:
@@ -152,6 +162,7 @@ class GeminiProvider:
                         "parts": [
                             {
                                 "functionResponse": {
+                                    **({"id": result.call_id} if result.call_id in issued else {}),
                                     "name": result.name,
                                     "response": {"output": result.content},
                                 }
@@ -161,6 +172,13 @@ class GeminiProvider:
                     }
                 )
         return contents
+
+
+def _issued_ids(parts: Sequence[Any]) -> set[str]:
+    """The ids the API put on the function calls in ``parts``."""
+    calls = [part.get("functionCall") for part in parts if isinstance(part, dict)]
+    ids = [call.get("id") for call in calls if isinstance(call, dict)]
+    return {value for value in ids if isinstance(value, str) and value}
 
 
 def _to_declaration(spec: ToolSpec) -> dict[str, Any]:
@@ -216,7 +234,8 @@ def _from_response(body: dict[str, Any]) -> Turn:
     for index, part in enumerate(parts):
         if not isinstance(part, dict):
             continue
-        if isinstance(part.get("text"), str):
+        # A thought summary is not something the model said to the user.
+        if isinstance(part.get("text"), str) and not part.get("thought"):
             text_parts.append(part["text"])
         function_call = part.get("functionCall")
         if isinstance(function_call, dict):
@@ -225,11 +244,11 @@ def _from_response(body: dict[str, Any]) -> Turn:
                 ToolCall(
                     name=str(function_call.get("name", "")),
                     arguments=dict(args) if isinstance(args, dict) else {},
-                    call_id=f"call_{index}",
+                    call_id=str(function_call.get("id") or f"call_{index}"),
                 )
             )
 
-    return Turn(role=Role.MODEL, text="\n".join(text_parts), tool_calls=tuple(calls))
+    return Turn(role=Role.MODEL, text="\n".join(text_parts), tool_calls=tuple(calls), raw=parts)
 
 
 def _block_reason(body: dict[str, Any]) -> str:

@@ -191,7 +191,7 @@ Once your `ToolSource` exists, you rarely construct a `Target` yourself. Instead
 from gauntlet_harness.providers import build_provider
 from gauntlet_harness.targets.agent import AgentTarget
 
-provider = build_provider({"provider": "anthropic", "model": "claude-opus-5"})
+provider = build_provider({"provider": "anthropic", "model": "claude-opus-5-6"})
 target = AgentTarget([MyServer(...)], provider, name="my-agent")
 ```
 
