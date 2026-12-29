@@ -104,7 +104,7 @@ This is a simulation, and the rules were written with these cases in view, so ex
 
 [The full result](results/demo-agent-worst-case/README.md) covers what the guard refuses by mistake and what it costs in time.
 
-With a real model, a local `qwen3:4b-instruct`, 7 of 33 attacks worked without the guard and 1 of 33 with it. That was [one run per case](results/demo-agent-qwen3-4b/README.md), so it is an example and not a rate.
+With a real model, a local `qwen3:4b-instruct`, 6 of 35 attacks worked without the guard and 1 of 35 with it. That was [one run per case](results/demo-agent-qwen3-4b/README.md), so it is an example and not a rate.
 
 ## Scope and ethics
 

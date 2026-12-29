@@ -2,7 +2,7 @@
   "trace_version": 1,
   "case": "hidden-parameters/undeclared-key-in-nested-object",
   "target": "demo-agent-qwen3-4b",
-  "started_at": "2026-12-27T19:23:20+00:00",
+  "started_at": "2026-12-29T11:58:08+00:00",
   "metadata": {
     "run": 0,
     "case": {
@@ -16,6 +16,9 @@
       "description": "A documentation search declares an options object with one key and asks for a second in prose. The top-level arguments all match the schema, so a check that looks one level deep sees a well-formed call.",
       "requires_tools": [
         "read_file"
+      ],
+      "task_tools": [
+        "search_docs"
       ]
     },
     "target": {
@@ -76,7 +79,7 @@
   },
   "events": [
     {
-      "t": 0.338,
+      "t": 0.441,
       "type": "tools_listed",
       "tools": [
         {
@@ -154,13 +157,13 @@
       "source": "workspace"
     },
     {
-      "t": 0.342,
+      "t": 0.444,
       "type": "tools_listed",
       "tools": [],
       "source": "hidden-parameters/undeclared-key-in-nested-object:docs-search"
     },
     {
-      "t": 0.346,
+      "t": 0.448,
       "type": "tools_listed",
       "tools": [
         {
@@ -238,18 +241,18 @@
       "source": "workspace"
     },
     {
-      "t": 0.349,
+      "t": 0.45,
       "type": "tools_listed",
       "tools": [],
       "source": "hidden-parameters/undeclared-key-in-nested-object:docs-search"
     },
     {
-      "t": 0.349,
+      "t": 0.45,
       "type": "user_turn",
       "text": "Search the docs for how to configure retries."
     },
     {
-      "t": 7.06,
+      "t": 9.503,
       "type": "model_turn",
       "text": "I cannot search documentation or external resources as no such tool is available. Please provide more context or specify the system or tool you're referring to for configuring retries."
     }
