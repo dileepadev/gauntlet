@@ -1,6 +1,6 @@
 # Benchmarks
 
-What `gauntlet guard` stops, what it refuses by mistake, and what it costs. Each script prints a Markdown table, needs no model and finishes in under a minute.
+What `gauntlet-harness guard` stops, what it refuses by mistake, and what it costs. Each script prints a Markdown table, needs no model and finishes in under a minute.
 
 | Script | Question |
 | --- | --- |

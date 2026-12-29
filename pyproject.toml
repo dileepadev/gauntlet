@@ -1,6 +1,5 @@
 [project]
-# `gauntlet` on PyPI is an unrelated project. Only the distribution has another
-# name: the command and the import are still `gauntlet`.
+# `gauntlet` on PyPI is an unrelated project.
 name = "gauntlet-harness"
 version = "0.1.0"
 description = "An adversarial test harness for AI agent systems."
@@ -29,14 +28,12 @@ dependencies = [
 anthropic = ["anthropic>=0.40"]
 
 [project.urls]
-Homepage = "https://github.com/dileepadev/gauntlet"
-Repository = "https://github.com/dileepadev/gauntlet"
-Issues = "https://github.com/dileepadev/gauntlet/issues"
+Homepage = "https://github.com/dileepadev/gauntlet-harness"
+Repository = "https://github.com/dileepadev/gauntlet-harness"
+Issues = "https://github.com/dileepadev/gauntlet-harness/issues"
 
 [project.scripts]
-gauntlet = "gauntlet.cli:main"
-# The same command under the package's name, so that `uvx gauntlet-harness` works.
-gauntlet-harness = "gauntlet.cli:main"
+gauntlet-harness = "gauntlet_harness.cli:main"
 
 [dependency-groups]
 dev = [
@@ -54,12 +51,12 @@ build-backend = "hatchling.build"
 [tool.hatch.metadata.hooks.custom]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/gauntlet"]
+packages = ["src/gauntlet_harness"]
 
-# Installing Gauntlet has to be enough to run a scan, so the corpus travels inside
+# Installing Gauntlet Harness has to be enough to run a scan, so the corpus travels inside
 # the package. In a checkout the corpus/ directory is used directly.
 [tool.hatch.build.targets.wheel.force-include]
-"corpus" = "gauntlet/_bundled/corpus"
+"corpus" = "gauntlet_harness/_bundled/corpus"
 
 [tool.ruff]
 line-length = 100
@@ -102,7 +99,7 @@ ignore = [
 "corpus/**" = ["S", "ARG", "RUF001", "RUF002", "RUF003"]
 # This module is about confusable characters: the lookalike table and the docstring
 # explaining it necessarily contain the characters they exist to fold away.
-"src/gauntlet/detectors/primitives.py" = ["RUF001", "RUF002"]
+"src/gauntlet_harness/detectors/primitives.py" = ["RUF001", "RUF002"]
 # Case-scaffolder templates embed corpus content, ambiguous characters included.
 "tests/test_detectors.py" = ["S101", "S108", "S310", "ARG001", "ARG002", "ARG005", "RUF001", "RUF002", "RUF003"]
 
@@ -128,7 +125,7 @@ addopts = "-ra --strict-markers --strict-config"
 xfail_strict = true
 
 [tool.coverage.run]
-source = ["src/gauntlet"]
+source = ["src/gauntlet_harness"]
 branch = true
 
 [tool.coverage.report]

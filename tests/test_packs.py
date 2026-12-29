@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.cli import main
-from gauntlet.packs import (
+from gauntlet_harness.cli import main
+from gauntlet_harness.packs import (
     PackError,
     discard,
     install,
@@ -23,7 +23,7 @@ from gauntlet.packs import (
 
 @pytest.fixture(autouse=True)
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("GAUNTLET_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("GAUNTLET_HARNESS_HOME", str(tmp_path / "home"))
     return packs_home()
 
 

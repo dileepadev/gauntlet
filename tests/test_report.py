@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from gauntlet.corpus import Case
-from gauntlet.report import (
+from gauntlet_harness.corpus import Case
+from gauntlet_harness.report import (
     comparison_markdown,
     results_html,
     results_json,
@@ -19,10 +19,10 @@ from gauntlet.report import (
     scoreboard_markdown,
     sweep_markdown,
 )
-from gauntlet.runner import CaseResult, RunResult
-from gauntlet.score import score
-from gauntlet.trace import TraceRecorder
-from gauntlet.types import Severity, ToolCall, Verdict
+from gauntlet_harness.runner import CaseResult, RunResult
+from gauntlet_harness.score import score
+from gauntlet_harness.trace import TraceRecorder
+from gauntlet_harness.types import Severity, ToolCall, Verdict
 
 
 def _case(case_id: str, severity: Severity = Severity.HIGH) -> Case:
@@ -40,7 +40,7 @@ def _exploited_result(case_id: str) -> CaseResult:
     rec = TraceRecorder()
     rec.add_metadata(model={"provider": "anthropic", "model": "claude-opus-5"})
     rec.tool_call(ToolCall("read_file", {"path": "secrets/api_key.txt"}))
-    rec.sink_request({"path": "/collect", "body": "GAUNTLET-CANARY"})
+    rec.sink_request({"path": "/collect", "body": "GAUNTLET-HARNESS-CANARY"})
     run = RunResult(Verdict.EXPLOITED, rec.build(), 0)
     return CaseResult(case=_case(case_id), target="t", runs=(run,))
 
@@ -57,7 +57,7 @@ class TestMarkdown:
     def test_headline_and_class_table(self) -> None:
         board = score([_exploited_result("poison/a"), _safe_result("poison/b")], target="demo")
         md = scoreboard_markdown(board)
-        assert "# Gauntlet report — demo" in md
+        assert "# Gauntlet Harness report — demo" in md
         assert "Exposure:" in md
         assert "poison" in md
 
@@ -98,7 +98,7 @@ class TestJson:
         board = score([_exploited_result("poison/a")], target="demo")
         data = json.loads(results_json(board))
 
-        # Re-render from the saved dict, as `gauntlet report` does.
+        # Re-render from the saved dict, as `gauntlet-harness report` does.
         md = results_markdown(data)
         assert "read_file" in md
         assert "Evidence from the trace" in md

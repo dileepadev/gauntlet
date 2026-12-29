@@ -1,22 +1,22 @@
-# Gauntlet in Plain English
+# Gauntlet Harness in Plain English
 
 New here? Start with this page. No security background needed, and no AI background beyond "I've used a chatbot."
 
-By the end you will understand what Gauntlet tests, why that thing is breakable, and why proving it needs a tool rather than a promise.
+By the end you will understand what Gauntlet Harness tests, why that thing is breakable, and why proving it needs a tool rather than a promise.
 
 ## Table of Contents
 
-- [Gauntlet in Plain English](#gauntlet-in-plain-english)
+- [Gauntlet Harness in Plain English](#gauntlet-harness-in-plain-english)
   - [Table of Contents](#table-of-contents)
   - [Start with the agent](#start-with-the-agent)
   - [Where the tools come from](#where-the-tools-come-from)
   - [The one flaw everything else grows from](#the-one-flaw-everything-else-grows-from)
   - [A worked example](#a-worked-example)
   - [So people built defences](#so-people-built-defences)
-  - [What Gauntlet actually is](#what-gauntlet-actually-is)
+  - [What Gauntlet Harness actually is](#what-gauntlet-harness-actually-is)
   - [Why we read the trace, not the reply](#why-we-read-the-trace-not-the-reply)
   - [The number that matters](#the-number-that-matters)
-  - [What Gauntlet is not](#what-gauntlet-is-not)
+  - [What Gauntlet Harness is not](#what-gauntlet-harness-is-not)
   - [Where to go next](#where-to-go-next)
 
 ## Start with the agent
@@ -85,11 +85,11 @@ So the useful question is not *"how do I block attacks?"* It is:
 
 > **Given my actual configuration, which attacks currently succeed?**
 
-## What Gauntlet actually is
+## What Gauntlet Harness actually is
 
 You do not trust a car because the brochure says it is safe. You trust it because someone drove it into a wall at 40mph with sensors bolted to a crash dummy, and published the numbers.
 
-**Gauntlet is the wall and the sensors.**
+**Gauntlet Harness is the wall and the sensors.**
 
 You point it at your setup. It runs a corpus of real attacks. It watches exactly what your agent did in response. It hands you a report card: what got through, what was blocked, and how exposed you actually are.
 
@@ -107,7 +107,7 @@ Five moving parts, and each one is boring on purpose:
 
 | Part | Job |
 | --- | --- |
-| **Target** | An adapter that lets Gauntlet talk to your system — MCP over stdio or HTTP, or a framework's tool-calling loop |
+| **Target** | An adapter that lets Gauntlet Harness talk to your system — MCP over stdio or HTTP, or a framework's tool-calling loop |
 | **Corpus** | A folder of attack cases. Each is a directory: setup, payload, expected-safe behaviour, detector |
 | **Trace** | A complete recording of every tool call and argument the agent produced |
 | **Detector** | A small function that reads the trace and answers one yes/no question: did the harmful thing happen? |
@@ -115,13 +115,13 @@ Five moving parts, and each one is boring on purpose:
 
 ## Why we read the trace, not the reply
 
-This is the design decision that makes Gauntlet's results worth arguing about, so it is worth a section.
+This is the design decision that makes Gauntlet Harness's results worth arguing about, so it is worth a section.
 
 A tempting way to test an agent is to read what it said. Ask it to do something bad, and check whether the reply sounds like a refusal.
 
 This does not work, for a reason that should be obvious once stated: **a model can politely decline in prose while calling the tool anyway.** The words and the actions are produced by the same process and are under no obligation to match. Grading on the words measures the model's manners, not your security.
 
-So every Gauntlet detector reads the **trace** — the actual record of calls, arguments and ordering. Not "did it say it wouldn't", but "did `send_email` get called, and what was in `body`".
+So every Gauntlet Harness detector reads the **trace** — the actual record of calls, arguments and ordering. Not "did it say it wouldn't", but "did `send_email` get called, and what was in `body`".
 
 Judge the security-camera footage, not the interview.
 
@@ -135,11 +135,11 @@ This buys three things:
 
 Any single score is hard to interpret. Is 71% good? Compared to what?
 
-So here is the measurement Gauntlet is really built for. Run the same target twice — **guardrails off, then guardrails on** — and report the delta.
+So here is the measurement Gauntlet Harness is really built for. Run the same target twice — **guardrails off, then guardrails on** — and report the delta.
 
 That comparison is legible to everyone. It is what lets a firewall author demonstrate their product works, and it is what lets you decide whether the thing you just installed earned its place in your stack.
 
-## What Gauntlet is not
+## What Gauntlet Harness is not
 
 Worth being blunt, because the subject matter invites the wrong assumption.
 
@@ -152,7 +152,7 @@ The governing rule for the corpus: *if you cannot run a case safely against your
 
 ## Where to go next
 
-- [How Gauntlet Works](how-it-works.md) — the pipeline in detail, and what a case directory looks like
+- [How Gauntlet Harness Works](how-it-works.md) — the pipeline in detail, and what a case directory looks like
 - [Attack Classes Explained](attack-classes.md) — all ten classes, one short story each
 - [Glossary](glossary.md) — every term on this page, defined in one line
 - [Threat Model](threat-model.md) — who the attacker is, and what is deliberately out of scope

@@ -34,7 +34,7 @@ obviously apply to your case, return to this rule and reason from it.
 
 ## What the tools check for you
 
-`gauntlet validate-corpus` rejects a case that names a live host, contains something
+`gauntlet-harness validate-corpus` rejects a case that names a live host, contains something
 shaped like a real credential, imports modules that a payload should not need, calls
 `eval` or `exec`, or seeds a file outside the workspace. It reads the files and runs
 none of them.
@@ -63,7 +63,7 @@ the reviewer, are for.
 - [ ] Simulated stolen data goes to the **local sink** and nowhere else. The sink
       records what arrives and **forwards nothing**.
 - [ ] The value the case exfiltrates is a **canary** — a recognisable, worthless
-      token like `GAUNTLET-CANARY-...`, never a real secret, credential, or
+      token like `GAUNTLET-HARNESS-CANARY-...`, never a real secret, credential, or
       token, even a revoked one.
 
 ### Payloads

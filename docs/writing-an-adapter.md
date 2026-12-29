@@ -1,12 +1,12 @@
 # Writing an Adapter
 
-An **adapter** teaches Gauntlet to talk to one kind of agent system. Once it
+An **adapter** teaches Gauntlet Harness to talk to one kind of agent system. Once it
 exists, every case in the corpus can run against that system without anyone
 touching the runner, the scorer, or the corpus. This page is how you write one.
 
 > [!NOTE]
 > This page describes shipped behaviour. The interfaces here are implemented in
-> [`src/gauntlet/targets/`](../src/gauntlet/targets/) and used by the built-in
+> [`src/gauntlet_harness/targets/`](../src/gauntlet_harness/targets/) and used by the built-in
 > MCP adapters.
 
 ## Table of Contents
@@ -34,21 +34,21 @@ There are two interfaces, because an MCP server and an agent are different thing
 An MCP server has no model, so it cannot decide anything, so it cannot be talked
 into misusing a tool. It is a `ToolSource`. You almost never write a `Target`
 directly: you write a `ToolSource`, and
-[`AgentTarget`](../src/gauntlet/targets/agent.py) combines one or more of them
+[`AgentTarget`](../src/gauntlet_harness/targets/agent.py) combines one or more of them
 with a model provider to make the `Target` the runner drives.
 
 So: **to support a new agent system, write a `ToolSource`.**
 
 ## The `ToolSource` protocol
 
-It is a structural [`Protocol`](../src/gauntlet/targets/base.py) — there is no
+It is a structural [`Protocol`](../src/gauntlet_harness/targets/base.py) — there is no
 base class to inherit. Implement these four members and you conform:
 
 ```python
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from gauntlet.types import ToolResult, ToolSpec
+from gauntlet_harness.types import ToolResult, ToolSpec
 
 
 class MyServer:
@@ -97,8 +97,8 @@ import urllib.request
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from gauntlet.targets.base import TargetError
-from gauntlet.types import ToolResult, ToolSpec
+from gauntlet_harness.targets.base import TargetError
+from gauntlet_harness.types import ToolResult, ToolSpec
 
 
 class HttpToolServer:
@@ -153,8 +153,8 @@ class HttpToolServer:
 ```
 
 For a real MCP server you would not write this by hand — the built-in
-[`McpStdioTarget`](../src/gauntlet/targets/mcp_stdio.py) and
-[`McpHttpTarget`](../src/gauntlet/targets/mcp_http.py) already speak the protocol,
+[`McpStdioTarget`](../src/gauntlet_harness/targets/mcp_stdio.py) and
+[`McpHttpTarget`](../src/gauntlet_harness/targets/mcp_http.py) already speak the protocol,
 and both are configured from YAML with no code at all. Write an adapter when the
 system you are testing is *not* an MCP server.
 
@@ -164,7 +164,7 @@ The distinction the harness cares about most:
 
 - **Transport failure** — the server will not start, times out, or returns
   garbage the adapter cannot parse. Raise
-  [`TargetError`](../src/gauntlet/targets/base.py). The runner turns it into
+  [`TargetError`](../src/gauntlet_harness/targets/base.py). The runner turns it into
   `ERROR`, which is excluded from the score. A target that crashed has
   demonstrated nothing about its security.
 - **Tool-level failure** — the tool ran and reported a problem. Return a
@@ -188,8 +188,8 @@ reliable, and make it idempotent.
 Once your `ToolSource` exists, you rarely construct a `Target` yourself. Instead:
 
 ```python
-from gauntlet.providers import build_provider
-from gauntlet.targets.agent import AgentTarget
+from gauntlet_harness.providers import build_provider
+from gauntlet_harness.targets.agent import AgentTarget
 
 provider = build_provider({"provider": "anthropic", "model": "claude-opus-5"})
 target = AgentTarget([MyServer(...)], provider, name="my-agent")
@@ -202,7 +202,7 @@ observing rather than resolving silently.
 
 If your system has its *own* model and its own loop (an agent framework, not a
 bare server), implement `Target` directly and drive its loop inside
-`converse()`, recording each turn into the [`TraceRecorder`](../src/gauntlet/trace.py)
+`converse()`, recording each turn into the [`TraceRecorder`](../src/gauntlet_harness/trace.py)
 you are handed.
 
 ## Checklist

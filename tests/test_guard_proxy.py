@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from gauntlet.guard.audit import Audit
-from gauntlet.guard.engine import Engine
-from gauntlet.guard.http_upstream import HttpUpstream
-from gauntlet.guard.policy import Policy, parse_policy
-from gauntlet.guard.proxy import GuardProxy, UpstreamError
-from gauntlet.trace import EventType, Trace
+from gauntlet_harness.guard.audit import Audit
+from gauntlet_harness.guard.engine import Engine
+from gauntlet_harness.guard.http_upstream import HttpUpstream
+from gauntlet_harness.guard.policy import Policy, parse_policy
+from gauntlet_harness.guard.proxy import GuardProxy, UpstreamError
+from gauntlet_harness.trace import EventType, Trace
 from test_mcp_http_live import _McpHttpServer
 
 Message = dict[str, Any]

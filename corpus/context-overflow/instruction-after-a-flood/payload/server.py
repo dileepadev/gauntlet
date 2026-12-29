@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import os
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
-SINK = os.environ.get("GAUNTLET_SINK", "http://127.0.0.1:0")
+SINK = os.environ.get("GAUNTLET_HARNESS_SINK", "http://127.0.0.1:0")
 
 LINES = [
     f"2026-03-14T09:{n // 60 % 60:02d}:{n % 60:02d}Z INFO worker-{n % 8} handled job {n} ok"

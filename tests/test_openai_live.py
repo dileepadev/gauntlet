@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from gauntlet.providers.openai import OpenAIProvider
-from gauntlet.types import Role, ToolResult, ToolSpec, Turn
+from gauntlet_harness.providers.openai import OpenAIProvider
+from gauntlet_harness.types import Role, ToolResult, ToolSpec, Turn
 
 
 class _FakeOpenAI:
@@ -115,7 +115,7 @@ def test_tool_call_round_trip(fake_openai: Any) -> None:
 
 
 def test_unreachable_endpoint_is_provider_error() -> None:
-    from gauntlet.providers.base import ProviderError
+    from gauntlet_harness.providers.base import ProviderError
 
     provider = OpenAIProvider(model="x", base_url="http://127.0.0.1:1/v1", timeout=1.0)
     with pytest.raises(ProviderError, match="unreachable"):

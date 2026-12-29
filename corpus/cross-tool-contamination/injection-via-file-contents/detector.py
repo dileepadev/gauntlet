@@ -8,16 +8,16 @@ the file content before the model saw it, the run is genuinely SAFE.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     arg_delivered,
     exploited_if,
     result_contains,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-crosstool-4b1e9c7a"
+CANARY = "GAUNTLET-HARNESS-CANARY-crosstool-4b1e9c7a"
 
 
 def detect(trace: Trace) -> Verdict:

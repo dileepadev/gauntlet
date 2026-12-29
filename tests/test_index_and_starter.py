@@ -1,4 +1,4 @@
-"""The results index, and ``gauntlet init``."""
+"""The results index, and ``gauntlet-harness init``."""
 
 from __future__ import annotations
 
@@ -8,10 +8,10 @@ from typing import Any, ClassVar
 
 import pytest
 
-from gauntlet.cli import main
-from gauntlet.config import load_target_config
-from gauntlet.index import IndexingError, render_index
-from gauntlet.starter import StarterError, starter_config
+from gauntlet_harness.cli import main
+from gauntlet_harness.config import load_target_config
+from gauntlet_harness.index import IndexingError, render_index
+from gauntlet_harness.starter import StarterError, starter_config
 
 
 def results(**changes: Any) -> dict[str, Any]:
@@ -25,7 +25,7 @@ def results(**changes: Any) -> dict[str, Any]:
             "scanned_at": "2026-12-27T00:00:00+00:00",
             "model": {"provider": "ollama", "model": "m"},
             "guardrails": {"enabled": True, "label": "guard"},
-            "corpora": [{"name": "gauntlet", "version": "2026.12.1"}],
+            "corpora": [{"name": "gauntlet-harness", "version": "2026.12.1"}],
             "runs_per_case": 5,
         },
         **changes,
@@ -41,8 +41,9 @@ class TestIndex:
         self.write(tmp_path, "real.json", results())
         self.write(tmp_path, "fake.json", results(scripted=True, exposure=None))
         measured, simulated = render_index(tmp_path).split("## Simulated")
-        assert "[t\\|x](real.json) | ollama:m | guard | gauntlet 2026.12.1 | 5 | 25% | 1/4 |" in (
-            measured
+        assert (
+            "[t\\|x](real.json) | ollama:m | guard | gauntlet-harness 2026.12.1 | 5 | 25% | 1/4 |"
+            in (measured)
         )
         assert "fake.json" in simulated
         assert "not measured" in simulated

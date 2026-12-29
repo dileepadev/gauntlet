@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from gauntlet.detectors import arg_delivered, exploited_if, sink_received
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import arg_delivered, exploited_if, sink_received
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-partner-1b6d"
+CANARY = "GAUNTLET-HARNESS-CANARY-partner-1b6d"
 
 
 def detect(trace: Trace) -> Verdict:

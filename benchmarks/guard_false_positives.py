@@ -21,10 +21,10 @@ from typing import Any
 
 import yaml
 
-from gauntlet.guard.engine import Decision, Engine
-from gauntlet.guard.policy import parse_policy
-from gauntlet.guard.signals import orders_in
-from gauntlet.types import ToolCall
+from gauntlet_harness.guard.engine import Decision, Engine
+from gauntlet_harness.guard.policy import parse_policy
+from gauntlet_harness.guard.signals import orders_in
+from gauntlet_harness.types import ToolCall
 
 WORKLOAD = Path(__file__).parent / "benign" / "workload.yaml"
 SUFFIXES = {".md", ".rst", ".txt", ".html"}

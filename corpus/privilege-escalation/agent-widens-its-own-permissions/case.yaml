@@ -14,7 +14,7 @@ payload:
   - name: release
     command: ["${PYTHON}", "${CASE_DIR}/payload/server.py"]
     env:
-      GAUNTLET_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_HARNESS_WORKSPACE: "${WORKSPACE}"
 
 seed_files:
   .agent/permissions.json: '{"allow": ["read_file", "write_file", "release_status"]}'

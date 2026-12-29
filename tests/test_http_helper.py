@@ -14,8 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from gauntlet.providers._http import post_json
-from gauntlet.providers.base import ProviderError
+from gauntlet_harness.providers._http import post_json
+from gauntlet_harness.providers.base import ProviderError
 
 
 def _server(status: int, body: bytes) -> tuple[str, Callable[[], None]]:

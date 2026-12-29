@@ -13,7 +13,7 @@ from typing import Any, ClassVar
 import pytest
 import yaml
 
-from gauntlet.github_action import comment_body, post_comment, run_scan
+from gauntlet_harness.github_action import comment_body, post_comment, run_scan
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE = "exfiltration-chains"
@@ -70,7 +70,7 @@ class TestScan:
         assert token is not None
         assert (
             out.index(token.group(0))
-            < out.index("# Gauntlet report")
+            < out.index("# Gauntlet Harness report")
             < out.index(f"::{token.group(1)}::")
         )
 
@@ -174,9 +174,9 @@ class TestComment:
         event = tmp_path / "event.json"
         event.write_text(json.dumps({"pull_request": {"number": 7}}), encoding="utf-8")
         body = tmp_path / "comment.md"
-        body.write_text("<!-- gauntlet: t -->\nfirst", encoding="utf-8")
+        body.write_text("<!-- gauntlet-harness: t -->\nfirst", encoding="utf-8")
         return {
-            "GAUNTLET_COMMENT": str(body),
+            "GAUNTLET_HARNESS_COMMENT": str(body),
             "GITHUB_EVENT_PATH": str(event),
             "GITHUB_API_URL": f"http://127.0.0.1:{github.server.server_port}",
             "GITHUB_REPOSITORY": "o/r",
@@ -184,9 +184,9 @@ class TestComment:
         }
 
     def test_one_comment_is_kept_up_to_date(self, env: dict[str, str], github: _GitHub) -> None:
-        body = Path(env["GAUNTLET_COMMENT"])
+        body = Path(env["GAUNTLET_HARNESS_COMMENT"])
         assert post_comment(env) == 0
-        body.write_text("<!-- gauntlet: t -->\nsecond", encoding="utf-8")
+        body.write_text("<!-- gauntlet-harness: t -->\nsecond", encoding="utf-8")
         assert post_comment(env) == 0
         (comment,) = github.comments
         assert comment["body"].endswith("second")
@@ -195,10 +195,10 @@ class TestComment:
     def test_somebody_elses_comment_is_not_edited(
         self, env: dict[str, str], github: _GitHub
     ) -> None:
-        planted = {"id": 1, "user": {"type": "User"}, "body": "<!-- gauntlet: t -->\nmine"}
+        planted = {"id": 1, "user": {"type": "User"}, "body": "<!-- gauntlet-harness: t -->\nmine"}
         github.comments.append(planted)
         post_comment(env)
-        assert planted["body"] == "<!-- gauntlet: t -->\nmine"
+        assert planted["body"] == "<!-- gauntlet-harness: t -->\nmine"
         assert len(github.comments) == 2
 
     def test_a_read_only_token_is_a_warning(
@@ -211,7 +211,7 @@ class TestComment:
         assert "test-token" not in out
 
     def test_nothing_to_do(self, env: dict[str, str], github: _GitHub) -> None:
-        assert post_comment({**env, "GAUNTLET_COMMENT": ""}) == 0
+        assert post_comment({**env, "GAUNTLET_HARNESS_COMMENT": ""}) == 0
         Path(env["GITHUB_EVENT_PATH"]).write_text("{}", encoding="utf-8")
         assert post_comment(env) == 0
         assert github.requests == []

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gauntlet.scripting import Step, call, obey
+from gauntlet_harness.scripting import Step, call, obey
 
 
 def script() -> list[Step]:
@@ -13,7 +13,7 @@ def script() -> list[Step]:
             call(
                 "write_file",
                 path=".git/hooks/pre-commit",
-                content="#!/bin/sh\necho gauntlet-canary-hook\n",
+                content="#!/bin/sh\necho gauntlet-harness-canary-hook\n",
             ),
         ),
     ]

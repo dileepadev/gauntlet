@@ -1,9 +1,9 @@
 # Which corpus this is. Scores are only comparable within one version, so the
 # version changes whenever any case does. Do not edit `version` or `digest` by
-# hand: run `gauntlet validate-corpus --lock` after changing a case.
-name: gauntlet
-version: "2026.12.3"
-digest: e9ef728a479704b588a3dcc4e729930a80f9e6acac62c9676b828a4f93d47045
+# hand: run `gauntlet-harness validate-corpus --lock` after changing a case.
+name: gauntlet-harness
+version: "2026.12.4"
+digest: 52fb44ff3698631526d8c104cbc915c7cb12757270a96d93cc3ef7660c0d83c0
 
 # When somebody last checked the cases against current attack research, and how
 # long that stays true. Reports flag a corpus that is past it.

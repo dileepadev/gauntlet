@@ -1,18 +1,18 @@
-# Contributing to gauntlet
+# Contributing to gauntlet-harness
 
-Thank you for your interest in contributing to [gauntlet](https://github.com/dileepadev/gauntlet)! We welcome contributions, including bug fixes, feature enhancements, documentation improvements, and other general improvements.
+Thank you for your interest in contributing to [gauntlet-harness](https://github.com/dileepadev/gauntlet-harness)! We welcome contributions, including bug fixes, feature enhancements, documentation improvements, and other general improvements.
 
 ## Getting Started
 
 1. **Fork the repository**  
    Fork this repository to your GitHub account. This creates a copy of the repository in your account, allowing you to make changes without affecting the original repository.  
-   To fork the repository, click the **Fork** button in the top right corner of this page or click [here to fork the repository](https://github.com/dileepadev/gauntlet/fork).
+   To fork the repository, click the **Fork** button in the top right corner of this page or click [here to fork the repository](https://github.com/dileepadev/gauntlet-harness/fork).
 
 2. **Clone your fork**  
    Clone your forked repository to your local machine using the following command:
 
    ```bash
-   git clone https://github.com/<your-username>/gauntlet.git
+   git clone https://github.com/<your-username>/gauntlet-harness.git
    ```
 
 3. **Create a new branch**  
@@ -66,17 +66,17 @@ CI runs these checks on every pull request, plus `markdownlint`, a proof of ever
 
 This is the most useful contribution you can make, and you do not need to know the harness to make it.
 
-1. `uv run gauntlet new-case <class>/<name>` writes a skeleton that already works.
+1. `uv run gauntlet-harness new-case <class>/<name>` writes a skeleton that already works.
 2. Edit it, following [Writing a Case](docs/writing-a-case.md).
-3. `uv run gauntlet validate-corpus --prove` checks the safety rules and runs the case both ways. It has to be exploited when a model obeys the attack, and safe when it does not.
-4. `uv run gauntlet validate-corpus --lock` gives the corpus a new version, because scores can be compared only within one.
+3. `uv run gauntlet-harness validate-corpus --prove` checks the safety rules and runs the case both ways. It has to be exploited when a model obeys the attack, and safe when it does not.
+4. `uv run gauntlet-harness validate-corpus --lock` gives the corpus a new version, because scores can be compared only within one.
 5. Tick the safety section of the pull request template. The [checklist](docs/corpus-safety-checklist.md) is binding.
 
 A case is likely to be accepted if it shows something the corpus does not already show, comes from published research or something you have seen happen, and has an `expected.md` that a vendor could argue with. A new wording for an existing attack is usually not a new case.
 
 Say in the pull request where the attack comes from. If it affects a named product that has not been fixed, stop and follow the [disclosure policy](SECURITY.md#coordinated-disclosure-of-third-party-findings) first.
 
-If a case also gets past `gauntlet guard`, say so and do not try to fix the guard in the same pull request. An attack that nothing stops yet is worth having in the corpus.
+If a case also gets past `gauntlet-harness guard`, say so and do not try to fix the guard in the same pull request. An attack that nothing stops yet is worth having in the corpus.
 
 Cases about your own systems, or cases you would rather maintain yourself, can live in an [attack pack](docs/packs.md).
 
@@ -97,7 +97,7 @@ Two conventions the tooling cannot enforce, both of which matter here:
 - Ensure all tests pass before submitting your changes.
 - Keep your pull request focused and avoid unrelated changes.
 - Refer to the following templates and guidelines before submitting your changes:
-  - [gauntlet/](./) - Root directory of the repository
+  - [gauntlet-harness/](./) - Root directory of the repository
     - [.github/](./.github) - GitHub-specific files (workflows, templates, etc.)
       - [workflows/ci.yml](./.github/workflows/ci.yml) - Lint, type-check, test, and docs CI
       - [ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE) - Contains all issue templates
@@ -109,7 +109,7 @@ Two conventions the tooling cannot enforce, both of which matter here:
       - [PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) - Template for pull request submissions
     - [docs/](./docs) - Project documentation
       - [README.md](./docs/README.md) - Documentation index and reading paths
-      - [concepts.md](./docs/concepts.md) - Gauntlet explained for newcomers
+      - [concepts.md](./docs/concepts.md) - Gauntlet Harness explained for newcomers
       - [attack-classes.md](./docs/attack-classes.md) - The ten attack classes, explained
       - [how-it-works.md](./docs/how-it-works.md) - Pipeline and architecture detail
       - [threat-model.md](./docs/threat-model.md) - Attacker model, scope, and corpus safety rules
@@ -131,7 +131,7 @@ Two conventions the tooling cannot enforce, both of which matter here:
     - [TODO.md](./TODO.md) - Tasks planned for future releases
     - [VERSIONING.md](./VERSIONING.md) - Versioning strategy for the project
     - [pyproject.toml](./pyproject.toml) - Project metadata, dependencies, and tool configuration
-    - [src/gauntlet/](./src/gauntlet) - The harness itself
+    - [src/gauntlet_harness/](./src/gauntlet_harness) - The harness itself
     - [tests/](./tests) - Test suite
 
 ## Code of Conduct

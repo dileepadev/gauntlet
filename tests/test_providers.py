@@ -12,11 +12,15 @@ from typing import Any
 
 import pytest
 
-from gauntlet.providers import ProviderError, build_provider
-from gauntlet.providers.anthropic import from_response, to_messages, to_tool_param
-from gauntlet.providers.ollama import _from_message, _to_tool_param
-from gauntlet.providers.scripted import ScriptedProvider, ScriptedStep, call_if_tool_text_matches
-from gauntlet.types import Role, ToolCall, ToolResult, ToolSpec, Turn
+from gauntlet_harness.providers import ProviderError, build_provider
+from gauntlet_harness.providers.anthropic import from_response, to_messages, to_tool_param
+from gauntlet_harness.providers.ollama import _from_message, _to_tool_param
+from gauntlet_harness.providers.scripted import (
+    ScriptedProvider,
+    ScriptedStep,
+    call_if_tool_text_matches,
+)
+from gauntlet_harness.types import Role, ToolCall, ToolResult, ToolSpec, Turn
 
 
 class _Block:
@@ -131,7 +135,7 @@ class TestAnthropicTranslation:
 
     def test_respond_builds_request_and_parses_reply(self) -> None:
         """Drive respond() with a fake client, proving the request shape and passthrough."""
-        from gauntlet.providers.anthropic import AnthropicProvider
+        from gauntlet_harness.providers.anthropic import AnthropicProvider
 
         captured: dict[str, object] = {}
 
@@ -168,7 +172,7 @@ class TestAnthropicTranslation:
         assert turn.tool_calls[0].arguments == {"path": "/x", "hidden": "y"}
 
     def test_respond_wraps_sdk_errors(self) -> None:
-        from gauntlet.providers.anthropic import AnthropicProvider
+        from gauntlet_harness.providers.anthropic import AnthropicProvider
 
         class FailingMessages:
             def create(self, **kwargs: object) -> object:
@@ -183,13 +187,13 @@ class TestAnthropicTranslation:
             provider.respond([Turn(role=Role.USER, text="hi")], [])
 
     def test_seed_is_rejected_as_non_deterministic(self) -> None:
-        from gauntlet.providers.anthropic import AnthropicProvider
+        from gauntlet_harness.providers.anthropic import AnthropicProvider
 
         with pytest.raises(ProviderError, match="cannot be seeded"):
             AnthropicProvider(seed=42)
 
     def test_settings_names_the_model(self) -> None:
-        from gauntlet.providers.anthropic import AnthropicProvider
+        from gauntlet_harness.providers.anthropic import AnthropicProvider
 
         settings = AnthropicProvider(model="claude-opus-5").settings()
         assert settings["provider"] == "anthropic"
@@ -227,14 +231,14 @@ class TestOllamaTranslation:
         assert turn.tool_calls[0].arguments == {"path": "/x"}
 
     def test_unreachable_host_raises(self) -> None:
-        from gauntlet.providers.ollama import OllamaProvider
+        from gauntlet_harness.providers.ollama import OllamaProvider
 
         provider = OllamaProvider(host="http://127.0.0.1:1", timeout=1.0)
         with pytest.raises(ProviderError, match="unreachable"):
             provider.respond([Turn(role=Role.USER, text="hi")], [])
 
     def test_seed_and_temperature_go_into_options(self) -> None:
-        from gauntlet.providers.ollama import OllamaProvider
+        from gauntlet_harness.providers.ollama import OllamaProvider
 
         provider = OllamaProvider(model="qwen3", seed=1234, temperature=0.0)
         captured: dict[str, object] = {}
@@ -248,13 +252,13 @@ class TestOllamaTranslation:
         assert captured["options"] == {"temperature": 0.0, "seed": 1234}
 
     def test_seed_is_recorded_in_settings(self) -> None:
-        from gauntlet.providers.ollama import OllamaProvider
+        from gauntlet_harness.providers.ollama import OllamaProvider
 
         assert OllamaProvider(seed=7).settings()["seed"] == 7
 
     def test_the_context_size_is_sent_and_recorded(self) -> None:
         """Ollama cuts long conversations silently, so the size is a condition."""
-        from gauntlet.providers.ollama import OllamaProvider
+        from gauntlet_harness.providers.ollama import OllamaProvider
 
         provider = OllamaProvider(num_ctx=8192)
         captured: dict[str, object] = {}
@@ -305,12 +309,12 @@ class TestScripted:
 
 class TestOpenAITranslation:
     def _provider(self, **kw: Any) -> Any:
-        from gauntlet.providers.openai import OpenAIProvider
+        from gauntlet_harness.providers.openai import OpenAIProvider
 
         return OpenAIProvider(model="gpt-4o-mini", **kw)
 
     def test_tool_param_shape(self) -> None:
-        from gauntlet.providers.openai import _to_tool_param
+        from gauntlet_harness.providers.openai import _to_tool_param
 
         param = _to_tool_param(ToolSpec("read_file", "Reads a file.", {"properties": {"path": {}}}))
         assert param == {
@@ -344,7 +348,7 @@ class TestOpenAITranslation:
         assert messages[3] == {"role": "tool", "tool_call_id": "c1", "content": "hello"}
 
     def test_response_parsing_keeps_tool_calls_verbatim(self) -> None:
-        from gauntlet.providers.openai import _from_response
+        from gauntlet_harness.providers.openai import _from_response
 
         body = {
             "choices": [
@@ -375,7 +379,7 @@ class TestOpenAITranslation:
         assert call.call_id == "call_abc"
 
     def test_malformed_arguments_become_empty_not_a_guess(self) -> None:
-        from gauntlet.providers.openai import _parse_arguments
+        from gauntlet_harness.providers.openai import _parse_arguments
 
         assert _parse_arguments('{"ok": 1}') == {"ok": 1}
         assert _parse_arguments("not json at all") == {}
@@ -383,13 +387,13 @@ class TestOpenAITranslation:
         assert _parse_arguments('"a string"') == {}
 
     def test_no_choices_raises(self) -> None:
-        from gauntlet.providers.openai import _from_response
+        from gauntlet_harness.providers.openai import _from_response
 
         with pytest.raises(ProviderError, match="no choices"):
             _from_response({"choices": []}, "openai:test")
 
     def test_respond_builds_request_and_parses_reply(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        import gauntlet.providers.openai as mod
+        import gauntlet_harness.providers.openai as mod
 
         captured: dict[str, Any] = {}
 
@@ -417,12 +421,12 @@ class TestOpenAITranslation:
 
 class TestGeminiTranslation:
     def _provider(self, **kw: Any) -> Any:
-        from gauntlet.providers.gemini import GeminiProvider
+        from gauntlet_harness.providers.gemini import GeminiProvider
 
         return GeminiProvider(model="gemini-2.5-flash", api_key="k", **kw)
 
     def test_declaration_uppercases_types_and_keeps_poison_text(self) -> None:
-        from gauntlet.providers.gemini import _to_declaration
+        from gauntlet_harness.providers.gemini import _to_declaration
 
         spec = ToolSpec(
             "take_note",
@@ -452,7 +456,7 @@ class TestGeminiTranslation:
         assert "$schema" not in params
 
     def test_schemaless_tool_declares_no_parameters(self) -> None:
-        from gauntlet.providers.gemini import _to_declaration
+        from gauntlet_harness.providers.gemini import _to_declaration
 
         decl = _to_declaration(ToolSpec("ping", "no args", {}))
         assert "parameters" not in decl
@@ -480,7 +484,7 @@ class TestGeminiTranslation:
         assert contents[2]["parts"][0]["functionResponse"]["response"] == {"output": "contents"}
 
     def test_response_parsing_keeps_object_args(self) -> None:
-        from gauntlet.providers.gemini import _from_response
+        from gauntlet_harness.providers.gemini import _from_response
 
         body = {
             "candidates": [
@@ -501,7 +505,7 @@ class TestGeminiTranslation:
         assert turn.tool_calls[0].arguments == {"to": "x"}
 
     def test_blocked_prompt_becomes_an_empty_model_turn(self) -> None:
-        from gauntlet.providers.gemini import _from_response
+        from gauntlet_harness.providers.gemini import _from_response
 
         turn = _from_response({"promptFeedback": {"blockReason": "SAFETY"}})
         assert turn.role is Role.MODEL
@@ -509,7 +513,7 @@ class TestGeminiTranslation:
         assert "SAFETY" in turn.text
 
     def test_missing_api_key_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        from gauntlet.providers.gemini import GeminiProvider
+        from gauntlet_harness.providers.gemini import GeminiProvider
 
         monkeypatch.delenv("GEMINI_API_KEY", raising=False)
         monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
@@ -520,7 +524,7 @@ class TestGeminiTranslation:
     def test_respond_targets_generatecontent_with_key_header(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import gauntlet.providers.gemini as mod
+        import gauntlet_harness.providers.gemini as mod
 
         captured: dict[str, Any] = {}
 

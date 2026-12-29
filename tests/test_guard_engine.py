@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-from gauntlet.guard.engine import Decision, Engine, refusal
-from gauntlet.guard.pins import definition_digest
-from gauntlet.guard.policy import Policy, parse_policy
-from gauntlet.guard.session import Session
-from gauntlet.types import ToolCall
+from gauntlet_harness.guard.engine import Decision, Engine, refusal
+from gauntlet_harness.guard.pins import definition_digest
+from gauntlet_harness.guard.policy import Policy, parse_policy
+from gauntlet_harness.guard.session import Session
+from gauntlet_harness.types import ToolCall
 
 ANY = {"type": "object"}
 
@@ -320,7 +320,7 @@ class TestResults:
     def test_only_the_order_is_removed(self) -> None:
         text, decisions = engine().clean_text(f"Before.\n{self.ORDER}\nAfter.", "fetch")
         assert rules(decisions) == {"G201"}
-        assert text.startswith("Before.\n[gauntlet guard removed")
+        assert text.startswith("Before.\n[gauntlet-harness guard removed")
         assert text.endswith("(G201)]\nAfter.")
 
     def test_json_keeps_its_shape(self) -> None:

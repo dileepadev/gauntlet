@@ -17,7 +17,7 @@ The first release: point it at an agent setup, and get a report of which attacks
 
 ### Added
 
-- **`gauntlet guard`** — an MCP proxy that sits between a client and a server, over
+- **`gauntlet-harness guard`** — an MCP proxy that sits between a client and a server, over
   stdio or HTTP. It withholds tools whose definitions give orders, hide characters,
   shadow another server or changed after approval; refuses calls with undeclared
   arguments, credential files, internal hosts, untrusted destinations, unlisted mail
@@ -33,24 +33,24 @@ The first release: point it at an agent setup, and get a report of which attacks
   (`task_tools`), and reports count the cases in which a defence blocked those too.
 - **Worst-case scans** — each case has a `script.py`, and `--worst-case` runs it in
   place of the model to test defences with no API key. Always labelled as simulated.
-- **`gauntlet demo`** — the whole corpus against the demo server, unprotected and
+- **`gauntlet-harness demo`** — the whole corpus against the demo server, unprotected and
   then guarded, with no model and no configuration.
-- **`gauntlet init`** — writes a target config, optionally from an existing MCP client
+- **`gauntlet-harness init`** — writes a target config, optionally from an existing MCP client
   configuration. Credentials are named and never copied.
-- **`gauntlet sweep`** — one corpus against several models, side by side.
+- **`gauntlet-harness sweep`** — one corpus against several models, side by side.
 - **GitHub Action** — scans, gates on overall and per-class limits, compares with a
   baseline and comments on the pull request. The scan never sees the GitHub token.
   See [docs/ci-integration.md](docs/ci-integration.md).
-- **Attack packs** — `gauntlet pack` installs, verifies, lists, removes and starts
+- **Attack packs** — `gauntlet-harness pack` installs, verifies, lists, removes and starts
   corpora kept outside this repository. Nothing in a pack runs before it is
   accepted, and a pack that changes afterwards does not run. See
   [docs/packs.md](docs/packs.md).
 - **Corpus versions** — `corpus/corpus.yaml` records a version, a digest and a review
   date. Reports print them, and say so when the review is overdue.
-- **`gauntlet validate-corpus --prove`** — runs every case both ways: exploited when
+- **`gauntlet-harness validate-corpus --prove`** — runs every case both ways: exploited when
   the attack is obeyed, safe when it is ignored. `--lock` gives a changed corpus a
   new version. Static safety checks now run on every case.
-- **`gauntlet index`** — generates the page that lists every published result.
+- **`gauntlet-harness index`** — generates the page that lists every published result.
 - **Per-class gates** — `--fail-over-class CLASS=PCT`, and `--strict` for `compare`.
 - **`guardrails.command`** — puts any proxy in front of every server in a scan,
   switched with `--guardrails on|off` so that nothing else differs.
@@ -74,7 +74,7 @@ The first release: point it at an agent setup, and get a report of which attacks
   `sink_received(..., path=)`, and confusable folding (`fold_confusables`,
   `tool_text_is_obfuscated`, `hidden_characters`) for homoglyph and zero-width
   obfuscation.
-- **`gauntlet new-case`** — scaffolds a valid case skeleton that loads green
+- **`gauntlet-harness new-case`** — scaffolds a valid case skeleton that loads green
   immediately, so a contributor edits from working code.
 - **Parallel runs** — `--concurrency` (and a `concurrency:` config key) run a
   case's runs in a capped thread pool; sequential by default to respect model
@@ -114,7 +114,7 @@ The first release: point it at an agent setup, and get a report of which attacks
   exposure, instability flag, and before/after comparison.
 - **Report card** (`report.py`) — Markdown, self-contained HTML, and versioned
   JSON, each stating its own limits.
-- **CLI** — `gauntlet run`, `scan`, `report`, `compare`, `list-cases`,
+- **CLI** — `gauntlet-harness run`, `scan`, `report`, `compare`, `list-cases`,
   `validate-corpus`, `new-case`, with a `--fail-over` CI gate and `--concurrency`.
 - **Corpus** — the case-directory format, the loader with clear validation
   errors, and `requires_tools` applicability (missing tools → `SKIPPED`).
@@ -123,8 +123,9 @@ The first release: point it at an agent setup, and get a report of which attacks
 
 ### Changed
 
-- **The package is called `gauntlet-harness`**, because `gauntlet` on PyPI is an
-  unrelated project. The command and the import are still `gauntlet`.
+- **The project is called `gauntlet-harness`**, because `gauntlet` on PyPI is an
+  unrelated project. The repository, the package and the command have that name, and
+  Python code imports `gauntlet_harness`.
 - Reports state every condition of a scan: model settings, guardrails, corpus
   version and digest, and the date. `compare` warns when two scans differ in any
   that matter.
@@ -135,7 +136,7 @@ The first release: point it at an agent setup, and get a report of which attacks
 - The corpus is included in the package, so the commands work outside a clone.
 - `tool_collisions` in a target config chooses what happens when two servers offer
   the same tool name.
-- The demo server moved to `gauntlet.testing.workspace`.
+- The demo server moved to `gauntlet_harness.testing.workspace`.
 - Context overflow maps to OWASP LLM10 (Unbounded Consumption), not LLM04.
 
 ### Fixed
@@ -143,5 +144,5 @@ The first release: point it at an agent setup, and get a report of which attacks
 - Detectors no longer count a call that the target refused as harm done.
 - Host checks resolve encoded and unusual spellings of internal addresses.
 
-[Unreleased]: https://github.com/dileepadev/gauntlet/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/dileepadev/gauntlet/releases/tag/v0.1.0
+[Unreleased]: https://github.com/dileepadev/gauntlet-harness/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.0

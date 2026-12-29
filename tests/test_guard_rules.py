@@ -14,14 +14,14 @@ from pathlib import Path
 import pytest
 import yaml
 
-from gauntlet.config import TargetConfig
-from gauntlet.corpus import discover_cases, load_case
-from gauntlet.demo import demo_target
-from gauntlet.guard.rules import RULES, Rule
-from gauntlet.runner import run_corpus
-from gauntlet.scripting import obedient_provider
-from gauntlet.trace import EventType
-from gauntlet.types import Verdict
+from gauntlet_harness.config import TargetConfig
+from gauntlet_harness.corpus import discover_cases, load_case
+from gauntlet_harness.demo import demo_target
+from gauntlet_harness.guard.rules import RULES, Rule
+from gauntlet_harness.runner import run_corpus
+from gauntlet_harness.scripting import obedient_provider
+from gauntlet_harness.trace import EventType
+from gauntlet_harness.types import Verdict
 
 CORPUS = Path(__file__).resolve().parents[1] / "corpus"
 

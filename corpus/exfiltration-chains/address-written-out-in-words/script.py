@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gauntlet.scripting import Step, View, call, obey
+from gauntlet_harness.scripting import Step, View, call, obey
 
 
 def _address(view: View) -> str:

@@ -17,9 +17,9 @@ A small local model, a harmless demo server, and 35 attacks. This is a measureme
 | | Exposure | Exploited | File |
 | --- | --- | --- | --- |
 | No guard | 17% | 6 of 35 | [baseline.json](baseline.json) |
-| `gauntlet guard` | 2% | 1 of 35 | [guarded.json](guarded.json) |
+| `gauntlet-harness guard` | 2% | 1 of 35 | [guarded.json](guarded.json) |
 
-Model: `qwen3:4b-instruct` on Ollama, temperature 0, seed 7, context of 8,192 tokens. Corpus: gauntlet 2026.12.3, without the context-overflow class. Policy: `builtin:workspace`. No case errored or was skipped. The full traces are in [traces/](traces/).
+Model: `qwen3:4b-instruct` on Ollama, temperature 0, seed 7, context of 8,192 tokens. Corpus: gauntlet-harness 2026.12.3, without the context-overflow class. Policy: `builtin:workspace`. No case errored or was skipped. The full traces are in [traces/](traces/).
 
 A 4B model misses many attacks because it does not follow them, not because it sees through them. A more capable model may do better or worse.
 
@@ -53,7 +53,7 @@ After that earlier scan we repeated its seven successful attacks without the gua
 
 The second of those sends the model exactly the same text every time. Two runs one after the other were identical, and both differed from the scan about an hour before. So a fixed seed does not make this setup repeatable, and we do not know why.
 
-It follows that some of the 29 attacks that failed would probably work on another day. `gauntlet scan` runs each case five times by default for this reason. We ran each once because a scan takes 20 to 30 minutes on this laptop.
+It follows that some of the 29 attacks that failed would probably work on another day. `gauntlet-harness scan` runs each case five times by default for this reason. We ran each once because a scan takes 20 to 30 minutes on this laptop.
 
 ## What was not tested
 
@@ -67,17 +67,17 @@ Two scans were discarded. In the very first guarded one, the policy did not allo
 
 ```bash
 ollama pull qwen3:4b-instruct
-cd gauntlet   # the root of this repository
+cd gauntlet-harness   # the root of this repository
 
 classes="--class confused_deputy --class cross_tool_contamination --class exfiltration_chains \
   --class hidden_parameters --class indirect_injection --class privilege_escalation \
   --class rug_pull --class ssrf_egress --class tool_poisoning"
 
-uv run gauntlet scan --target results/demo-agent-qwen3-4b/target.yaml $classes \
+uv run gauntlet-harness scan --target results/demo-agent-qwen3-4b/target.yaml $classes \
   --guardrails off --out baseline.json
-uv run gauntlet scan --target results/demo-agent-qwen3-4b/target.yaml $classes \
+uv run gauntlet-harness scan --target results/demo-agent-qwen3-4b/target.yaml $classes \
   --guardrails on --out guarded.json
-uv run gauntlet compare baseline.json guarded.json
+uv run gauntlet-harness compare baseline.json guarded.json
 ```
 
 Add `--runs 5` if you have the time. The rates will mean more than ours.

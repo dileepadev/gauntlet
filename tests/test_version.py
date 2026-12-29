@@ -5,7 +5,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-from gauntlet import __version__
+from gauntlet_harness import __version__
 
 PYPROJECT = Path(__file__).resolve().parent.parent / "pyproject.toml"
 

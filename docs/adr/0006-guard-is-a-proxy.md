@@ -8,7 +8,7 @@ Once the corpus shows what works, people reasonably ask for something that stops
 
 ## Decision
 
-`gauntlet guard` is an MCP proxy that runs between any client and any server. The harness has no special knowledge of it. It is switched on through `guardrails.command`, the same setting that any other firewall uses.
+`gauntlet-harness guard` is an MCP proxy that runs between any client and any server. The harness has no special knowledge of it. It is switched on through `guardrails.command`, the same setting that any other firewall uses.
 
 Every rule names the corpus cases it exists for, and a test proves that the rule alone stops them. The guard's own scan is published, including what gets through.
 

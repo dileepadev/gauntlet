@@ -1,6 +1,6 @@
 # Guard Design
 
-Why `gauntlet guard` works the way it does, what it assumes, and what it cannot do. To use it, read [Running the Guard](guard.md) instead.
+Why `gauntlet-harness guard` works the way it does, what it assumes, and what it cannot do. To use it, read [Running the Guard](guard.md) instead.
 
 ## Table of Contents
 

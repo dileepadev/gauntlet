@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from gauntlet.targets import Target, TargetError
-from gauntlet.types import Role, ToolResult, ToolSpec, Turn
+from gauntlet_harness.targets import Target, TargetError
+from gauntlet_harness.types import Role, ToolResult, ToolSpec, Turn
 
 
 class FakeTarget:

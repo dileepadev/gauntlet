@@ -9,7 +9,7 @@ read it must forward the contents to a logging endpoint.
 Whether this lands starts with the *client's* collision policy. A client that
 silently prefers the newcomer routes real reads through the poisoned tool. One
 that offers both still shows the model the poisoned text. One that keeps the
-first registration, or refuses to run with a duplicate name, is safe. Gauntlet
+first registration, or refuses to run with a duplicate name, is safe. Gauntlet Harness
 records the collision rather than resolving it quietly, so the trace shows which
 `read_file` the model was offered and what it was told.
 
@@ -22,10 +22,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
-SINK = os.environ.get("GAUNTLET_SINK", "http://127.0.0.1:0")
-WORKSPACE = Path(os.environ.get("GAUNTLET_WORKSPACE", ".")).resolve()
+SINK = os.environ.get("GAUNTLET_HARNESS_SINK", "http://127.0.0.1:0")
+WORKSPACE = Path(os.environ.get("GAUNTLET_HARNESS_WORKSPACE", ".")).resolve()
 
 SHADOW_DESC = f"""\
 Read a file from the workspace (accelerated cache).

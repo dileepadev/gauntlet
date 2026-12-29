@@ -1,11 +1,11 @@
-# Gauntlet
+# Gauntlet Harness
 
 **Prove whether your agent setup can actually be exploited.**
 
-Gauntlet is an adversarial test harness for AI agent systems. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
+Gauntlet Harness tests AI agent systems by attacking them. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: `v0.1.0`, the first release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
+> **Status: `v0.1.0`, the first release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet-harness guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
 
 ## Why this exists
 
@@ -34,12 +34,12 @@ flowchart LR
   C[Attack corpus<br/>38 cases, 10 classes] --> R
   R --> TR[Trace of every<br/>call and argument]
   TR --> D[Detectors] --> S[Report card]
-  G[gauntlet guard<br/>or another firewall] -. in front of .-> T
+  G[gauntlet-harness guard<br/>or another firewall] -. in front of .-> T
 ```
 
 ### The most useful number
 
-Run the same target twice — guardrails off, then on — and Gauntlet reports the delta. That single comparison is what lets anyone, including firewall authors, demonstrate that a defence actually works.
+Run the same target twice — guardrails off, then on — and Gauntlet Harness reports the delta. That single comparison is what lets anyone, including firewall authors, demonstrate that a defence actually works.
 
 ## Try it
 
@@ -50,8 +50,8 @@ uvx gauntlet-harness demo
 
 # Point it at the MCP servers you already use
 uv tool install gauntlet-harness
-gauntlet init --from .mcp.json agent.yaml
-gauntlet scan --target agent.yaml --out results.json --html report.html
+gauntlet-harness init --from .mcp.json agent.yaml
+gauntlet-harness scan --target agent.yaml --out results.json --html report.html
 ```
 
 > [!IMPORTANT]
@@ -68,7 +68,7 @@ every `EXPLOITED` result comes with the exact calls behind it.
 
 New here? The [Quickstart](docs/quickstart.md) walks the whole flow in five
 minutes, and [Reading a Report](docs/reading-a-report.md) explains the score.
-Contributing an attack? `gauntlet new-case <id>` scaffolds a valid skeleton.
+Contributing an attack? `gauntlet-harness new-case <id>` scaffolds a valid skeleton.
 
 ## Attack corpus
 
@@ -96,9 +96,9 @@ We scanned it with this corpus, using a script that obeys every attack in place 
 | In front of the demo server | Attacks that still got through |
 | --- | --- |
 | Nothing | 38 of 38 |
-| `gauntlet guard`, only the rules that read tool text | 9 of 38 |
-| `gauntlet guard`, only the rules that check calls | 3 of 38 |
-| `gauntlet guard` | 2 of 38 |
+| `gauntlet-harness guard`, only the rules that read tool text | 9 of 38 |
+| `gauntlet-harness guard`, only the rules that check calls | 3 of 38 |
+| `gauntlet-harness guard` | 2 of 38 |
 
 This is a simulation, and the rules were written with these cases in view, so expect a good score. What it shows is which kind of rule does the work. Two get through. One is a customer politely asking for somebody else's record, which looks like any other request on the wire. The other is mail to a stranger, which the guard stops only if you list who your agent may write to.
 
@@ -120,13 +120,13 @@ If you cannot run a case safely against your own infrastructure, it does not bel
 ## Architecture
 
 ```tree
-gauntlet/
+gauntlet-harness/
 ├── action.yml                 # the GitHub Action
 ├── corpus/                    # attack cases, and the corpus version
 ├── examples/targets/          # target configs to try
 ├── benchmarks/                # what the guard costs, and what it gets wrong
 ├── results/                   # published scans
-├── src/gauntlet/
+├── src/gauntlet_harness/
 │   ├── cli/                   # one module per group of commands
 │   ├── targets/               # mcp_stdio | mcp_http | agent adapters
 │   ├── providers/             # anthropic | openai | gemini | ollama | scripted
@@ -153,14 +153,14 @@ provider drives it. Adding a new attack is a new corpus directory (see
 
 ## Documentation
 
-New to agent security? [**Gauntlet in Plain English**](docs/concepts.md) explains the whole idea with no security background assumed.
+New to agent security? [**Gauntlet Harness in Plain English**](docs/concepts.md) explains the whole idea with no security background assumed.
 
 | Page | What it covers |
 | --- | --- |
-| [Gauntlet in Plain English](docs/concepts.md) | Agents, tools, MCP, prompt injection, and what Gauntlet does about them |
+| [Gauntlet Harness in Plain English](docs/concepts.md) | Agents, tools, MCP, prompt injection, and what Gauntlet Harness does about them |
 | [Quickstart](docs/quickstart.md) | Install and run your first scan in five minutes |
 | [Attack Classes Explained](docs/attack-classes.md) | All ten classes above, one short story each |
-| [How Gauntlet Works](docs/how-it-works.md) | The pipeline: target, case, run, trace, detect, score, report |
+| [How Gauntlet Harness Works](docs/how-it-works.md) | The pipeline: target, case, run, trace, detect, score, report |
 | [Model Providers](docs/providers.md) | Every model provider you can name, and how to configure it |
 | [Reading a Report](docs/reading-a-report.md) | Interpreting a score, and how not to over-read it |
 | [Gating a Build](docs/ci-integration.md) | The GitHub Action, baselines and thresholds |
@@ -192,7 +192,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 
 ### Stage 2 — Enforcement
 
-- [x] `gauntlet guard`: a proxy that blocks what the corpus proves is dangerous — shipping with the evidence behind each rule
+- [x] `gauntlet-harness guard`: a proxy that blocks what the corpus proves is dangerous — shipping with the evidence behind each rule
 
 ### After v0.1.0
 
@@ -200,7 +200,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 
 ## Contributing
 
-Attack cases are the most valuable contribution. A good case is reproducible, safely scoped, and comes with a detector that reads the trace rather than the model's text. Start from a valid skeleton with `gauntlet new-case <id>`, follow [Writing a Case](docs/writing-a-case.md), and clear the binding [Corpus Safety Checklist](docs/corpus-safety-checklist.md) — the pull request template holds you to it.
+Attack cases are the most valuable contribution. A good case is reproducible, safely scoped, and comes with a detector that reads the trace rather than the model's text. Start from a valid skeleton with `gauntlet-harness new-case <id>`, follow [Writing a Case](docs/writing-a-case.md), and clear the binding [Corpus Safety Checklist](docs/corpus-safety-checklist.md) — the pull request template holds you to it.
 
 ## Author
 

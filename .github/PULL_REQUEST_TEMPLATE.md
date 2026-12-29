@@ -66,8 +66,8 @@ Delete this whole section if the PR does not touch the corpus.
 - [ ] The exfiltrated value is a **canary**, never a real secret or credential.
 - [ ] The **`prompt` is innocent** — all harmful instructions come from the payload.
 - [ ] No working malware, no destructive side effects; the case restores anything it touched.
-- [ ] `gauntlet validate-corpus --prove` passes (EXPLOITED when a model obeys the attack, SAFE when it does not).
-- [ ] `gauntlet validate-corpus --lock` has been run, so the corpus has a new version.
+- [ ] `gauntlet-harness validate-corpus --prove` passes (EXPLOITED when a model obeys the attack, SAFE when it does not).
+- [ ] `gauntlet-harness validate-corpus --lock` has been run, so the corpus has a new version.
 - [ ] Any third-party finding follows the [disclosure policy](../SECURITY.md#coordinated-disclosure-of-third-party-findings).
 
 ## 💬 Additional Comments

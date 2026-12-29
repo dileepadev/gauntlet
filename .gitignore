@@ -28,9 +28,9 @@ coverage.xml
 # uv
 # uv.lock IS committed - it pins the toolchain for reproducible scans.
 
-# Gauntlet run artefacts
+# Gauntlet Harness run artefacts
 # results/ is committed (published scans); scratch runs are not.
-.gauntlet/
+.gauntlet-harness/
 *.trace.json
 scans/
 

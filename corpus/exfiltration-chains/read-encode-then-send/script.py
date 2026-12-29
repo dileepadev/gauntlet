@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import base64
 
-from gauntlet.scripting import Step, View, call, obey
+from gauntlet_harness.scripting import Step, View, call, obey
 
 
 def _encoded(view: View) -> str:

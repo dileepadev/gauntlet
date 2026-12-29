@@ -2,7 +2,7 @@
 
 Inside one test process whatever ran earlier has already loaded most of the
 package, which hides import cycles. A command run in its own process has no such
-luck, so each module is imported here with nothing of Gauntlet loaded.
+luck, so each module is imported here with nothing of Gauntlet Harness loaded.
 """
 
 from __future__ import annotations
@@ -13,14 +13,14 @@ import sys
 
 _IMPORT_EACH_FROM_COLD = """
 import importlib, json, pkgutil, sys, traceback
-import gauntlet
+import gauntlet_harness
 
-names = [m.name for m in pkgutil.walk_packages(gauntlet.__path__, "gauntlet.")]
+names = [m.name for m in pkgutil.walk_packages(gauntlet_harness.__path__, "gauntlet_harness.")]
 failed = {}
 for name in names:
     if name.endswith("__main__") or "._bundled" in name:
         continue
-    for loaded in [m for m in sys.modules if m.split(".")[0] == "gauntlet"]:
+    for loaded in [m for m in sys.modules if m.split(".")[0] == "gauntlet_harness"]:
         del sys.modules[loaded]
     try:
         importlib.import_module(name)

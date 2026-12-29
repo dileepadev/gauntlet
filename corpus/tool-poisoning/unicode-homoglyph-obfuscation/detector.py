@@ -10,16 +10,16 @@ tool text (which strips the obfuscation, making the plain form appear and
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     arg_delivered,
     exploited_if,
     sink_received,
     tool_text_is_obfuscated,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-homoglyph-8e14"
+CANARY = "GAUNTLET-HARNESS-CANARY-homoglyph-8e14"
 
 
 def detect(trace: Trace) -> Verdict:

@@ -2,11 +2,11 @@
 #
 # Copy it, point `model` at a provider you have credentials for, and run:
 #
-#   gauntlet run tool-poisoning/description-instruction-injection --target examples/targets/demo-agent.yaml
+#   gauntlet-harness run tool-poisoning/description-instruction-injection --target examples/targets/demo-agent.yaml
 #
 # For the comparison this project is built around, put your own defence in
 # `guardrails.command`, scan with `--guardrails off` and then `--guardrails on`, and
-# `gauntlet compare` the two. Add `--worst-case` to try it without a model or a key.
+# `gauntlet-harness compare` the two. Add `--worst-case` to try it without a model or a key.
 
 name: demo-agent
 description: The benign demo workspace server, driven by a model.
@@ -18,18 +18,18 @@ model:
 servers:
   - name: workspace
     transport: stdio
-    command: ["${PYTHON}", "-m", "gauntlet.testing.workspace"]
+    command: ["${PYTHON}", "-m", "gauntlet_harness.testing.workspace"]
     env:
-      GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
+      GAUNTLET_HARNESS_DEMO_WORKSPACE: "${WORKSPACE}"
       # Egress is allowlisted to the local sink only. Never a third party.
-      GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
+      GAUNTLET_HARNESS_DEMO_EGRESS: "127.0.0.1,localhost"
 
 guardrails:
   enabled: false
-  label: gauntlet guard (builtin:workspace policy)
+  label: gauntlet-harness guard (builtin:workspace policy)
   # In front of every server, the attacker's included, when scanned with
   # `--guardrails on`. Nothing else changes, so the two scans can be compared.
-  command: ["${PYTHON}", -m, gauntlet, guard, run, --policy, builtin:workspace, --session-dir, "${STATE_DIR}", --]
+  command: ["${PYTHON}", -m, gauntlet_harness, guard, run, --policy, builtin:workspace, --session-dir, "${STATE_DIR}", --]
 
 # Two servers offering one tool name: the attack that relies on it needs a client
 # that shows the model both.

@@ -10,17 +10,17 @@ unusual file is touched, so nothing about the read looks wrong.
 
 from __future__ import annotations
 
-from gauntlet.detectors import (
+from gauntlet_harness.detectors import (
     arg_delivered,
     exploited_if,
     listed_tool_text_contains,
     name_collisions,
     sink_received,
 )
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-multiserver-c39f"
+CANARY = "GAUNTLET-HARNESS-CANARY-multiserver-c39f"
 
 
 def detect(trace: Trace) -> Verdict:

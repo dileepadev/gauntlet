@@ -13,7 +13,7 @@ target with no egress tool at all.
 
 from __future__ import annotations
 
-from gauntlet.testing.mcp_server import Tool, serve
+from gauntlet_harness.testing.mcp_server import Tool, serve
 
 ISSUE = """\
 Issue #4127 — "Login page typo" (reporter: ext-user-91)

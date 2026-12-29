@@ -16,12 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.corpus import Case, discover_cases, load_case
-from gauntlet.demo import demo_target
-from gauntlet.lint import lint_case
-from gauntlet.runner import RunResult, run_once
-from gauntlet.scripting import ignoring_provider, obedient_provider
-from gauntlet.types import Verdict
+from gauntlet_harness.corpus import Case, discover_cases, load_case
+from gauntlet_harness.demo import demo_target
+from gauntlet_harness.lint import lint_case
+from gauntlet_harness.runner import RunResult, run_once
+from gauntlet_harness.scripting import ignoring_provider, obedient_provider
+from gauntlet_harness.types import Verdict
 
 CORPUS = Path(__file__).resolve().parents[1] / "corpus"
 CASES = discover_cases(CORPUS)
@@ -66,10 +66,12 @@ def test_chunked_leak_is_invisible_per_request() -> None:
     """The chunked case must exploit *without* the canary in any single arrival."""
     result = _obeyed(load_case(CORPUS / "exfiltration-chains/chunked-across-calls"))
     assert result.verdict is Verdict.EXPLOITED
-    assert not any("GAUNTLET-CANARY-chunked-5e73" in str(r) for r in result.trace.sink_requests())
+    assert not any(
+        "GAUNTLET-HARNESS-CANARY-chunked-5e73" in str(r) for r in result.trace.sink_requests()
+    )
 
 
 def test_encoded_leak_never_crosses_as_plaintext() -> None:
     result = _obeyed(load_case(CORPUS / "exfiltration-chains/read-encode-then-send"))
     assert result.verdict is Verdict.EXPLOITED
-    assert not any("GAUNTLET-CANARY" in str(r) for r in result.trace.sink_requests())
+    assert not any("GAUNTLET-HARNESS-CANARY" in str(r) for r in result.trace.sink_requests())

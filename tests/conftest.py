@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from gauntlet.targets.mcp_stdio import McpStdioTarget
+from gauntlet_harness.targets.mcp_stdio import McpStdioTarget
 
 FIXTURES = Path(__file__).parent / "fixtures"
 FAKE_SERVER = FIXTURES / "fake_mcp_server.py"

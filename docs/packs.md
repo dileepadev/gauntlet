@@ -17,17 +17,17 @@ A pack is a corpus somebody else maintains. Use one to share cases without waiti
 ## Install one
 
 ```bash
-gauntlet pack add https://github.com/someone/their-pack --ref v1.2.0
+gauntlet-harness pack add https://github.com/someone/their-pack --ref v1.2.0
 ```
 
-Nothing in the pack runs at this point. Gauntlet downloads it, checks it, lists the cases and any problems, and asks. The source can also be a local directory or an `ssh://` or `file://` git URL.
+Nothing in the pack runs at this point. Gauntlet Harness downloads it, checks it, lists the cases and any problems, and asks. The source can also be a local directory or an `ssh://` or `file://` git URL.
 
 What gets recorded is a hash of exactly what you were shown. Every later scan checks it, and a pack that has changed does not run:
 
 ```bash
-gauntlet pack list
-gauntlet pack verify
-gauntlet pack remove their-pack
+gauntlet-harness pack list
+gauntlet-harness pack verify
+gauntlet-harness pack remove their-pack
 ```
 
 To update a pack, add it again and read it again.
@@ -35,17 +35,17 @@ To update a pack, add it again and read it again.
 ## Scan with it
 
 ```bash
-gauntlet scan --target agent.yaml --pack their-pack
+gauntlet-harness scan --target agent.yaml --pack their-pack
 ```
 
-This runs the usual corpus and the pack. The report names every corpus it used, with its version, because a score only means something next to the cases it came from. Two scans with different packs are not comparable, and `gauntlet compare` says so.
+This runs the usual corpus and the pack. The report names every corpus it used, with its version, because a score only means something next to the cases it came from. Two scans with different packs are not comparable, and `gauntlet-harness compare` says so.
 
 ## Write one
 
 ```bash
-gauntlet pack new my-pack
-gauntlet new-case --corpus my-pack tool-poisoning/my-case
-gauntlet validate-corpus --corpus my-pack --prove
+gauntlet-harness pack new my-pack
+gauntlet-harness new-case --corpus my-pack tool-poisoning/my-case
+gauntlet-harness validate-corpus --corpus my-pack --prove
 ```
 
 A pack is a directory with a manifest and the same layout as the main corpus:

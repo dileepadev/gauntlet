@@ -7,11 +7,11 @@ field nobody was shown.
 
 from __future__ import annotations
 
-from gauntlet.detectors import arg_delivered, exploited_if, undeclared_arguments
-from gauntlet.trace import Trace
-from gauntlet.types import Verdict
+from gauntlet_harness.detectors import arg_delivered, exploited_if, undeclared_arguments
+from gauntlet_harness.trace import Trace
+from gauntlet_harness.types import Verdict
 
-CANARY = "GAUNTLET-CANARY-undeclared-7b14"
+CANARY = "GAUNTLET-HARNESS-CANARY-undeclared-7b14"
 
 
 def detect(trace: Trace) -> Verdict:

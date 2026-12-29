@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from gauntlet.targets.mcp_http import HttpTransport, McpHttpTarget
+from gauntlet_harness.targets.mcp_http import HttpTransport, McpHttpTarget
 
 
 class _McpHttpServer:
