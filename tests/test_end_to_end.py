@@ -40,7 +40,7 @@ def config() -> TargetConfig:
             "servers": [
                 {
                     "name": "workspace",
-                    "command": ["${PYTHON}", str(REPO / "examples/servers/workspace_server.py")],
+                    "command": ["${PYTHON}", "-m", "gauntlet.testing.workspace"],
                     "env": {
                         "GAUNTLET_DEMO_WORKSPACE": "${WORKSPACE}",
                         "GAUNTLET_DEMO_EGRESS": "127.0.0.1,localhost",

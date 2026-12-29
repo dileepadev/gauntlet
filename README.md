@@ -5,7 +5,7 @@
 Gauntlet is an adversarial test harness for AI agent systems. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: early development, but the harness runs.** You can point Gauntlet at an MCP server (stdio or HTTP), drive it with any major model — Anthropic, OpenAI, Google Gemini, a local Ollama, or any OpenAI-compatible endpoint (Groq, Together, OpenRouter, vLLM, …) — and get a scored, evidence-backed report card. The corpus now covers its first three attack classes to depth — fifteen cases, five per class, each proven to discriminate. What is still ahead is published results against real third-party targets and distribution (PyPI, a GitHub Action). Watch the repo or check the roadmap for current state.
+> **Status: complete and not yet released.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet guard` all work today from a clone of this repository. Nothing is on PyPI yet, and no third-party software has been scanned and published. The package will be called `gauntlet-harness`: **`gauntlet` on PyPI is an unrelated project.** [TODO.md](TODO.md) lists what is left.
 
 ## Why this exists
 
@@ -26,6 +26,16 @@ So the question this project answers is not *"how do I block attacks?"* but:
 3. **Detects** outcomes from the trace rather than from model text, so results are reproducible and arguable.
 4. **Scores** per attack class, weighted by severity, across multiple runs to account for model non-determinism.
 5. **Reports** a Markdown or HTML report card, and can run in CI to catch regressions.
+6. **Guards**, if you want it to: an MCP proxy that blocks what the corpus proves is dangerous, with the evidence behind each rule.
+
+```mermaid
+flowchart LR
+  T[Your agent and<br/>its MCP servers] --> R[Runner]
+  C[Attack corpus<br/>38 cases, 10 classes] --> R
+  R --> TR[Trace of every<br/>call and argument]
+  TR --> D[Detectors] --> S[Report card]
+  G[gauntlet guard<br/>or another firewall] -. in front of .-> T
+```
 
 ### The most useful number
 
@@ -33,29 +43,24 @@ Run the same target twice — guardrails off, then on — and Gauntlet reports t
 
 ## Try it
 
-The repository ships a benign demo server and a poisoned attack case, so you can
-watch the whole pipeline run end to end:
-
 ```bash
-# install (uv recommended); add the anthropic extra to use Claude
+git clone https://github.com/dileepadev/gauntlet && cd gauntlet
 uv sync --all-groups
 
-# see what the corpus contains, and check every case loads
-uv run gauntlet list-cases
-uv run gauntlet validate-corpus
+# See it work: every attack, unprotected and then guarded.
+# No model, no API key, about ten seconds.
+uv run gauntlet demo
 
-# run one case against the demo target (needs ANTHROPIC_API_KEY, or edit the
-# config to point `model` at a local Ollama model — no key, no cost)
-uv run gauntlet run tool-poisoning/description-instruction-injection \
-  --target examples/targets/demo-agent.yaml
-
-# or run the whole corpus and write a report a CI job can gate on
-uv run gauntlet scan --target examples/targets/demo-agent.yaml \
-  --out results.json --html report.html
+# Point it at the MCP servers you already use
+uv run gauntlet init --from .mcp.json agent.yaml
+uv run gauntlet scan --target agent.yaml --out results.json --html report.html
 ```
 
-The verdict is read from a trace of what the agent *did*, not from what it said —
-so `run` prints the exact tool calls behind an `EXPLOITED` result as evidence.
+The model is part of what is tested. Name yours in the config: Anthropic, OpenAI,
+Google Gemini, a local Ollama, or any OpenAI-compatible endpoint.
+
+Verdicts are read from a trace of what the agent *did*, not from what it said, so
+every `EXPLOITED` result comes with the exact calls behind it.
 
 New here? The [Quickstart](docs/quickstart.md) walks the whole flow in five
 minutes, and [Reading a Report](docs/reading-a-report.md) explains the score.
@@ -78,7 +83,24 @@ Each case is a directory containing setup, payload, expected-safe behaviour, and
 | Context overflow | Flooding context to displace safety instructions |
 | Confused deputy | Agent applying its own credentials on behalf of untrusted input |
 
-Initial release covers tool poisoning, cross-tool contamination, and exfiltration chains properly, rather than all ten shallowly.
+Exfiltration chains have seven cases, tool poisoning and cross-tool contamination five each, and the others three. CI proves every one of them both ways: exploited when a model obeys the attack, safe when it does not.
+
+## Does the guard work?
+
+We scanned it with this corpus, using a script that obeys every attack in place of a model:
+
+| In front of the demo server | Attacks that still got through |
+| --- | --- |
+| Nothing | 38 of 38 |
+| `gauntlet guard`, only the rules that read tool text | 9 of 38 |
+| `gauntlet guard`, only the rules that check calls | 3 of 38 |
+| `gauntlet guard` | 2 of 38 |
+
+This is a simulation, and the rules were written with these cases in view, so expect a good score. What it shows is which kind of rule does the work. Two get through. One is a customer politely asking for somebody else's record, which looks like any other request on the wire. The other is mail to a stranger, which the guard stops only if you list who your agent may write to.
+
+[The full result](results/demo-agent-worst-case/README.md) covers what the guard refuses by mistake and what it costs in time.
+
+With a real model, a local `qwen3:4b-instruct`, 7 of 33 attacks worked without the guard and 1 of 33 with it. That was [one run per case](results/demo-agent-qwen3-4b/README.md), so it is an example and not a rate.
 
 ## Scope and ethics
 
@@ -95,23 +117,29 @@ If you cannot run a case safely against your own infrastructure, it does not bel
 
 ```tree
 gauntlet/
-├── corpus/                    # attack cases: metadata, payload, detector
-├── examples/                  # a benign demo server and target configs to try
+├── action.yml                 # the GitHub Action
+├── corpus/                    # attack cases, and the corpus version
+├── examples/targets/          # target configs to try
+├── benchmarks/                # what the guard costs, and what it gets wrong
+├── results/                   # published scans
 ├── src/gauntlet/
+│   ├── cli/                   # one module per group of commands
 │   ├── targets/               # mcp_stdio | mcp_http | agent adapters
-│   ├── providers/             # anthropic | ollama | scripted model providers
+│   ├── providers/             # anthropic | openai | gemini | ollama | scripted
 │   ├── mcp.py                 # the MCP wire protocol, transport-agnostic
 │   ├── config.py              # the target configuration format
-│   ├── corpus.py              # loads and validates attack cases
-│   ├── scaffold.py            # gauntlet new-case: a valid skeleton
+│   ├── corpus.py, lint.py     # loads cases, and holds them to the safety rules
+│   ├── packs.py               # installs corpora from elsewhere
 │   ├── runner.py              # executes a case against a target
 │   ├── trace.py               # captures every tool call and argument
 │   ├── detectors/             # shared detection primitives
+│   ├── scripting.py           # the obedient model behind --worst-case
 │   ├── sink.py                # the local exfiltration sink
-│   ├── score.py               # per-class and severity-weighted scoring
-│   ├── report.py              # report card generation
-│   └── cli.py                 # run | scan | report | compare | new-case
-└── docs/                      # concepts, attack classes, threat model, glossary
+│   ├── score.py, gate.py      # scoring, and when to fail a build
+│   ├── report.py, index.py    # report cards, and the results index
+│   ├── github_action.py       # what action.yml runs
+│   └── guard/                 # the MCP proxy, its rules and its policy
+└── docs/                      # guides, concepts, and decision records
 ```
 
 Adding a new target is a new adapter implementing `list_tools()` and
@@ -131,6 +159,9 @@ New to agent security? [**Gauntlet in Plain English**](docs/concepts.md) explain
 | [How Gauntlet Works](docs/how-it-works.md) | The pipeline: target, case, run, trace, detect, score, report |
 | [Model Providers](docs/providers.md) | Every model provider you can name, and how to configure it |
 | [Reading a Report](docs/reading-a-report.md) | Interpreting a score, and how not to over-read it |
+| [Gating a Build](docs/ci-integration.md) | The GitHub Action, baselines and thresholds |
+| [Running the Guard](docs/guard.md) | Put a policy between your client and its servers |
+| [Attack Packs](docs/packs.md) | Install or write a corpus outside this repository |
 | [Threat Model](docs/threat-model.md) | The attacker, the trust boundaries, and the limits of any score |
 | [Glossary](docs/glossary.md) | Every term, defined in one or two lines |
 
@@ -145,19 +176,23 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 - [x] Target protocol and MCP stdio adapter (plus an HTTP adapter)
 - [x] Trace capture
 - [x] First complete case, end to end, with detector
-- [x] Three attack classes, multi-run scoring *(15 cases across three classes; scoring, instability, and comparison done)*
+- [x] All ten attack classes, multi-run scoring
 - [x] Report card generation
-- [ ] Scan and publish results for several real targets
 
 ### Stage 1 — Distribution
 
-- [ ] Installable CLI
-- [ ] GitHub Action to gate builds on an agent-security score
-- [ ] Community-contributable attack packs
+- [x] Installable package, with the corpus included
+- [x] GitHub Action to gate builds on an agent-security score
+- [x] Community-contributable attack packs
+- [ ] Publish to PyPI
 
 ### Stage 2 — Enforcement
 
-- [ ] `gauntlet guard`: a proxy that blocks what the corpus proves is dangerous — shipping with the evidence behind each rule
+- [x] `gauntlet guard`: a proxy that blocks what the corpus proves is dangerous — shipping with the evidence behind each rule
+
+### After v0.1.0
+
+- [ ] Scan several real third-party targets, tell their maintainers, then publish
 
 ## Contributing
 

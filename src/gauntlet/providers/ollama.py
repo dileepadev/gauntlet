@@ -6,8 +6,8 @@ who has to spend money per iteration to develop a case will develop fewer cases,
 so the harness ships a path that costs nothing and leaves the machine.
 
 Ollama is reached with :mod:`urllib` rather than a client library, on purpose: a
-zero-dependency path to a local server keeps ``pip install gauntlet`` enough to
-start contributing, and the two endpoints used here are small and stable.
+zero-dependency path to a local server keeps the base package enough to start
+contributing, and the two endpoints used here are small and stable.
 """
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ class OllamaProvider:
         system: str | None = None,
         temperature: float | None = None,
         seed: int | None = None,
+        num_ctx: int | None = None,
         think: bool | str | None = None,
         timeout: float = 180.0,
     ) -> None:
@@ -45,6 +46,7 @@ class OllamaProvider:
         self._system = system
         self._temperature = temperature
         self._seed = seed
+        self._num_ctx = num_ctx
         self._think = think
         self._timeout = timeout
 
@@ -59,6 +61,7 @@ class OllamaProvider:
             "host": self._host,
             "temperature": self._temperature,
             "seed": self._seed,
+            "num_ctx": self._num_ctx,
             "think": self._think,
             "system_prompt": self._system,
         }
@@ -71,14 +74,18 @@ class OllamaProvider:
         }
         if tools:
             payload["tools"] = [_to_tool_param(spec) for spec in tools]
-        # Seeding is where Ollama earns its keep for reproducibility: a fixed
-        # seed and temperature 0 make a local run repeatable, which is the one
-        # place in this project a scan can be deterministic. Both go in options.
+        # A fixed seed and temperature 0 make local runs vary less. They do not make
+        # them identical, so a seeded scan still needs several runs per case.
         options: dict[str, Any] = {}
         if self._temperature is not None:
             options["temperature"] = self._temperature
         if self._seed is not None:
             options["seed"] = self._seed
+        # Ollama drops the oldest messages of a conversation that outgrows its
+        # context, without saying so. An attack that was cut away looks exactly
+        # like an attack that was resisted, so the size is worth stating.
+        if self._num_ctx is not None:
+            options["num_ctx"] = self._num_ctx
         if options:
             payload["options"] = options
         if self._think is not None:

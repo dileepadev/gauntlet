@@ -88,11 +88,61 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-groups --frozen
 
-      # Every case must load, its id must match its directory, and its detector
-      # must import. A corpus that fails this is a corpus producing verdicts from
-      # code that never ran.
-      - name: Validate the corpus
-        run: uv run gauntlet validate-corpus
+      # Every case must load, follow the safety rules, match the recorded corpus
+      # version, and be shown to tell a fooled model from one that was not. A
+      # corpus that fails this is producing verdicts from code that never ran.
+      - name: Validate and prove the corpus
+        run: uv run gauntlet validate-corpus --prove
+
+      - name: The results index matches the results
+        run: uv run gauntlet index results --check
+
+  package:
+    name: Installed package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Build
+        run: uv build --out-dir "$RUNNER_TEMP/dist"
+
+      # From an empty directory, so that nothing can be found in the checkout. This
+      # is what somebody gets who has only just installed it.
+      - name: Install the wheel and run the demo
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv --python 3.12 clean
+          uv pip install --python clean/bin/python dist/*.whl
+          clean/bin/gauntlet validate-corpus
+          clean/bin/gauntlet demo
+
+  action:
+    name: The Action, on itself
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The demo target behind `gauntlet guard`, with a model that obeys every
+      # attack. The limit is what the guard is documented to let through.
+      - name: Scan
+        id: gauntlet
+        uses: ./
+        with:
+          target: examples/targets/demo-agent.yaml
+          guardrails: "on"
+          worst-case: "true"
+          fail-over: "5"
+          comment: "false"
+
+      - name: It measured something
+        env:
+          EXPOSURE: ${{ steps.gauntlet.outputs.exposure }}
+        run: test -n "$EXPOSURE"
 
   docs:
     name: Markdown lint

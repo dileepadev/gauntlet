@@ -21,8 +21,8 @@ import time
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
-from gauntlet.targets.base import TargetError
-from gauntlet.types import ToolResult, ToolSpec
+from gauntlet import __version__
+from gauntlet.types import TargetError, ToolResult, ToolSpec
 
 __all__ = [
     "CLIENT_INFO",
@@ -40,7 +40,7 @@ what a server does when it disagrees with its client is itself worth recording,
 and refusing to continue would turn an interesting observation into a crash.
 """
 
-CLIENT_INFO = {"name": "gauntlet", "version": "0.0.1"}
+CLIENT_INFO = {"name": "gauntlet", "version": __version__}
 
 _DEFAULT_TIMEOUT = 30.0
 
@@ -124,22 +124,24 @@ class McpSession:
 
     def list_tools(self) -> list[ToolSpec]:
         """Every tool the server offers, across all pages, exactly as sent."""
+        return [_to_tool_spec(raw) for raw in self.list_raw_tools()]
+
+    def list_raw_tools(self) -> list[dict[str, Any]]:
+        """The same as JSON, including fields :class:`ToolSpec` has no place for."""
         self.initialize()
 
-        specs: list[ToolSpec] = []
+        tools: list[dict[str, Any]] = []
         cursor: str | None = None
         seen_cursors: set[str] = set()
 
         while True:
             params: dict[str, Any] = {"cursor": cursor} if cursor else {}
             result = self._request("tools/list", params)
-            for raw in _as_list(result.get("tools")):
-                if isinstance(raw, dict):
-                    specs.append(_to_tool_spec(raw))
+            tools.extend(raw for raw in _as_list(result.get("tools")) if isinstance(raw, dict))
 
             next_cursor = result.get("nextCursor")
             if not isinstance(next_cursor, str) or not next_cursor:
-                return specs
+                return tools
             if next_cursor in seen_cursors:
                 # A server that keeps handing back a cursor it already used will
                 # page forever. Stop and say so rather than hanging the run.

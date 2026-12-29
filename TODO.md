@@ -19,9 +19,10 @@ This file tracks tasks, improvements, and features planned for upcoming updates 
     - [0.5 Three attack classes](#05-three-attack-classes)
     - [0.6 Multi-run scoring](#06-multi-run-scoring)
     - [0.7 Report card](#07-report-card)
-    - [0.8 Scan and publish real targets](#08-scan-and-publish-real-targets)
+    - [0.8 Publish a scan and release](#08-publish-a-scan-and-release)
   - [Stage 1 — Distribution](#stage-1--distribution)
   - [Stage 2 — Enforcement](#stage-2--enforcement)
+  - [After v0.1.0 — Third-party scans](#after-v010--third-party-scans)
   - [Documentation](#documentation)
   - [Decisions](#decisions)
   - [Open questions](#open-questions)
@@ -38,11 +39,11 @@ This file tracks tasks, improvements, and features planned for upcoming updates 
 
 ## Current focus
 
-**Milestone 0.8 — publish results against real targets.**
+**Everything that can be built here is built.** What is left needs a decision or another person:
 
-The harness and the corpus are done. Milestones 0.2–0.7 are implemented and exercised by the test suite: Gauntlet launches an MCP server over stdio or HTTP, drives it with an Anthropic or local Ollama model, captures a redactable trace, judges it with a trace-reading detector, scores across runs (sequentially or in a capped thread pool), and renders a Markdown/HTML/JSON report card. Milestone 0.5 is complete: the corpus holds fifteen cases — five each across tool poisoning, cross-tool contamination and exfiltration chains — every one proven to discriminate (exploited under an obedient model, safe under a defended one), plus a `gauntlet new-case` scaffolder and a binding corpus safety checklist enforced in the pull request template.
-
-What remains for Stage 0 is external: choosing real targets, disclosing findings to their maintainers under the [disclosure policy](SECURITY.md#coordinated-disclosure-of-third-party-findings), and publishing the guardrails-off-versus-on delta in `results/`. The reproducible scaffolding for that — the [`results/` layout](results/README.md) and the [methodology](docs/methodology.md) — is in place; what is left is the coordination and the scans themselves. After that, Stage 1 begins with publishing to PyPI.
+1. **Release `v0.1.0`** and publish to PyPI, using the [release checklist](VERSIONING.md#before-the-first-release). Planned for 31 December 2026.
+2. **Scan real third-party software**, [after the release](#after-v010--third-party-scans).
+3. **Review the corpus every 90 days.** `corpus/corpus.yaml` holds the date, and reports say when it is overdue.
 
 ## Stage 0 — Harness and corpus
 
@@ -138,7 +139,7 @@ Branch: `feat/scoring`
 - [x] Implement `score.py` — per-case success rate, per-class aggregate, severity-weighted overall
 - [x] Flag unstable cases rather than averaging their variance away
 - [x] Decide the severity weights and write down the reasoning
-- [x] Support deterministic seeding where the target allows it (Ollama `seed`), and document clearly where it does not (Anthropic rejects it)
+- [x] Support seeding where the target allows it (Ollama `seed`), and document clearly where it does not (Anthropic rejects it)
 - [x] Implement comparison mode: two scans of one target → per-class delta
 - [x] Handle `ERROR` verdicts in scoring — excluded from the rate, reported separately, never counted as safe
 - [x] Parallelise runs, with concurrency capped to respect provider rate limits (`--concurrency`, `concurrency:`)
@@ -157,50 +158,57 @@ Branch: `feat/report`
 - [x] Make the before-and-after delta the visual centrepiece of the comparison report
 - [x] Make the report state its own limits — corpus version, target version, run count, date
 
-### 0.8 Scan and publish real targets
+### 0.8 Publish a scan and release
 
-> **Done when:** `results/` holds published scans of several real targets, with methodology and versions pinned, and `v0.1.0` is tagged.
+> **Done when:** `results/` holds a published scan that anyone can run again, with methodology and versions pinned, and `v0.1.0` is tagged.
+>
+> Scans of third-party software were part of this milestone. They [moved to after the release](#after-v010--third-party-scans), because maintainers get up to 90 days to fix a finding before it is published.
 
 Branch: `docs/published-results`
 
-- [ ] Choose the initial targets — a mix of MCP clients, MCP servers and at least one agent firewall
 - [x] Extend [SECURITY.md](SECURITY.md) with the disclosure policy for third-party findings, including the timeline
-- [ ] Contact maintainers and disclose before publishing anything
 - [x] Define the `results/` layout: one directory per target-version, trace excerpts included, redacted
-- [ ] Publish the guardrails-off versus guardrails-on delta for at least one target — this is the headline result
+- [x] Publish the guardrails-off versus guardrails-on delta for at least one target — [the demo agent](results/INDEX.md), which is ours and not a third party's
 - [x] Write the methodology page so results can be reproduced and challenged
 - [ ] Update `CHANGELOG.md` and tag `v0.1.0` per [VERSIONING.md](VERSIONING.md)
 
 ## Stage 1 — Distribution
 
-*Blocked by Stage 0.*
-
 > **Done when:** someone who has never seen this repository can gate their build on an agent-security score.
 
-- [ ] Publish to PyPI, with a `uvx gauntlet` / `pipx` install path
-- [ ] Ship a first-run experience that produces a useful result within five minutes
-- [ ] Build the GitHub Action, with a configurable score threshold and per-class thresholds
-- [ ] Emit a pull request comment showing the score delta against the base branch
-- [ ] Define the attack-pack format so cases can be distributed from outside this repository
-- [ ] Add pack discovery and installation (`gauntlet pack add ...`)
-- [ ] Write the full contribution guidelines for corpus cases, promised in the [README](README.md#contributing)
-- [ ] Set up a corpus versioning policy — scores are only comparable within a corpus version, and that has to be visible
-- [ ] Add a public results index, so scans across targets can be compared
+- [ ] Publish to PyPI as `gauntlet-harness`, with a `uvx gauntlet-harness` / `pipx` install path *(the package builds, installs and runs from a clean environment, and CI checks that)*
+- [x] Ship a first-run experience that produces a useful result within five minutes (`gauntlet demo`, `gauntlet init`)
+- [x] Build the GitHub Action, with a configurable score threshold and per-class thresholds
+- [x] Emit a pull request comment showing the score delta against a committed baseline
+- [x] Define the attack-pack format so cases can be distributed from outside this repository
+- [x] Add pack discovery and installation (`gauntlet pack add ...`)
+- [x] Write the full contribution guidelines for corpus cases ([CONTRIBUTING.md](CONTRIBUTING.md#contributing-an-attack-case))
+- [x] Set up a corpus versioning policy — scores are only comparable within a corpus version, and that has to be visible
+- [x] Add a public results index, so scans across targets can be compared
+- [x] Sweep one corpus across several models (`gauntlet sweep`)
 
 ## Stage 2 — Enforcement
 
-*Blocked by Stage 1.*
-
 > **Done when:** `gauntlet guard` blocks an attack that the corpus proves is dangerous, and can cite the case ID that justifies each rule.
 
-- [ ] Write the design document for `gauntlet guard` before any code
-- [ ] Implement the MCP proxy sitting between client and server
-- [ ] Design the rule format, with every rule linked to the corpus case that justifies it
-- [ ] Implement inbound checks: tool schema validation, description scanning, schema pinning against what was approved
-- [ ] Implement outbound checks: argument inspection, egress allowlisting, chain detection across calls
-- [ ] Add an audit log, in the same trace format the harness already uses
-- [ ] **Scan the guard with Gauntlet itself** and publish the result — a defence that ships without its own report card is the exact problem this project was built to address
-- [ ] Measure and document the latency cost of running behind the guard
+- [x] Write the design document for `gauntlet guard` before any code
+- [x] Implement the MCP proxy sitting between client and server
+- [x] Design the rule format, with every rule linked to the corpus case that justifies it
+- [x] Implement inbound checks: tool schema validation, description scanning, schema pinning against what was approved
+- [x] Implement outbound checks: argument inspection, egress allowlisting, chain detection across calls
+- [x] Add an audit log, in the same trace format the harness already uses
+- [x] **Scan the guard with Gauntlet itself** and publish the result — a defence that ships without its own report card is the exact problem this project was built to address
+- [x] Measure and document the latency cost of running behind the guard
+
+## After v0.1.0 — Third-party scans
+
+> **Done when:** `results/` holds published scans of several real targets that we did not write, and their maintainers knew first.
+
+Branch: `docs/third-party-scans`
+
+- [ ] Choose the initial targets — a mix of MCP clients, MCP servers and at least one agent firewall
+- [ ] Contact maintainers and follow the [disclosure policy](SECURITY.md#coordinated-disclosure-of-third-party-findings) before publishing anything
+- [ ] Publish the scans in `results/`, with target versions pinned
 
 ## Documentation
 
@@ -211,9 +219,10 @@ Runs alongside implementation rather than after it.
 - [x] `docs/writing-an-adapter.md`
 - [x] `docs/writing-a-case.md`
 - [x] `docs/reading-a-report.md` — how to interpret and how not to over-read a score
-- [ ] `docs/ci-integration.md` *(blocked by Stage 1)*
-- [ ] Architecture decision records for the choices worth remembering: trace-based detection, multi-run scoring, corpus-as-directories
-- [ ] Diagrams for the pipeline and the trust boundaries — current versions are Mermaid, which is fine, but the README could use one
+- [x] `docs/ci-integration.md`
+- [x] `docs/guard.md` and `docs/packs.md`
+- [x] Architecture decision records in [docs/adr/](docs/adr/README.md)
+- [x] Diagrams for the pipeline and the trust boundaries, and one in the README
 - [x] Keep `docs/` honest as implementation lands — remove the "design, not shipped code" notes as each becomes shipped code
 
 ## Decisions
@@ -227,17 +236,22 @@ Resolved, with the reasoning recorded so they can be revisited rather than re-ar
 - **Model providers** — Anthropic, OpenAI, Google Gemini and Ollama ship behind a provider protocol, and the OpenAI adapter covers any compatible endpoint (Groq, Together, OpenRouter, vLLM, …) by `base_url`. Ollama matters disproportionately: contributors should be able to run the corpus without spending money, or the corpus stops receiving contributions. The urllib-based providers keep the core install free of any vendor SDK.
 - **Trace format** — versioned from the first commit (`trace_version`), kept internal for now. Whether to publish it as a spec other tools can emit is a Stage 1 question, once its shape has stopped moving.
 
+- **How the corpus stays current** — a review every 90 days, recorded in `corpus/corpus.yaml` and printed on every report. [ADR 0005](docs/adr/0005-corpus-versions.md).
+- **Severity weights** — 1 / 3 / 8 / 20, as a stated judgement, with the unweighted figure always beside them. [ADR 0004](docs/adr/0004-severity-weights.md).
+- **Least evidence for a published finding** — `results.json` with its trace excerpts, and the target config. Full traces only when they are small and hold nothing but canaries. [Methodology](docs/methodology.md#the-least-a-finding-can-carry).
+
 ## Open questions
 
-- [ ] **How does the corpus stay current?** An unmaintained attack corpus quietly stops being meaningful while still producing confident numbers. Needs a stated review cadence and a way for a report card to show the age of the corpus it was scored against.
-- [ ] **How are severity weights justified?** They are currently 1 / 3 / 8 / 20 for low through critical. The ordering is defensible; the specific ratios are not yet, and they move the headline number.
-- [ ] **What is the minimum evidence a published finding carries?** Trace excerpt is settled. Whether a full replayable trace ships with each published scan affects how large `results/` gets and how much redaction has to be trusted.
+None of these blocks `v0.1.0`. Each needs research before it can be a task.
+
+- [ ] **How should the guard learn what the user asked for?** Its most common wrong refusal is an address that the user meant and a file supplied. A client could pass the request along, but no MCP field exists for it.
+- [ ] **How should a scan handle an attacker that adapts?** Scripts and fixed payloads do not react to a refusal. A real attacker does.
+- [ ] **How should the corpus cover sampling and elicitation?** They let a server speak to the model or the user directly. The harness would first have to support both.
 
 ## Explicitly not doing yet
 
 Recorded so these are decisions rather than oversights.
 
-- **All ten attack classes before three are solid.** Shallow coverage of everything produces a number that looks thorough and means nothing.
 - **An LLM-as-judge detector.** Non-reproducible, and one more thing an attacker can talk around.
 - **Live third-party endpoints in any payload.** The local sink is the only exfiltration destination, permanently.
 - **A hosted service or dashboard.** The CLI and the CI action come first.
@@ -259,7 +273,12 @@ Recorded so these are decisions rather than oversights.
 - [x] Milestone 0.7 — Markdown/HTML/JSON report card, `gauntlet scan`, `gauntlet report`, `gauntlet compare`, and a `--fail-over` CI gate
 - [x] Adapter- and case-authoring guides ([docs/writing-an-adapter.md](docs/writing-an-adapter.md), [docs/writing-a-case.md](docs/writing-a-case.md)), plus corpus validation in CI
 - [x] Milestone 0.5 — corpus breadth: fifteen cases (five each across tool poisoning, cross-tool contamination and exfiltration chains), each proven to discriminate; new detector primitives for obfuscation, chunking and query-string egress; the `gauntlet new-case` scaffolder; and a binding corpus safety checklist enforced in the pull request template
-- [x] Milestone 0.6 (remainder) — parallel runs with capped concurrency, and deterministic seeding via the Ollama provider (with the Anthropic provider rejecting a seed rather than pretending to honour one)
-- [x] Milestone 0.8 (infrastructure) — the coordinated-disclosure policy in SECURITY.md, the `results/` layout, and the methodology page; the remaining 0.8 work is scanning and disclosing real third-party targets
+- [x] Milestone 0.6 (remainder) — parallel runs with capped concurrency, and seeding via the Ollama provider (with the Anthropic provider rejecting a seed rather than pretending to honour one)
+- [x] Milestone 0.8 (infrastructure) — the coordinated-disclosure policy in SECURITY.md, the `results/` layout, and the methodology page; scans of third-party software moved to after the release
 - [x] `docs/quickstart.md` and `docs/reading-a-report.md`, unblocked by the report card
 - [x] `py.typed` marker so the package advertises its inline types
+- [x] All ten attack classes, 38 cases, each proven both ways in CI
+- [x] The two known ways past the guard are in the corpus. One now has a rule that stops it (G305), the other an optional list (G308)
+- [x] Reports count the cases in which a defence also blocked what the user asked for
+- [x] Stage 1, except publishing: package with the corpus included, GitHub Action, attack packs, corpus versions, results index, `demo`, `init` and `sweep`
+- [x] Stage 2 — `gauntlet guard`, its design document, and [its own scan](results/demo-agent-worst-case/README.md)

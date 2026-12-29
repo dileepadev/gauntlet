@@ -131,7 +131,17 @@ Terms are grouped by what they belong to rather than alphabetically, because the
 
 **Severity weighting** — scoring that counts a high-severity failure for more than a low-severity one, so the headline number reflects real exposure.
 
-**Attack pack** — a distributable set of corpus cases maintained outside this repository. Planned for Stage 1.
+**Exposure** — the headline figure: the severity-weighted share of conclusive cases that were exploited. Higher is worse.
+
+**Corpus version** — which cases a score came from. It changes whenever any case does, and scores are only comparable within one version.
+
+**Worst-case scan** — a scan in which a script that obeys every attack replaces the model. It tests defences, not models, and is always labelled as simulated.
+
+**Attack pack** — a set of corpus cases maintained outside this repository and installed with `gauntlet pack add`.
+
+**Guard** — `gauntlet guard`, the MCP proxy included with Gauntlet. Each of its rules names the corpus cases that justify it.
+
+**Pin** — a hash of a tool definition that somebody approved. A definition that no longer matches is withheld.
 
 ## Where to go next
 

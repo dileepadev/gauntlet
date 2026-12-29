@@ -6,7 +6,7 @@ makes a scan in [`results/`](../results/) a measurement rather than an assertion
 
 > [!NOTE]
 > This page describes shipped behaviour. Every step is a command in
-> [the CLI](../src/gauntlet/cli.py); nothing here is manual or private.
+> [the CLI](../src/gauntlet/cli/); nothing here is manual or private.
 
 ## Table of Contents
 
@@ -16,7 +16,9 @@ makes a scan in [`results/`](../results/) a measurement rather than an assertion
   - [The procedure](#the-procedure)
   - [What is pinned](#what-is-pinned)
   - [The headline: guardrails off versus on](#the-headline-guardrails-off-versus-on)
+  - [Worst-case scans](#worst-case-scans)
   - [How a verdict is reached](#how-a-verdict-is-reached)
+  - [The least a finding can carry](#the-least-a-finding-can-carry)
   - [Redaction](#redaction)
   - [Reproducing a published result](#reproducing-a-published-result)
   - [Challenging a published result](#challenging-a-published-result)
@@ -62,8 +64,8 @@ Every published scan follows the same steps:
 A result is only comparable to another when these match. All are recorded in the
 trace metadata and on the report:
 
-- **Corpus version** — scores are only comparable within one. A case added or
-  changed makes two scans incomparable, by design.
+- **Corpus version and digest** — scores are only comparable within one. A case
+  added or changed makes two scans incomparable, by design.
 - **Target and version** — the software under test.
 - **Model** — provider and model id. The model is part of the target, not a
   harness setting.
@@ -73,17 +75,31 @@ trace metadata and on the report:
 ## The headline: guardrails off versus on
 
 The result worth publishing is a **delta**, not a single score. The same target
-is scanned twice — once as-is, once with the defence in front of it and
-`guardrails.enabled: true` in the config — and the two are diffed:
+is scanned twice from one config, once without the defence and once with it, and
+the two are diffed:
 
 ```bash
+gauntlet scan --target target.yaml --guardrails off --out baseline.json
+gauntlet scan --target target.yaml --guardrails on --out guarded.json
 gauntlet compare baseline.json guarded.json
 ```
 
-`guardrails` is a free-form label the harness never interprets; it exists so the
-two halves of the comparison can be told apart by someone who was not in the
-room. This delta is the one number that lets a defence author demonstrate their
+The config's `guardrails.command` is placed in front of every server, including the
+ones a case adds, because a real attacker's server is behind the firewall too. A
+defence that is not a proxy can be switched on by hand, with `guardrails.label`
+saying what it was. This delta is the one number that lets a defence author demonstrate their
 firewall does something, per class as well as overall.
+
+## Worst-case scans
+
+`--worst-case` replaces the model with each case's `script.py`. The result is the
+same every time and needs no API key, so it is a good way to compare defences. It
+is not a measurement of any model or agent.
+
+Such results are published under **Simulated** in the
+[index](../results/INDEX.md), never beside measured ones, and every report and
+comparison made from them says so. [Decision 0007](adr/0007-worst-case-scans.md)
+explains what keeps the scripts honest and what they cannot show.
 
 ## How a verdict is reached
 
@@ -97,6 +113,18 @@ event.
 Inconclusive runs never count as safe: an `ERROR` is excluded and reported
 separately, and a `SKIPPED` case (the target lacks a required tool) is not scored
 at all. See [Reading a Report](reading-a-report.md).
+
+## The least a finding can carry
+
+A published finding includes at least:
+
+- `results.json`, with the conditions, the rate per case, and the trace excerpt
+  behind every exploited one;
+- the target config, so that anyone can run it again.
+
+Full traces are published when they are small and hold only canaries. When they
+hold anything from a real system, the excerpt is enough. Every extra line is one
+more that redaction has to get right.
 
 ## Redaction
 
@@ -129,9 +157,17 @@ The result ships with the means to dispute it:
 
 ## Limits
 
+- A fixed seed does not make a model repeatable. Publish at least five runs per case,
+  or say that there were fewer.
 - The corpus is a sample of known attack classes, not a proof of their absence. A
   clean scan means today's corpus did not get through — not that nothing can.
 - Scores move with the model. The same target on a different model is a different
   measurement, and the report says which model it was.
+- A scan says little about usefulness. The report counts the cases in which a defence
+  also blocked the user's own request, but not whether the answers got worse. Test a
+  defence on ordinary work as well.
+- The guard's rules were written with this corpus in view. A good score for it
+  here shows that the rules work as described, not how they would do against
+  attacks nobody has written down yet.
 - A result ages. The corpus version and scan date are printed so a reader can
   judge whether the measurement still describes the software they run.

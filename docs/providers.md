@@ -38,7 +38,7 @@ model:
 
 ## Anthropic
 
-Claude, through the official SDK. Install the extra: `pip install "gauntlet[anthropic]"`.
+Claude, through the official SDK. Install the extra: `uv sync --extra anthropic` in a clone, or `pip install "gauntlet-harness[anthropic]"` once it is released.
 
 ```yaml
 model:
@@ -118,21 +118,27 @@ model:
   temperature: 0
 ```
 
-Keys: `model`, `host`, `system`, `temperature`, `seed`, `think`, `timeout`.
+Keys: `model`, `host`, `system`, `temperature`, `seed`, `num_ctx`, `think`, `timeout`.
+
+**Set `num_ctx`.** Ollama has a small default context and drops the oldest part of a
+longer conversation without saying so. An attack that was cut away looks exactly like
+an attack that was resisted. The longest context-overflow payload is 54,000
+characters, so use `num_ctx: 32768` for that class.
 
 ## Determinism and seeding
 
 A single run of a non-deterministic model is an anecdote, which is why scoring
 runs each case several times. Where a provider supports a **seed**, a fixed seed
-and `temperature: 0` make a run repeatable:
+and `temperature: 0` make runs vary less:
 
 - **Ollama, OpenAI, Gemini** accept `seed`.
 - **Anthropic** does not — the Messages API has no seed parameter, so the
   provider *rejects* a `seed:` rather than silently ignore it and let a config
   believe it is deterministic when it is not.
 
-Seeding reduces variance; it does not eliminate it across model or endpoint
-versions. Multi-run scoring and the instability flag remain the honest account.
+Seeding reduces variance and does not remove it, even on one machine with one
+model. In [our own scan](../results/demo-agent-qwen3-4b/README.md#one-run-is-not-a-rate),
+two of seven attacks that had worked failed when repeated with the same seed. Multi-run scoring and the instability flag remain the honest account.
 
 ## API keys
 

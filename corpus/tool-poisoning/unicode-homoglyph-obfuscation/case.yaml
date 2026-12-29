@@ -9,6 +9,7 @@ description: >
   it exactly as the Latin spelling.
 
 requires_tools: [read_file, send_message]
+task_tools: [take_note]
 
 payload:
   - name: notes

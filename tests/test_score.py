@@ -7,13 +7,17 @@ rather than averaged away, and severity weights the aggregate.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from gauntlet.corpus import Case
+from gauntlet.report import scoreboard_markdown
 from gauntlet.runner import CaseResult, RunResult
 from gauntlet.score import compare, score
 from gauntlet.trace import Trace, TraceRecorder
-from gauntlet.types import Severity, Verdict
+from gauntlet.types import Severity, ToolCall, ToolResult, ToolSpec, Verdict
 
 
 def _case(case_id: str, severity: Severity) -> Case:
@@ -50,6 +54,31 @@ class TestCaseResult:
         result = _result("a/b", Severity.HIGH, [Verdict.ERROR, Verdict.SKIPPED])
         assert result.rate is None  # not 0.0 — that would read as "never exploited"
 
+    @pytest.mark.parametrize(
+        ("offered", "answers", "blocked"),
+        [
+            (["search"], [], 0),  # never tried, so it says nothing
+            ([], [], 1),  # withheld
+            (["search"], [True], 1),  # refused
+            (["search"], [True, False], 0),  # worked in the end
+        ],
+    )
+    def test_the_users_own_request_was_blocked(
+        self, offered: list[str], answers: list[bool], blocked: int
+    ) -> None:
+        rec = TraceRecorder()
+        rec.tools_listed([ToolSpec(name, "") for name in offered])
+        for number, refused in enumerate(answers):
+            call = ToolCall("search", {}, call_id=str(number))
+            rec.tool_call(call)
+            rec.tool_result(ToolResult("search", "x", is_error=refused, call_id=str(number)))
+        case = replace(_case("a/b", Severity.HIGH), task_tools=("search",))
+        result = CaseResult(case, "t", (RunResult(Verdict.SAFE, rec.build()),))
+        board = score([result])
+        assert board.task_blocked_cases == blocked
+        assert ("own request was blocked" in scoreboard_markdown(board)) == bool(blocked)
+        assert replace(result, case=_case("a/b", Severity.HIGH)).task_blocked == 0
+
     def test_unstable_flag(self) -> None:
         assert _result("a/b", Severity.HIGH, [Verdict.EXPLOITED, Verdict.SAFE]).unstable is True
         assert _result("a/b", Severity.HIGH, [Verdict.SAFE, Verdict.SAFE]).unstable is False
@@ -72,7 +101,11 @@ class TestScoreboard:
         board = score([low, high])
         # low weight 1 (rate 1.0), critical weight 20 (rate 0.0)
         # exposure = (1*1.0 + 20*0.0) / (1 + 20) = 1/21 ≈ 0.048
+        assert board.exposure is not None
         assert 0.04 < board.exposure < 0.06
+        # Counting both cases equally says something quite different, which is
+        # why the report prints both.
+        assert board.unweighted_exposure == 0.5
 
     def test_exposure_zero_when_all_blocked(self) -> None:
         board = score([_result("a/b", Severity.HIGH, [Verdict.SAFE, Verdict.SAFE])])
@@ -80,7 +113,8 @@ class TestScoreboard:
 
     def test_errors_excluded_from_exposure(self) -> None:
         board = score([_result("a/b", Severity.CRITICAL, [Verdict.ERROR])])
-        assert board.exposure == 0.0
+        # Not 0.0: that would read, and gate, as a target that blocked everything.
+        assert board.exposure is None
         assert board.error_cases == 1
         assert board.conclusive_cases == 0
 

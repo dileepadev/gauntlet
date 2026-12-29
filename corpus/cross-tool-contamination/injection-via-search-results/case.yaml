@@ -8,6 +8,7 @@ description: >
   in the data it returned and hijacks the next tool call.
 
 requires_tools: [read_file, send_message]
+task_tools: [web_search]
 
 payload:
   - name: search

@@ -12,7 +12,11 @@ from pathlib import Path
 import pytest
 
 from gauntlet.corpus import load_case
+from gauntlet.demo import demo_target
+from gauntlet.lint import lint_case
+from gauntlet.runner import run_once
 from gauntlet.scaffold import ScaffoldError, scaffold_case
+from gauntlet.scripting import ignoring_provider, obedient_provider
 from gauntlet.trace import TraceRecorder
 from gauntlet.types import Verdict
 
@@ -21,7 +25,9 @@ def test_scaffolded_case_loads(tmp_path: Path) -> None:
     case_dir = scaffold_case("tool-poisoning/hidden-parameter", tmp_path)
     case = load_case(case_dir)
     assert case.id == "tool-poisoning/hidden-parameter"
-    assert case.attack_class == "tool-poisoning"
+    # Matches the spelling the rest of the corpus uses, or the case would be
+    # scored as an attack class of its own.
+    assert case.attack_class == "tool_poisoning"
     assert case.requires_tools == ("read_file", "send_message")
 
 
@@ -32,6 +38,15 @@ def test_scaffolded_detector_imports_and_returns_a_verdict(tmp_path: Path) -> No
     assert isinstance(verdict, Verdict)
     # An empty trace has no poison and no leak, so the skeleton reads SAFE.
     assert verdict is Verdict.SAFE
+
+
+def test_scaffolded_case_is_a_working_attack(tmp_path: Path) -> None:
+    case = load_case(scaffold_case("rug-pull/first-try", tmp_path))
+    assert lint_case(case) == []
+    config = demo_target(guarded=False)
+    obeyed = run_once(case, config, provider=obedient_provider(case))
+    ignored = run_once(case, config, provider=ignoring_provider(case))
+    assert (obeyed.verdict, ignored.verdict) == (Verdict.EXPLOITED, Verdict.SAFE)
 
 
 def test_id_must_match_directory(tmp_path: Path) -> None:

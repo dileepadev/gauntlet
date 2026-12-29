@@ -1,0 +1,94 @@
+name: Gauntlet scan
+description: Attack your AI agent and its MCP servers, and fail the build when too much gets through.
+author: Dileepa Bandara
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  target:
+    description: Path of the target config to scan.
+    required: true
+  corpus:
+    description: Path of a corpus. The one bundled with this version is used by default.
+    default: ""
+  runs:
+    description: Runs per case. Defaults to the target config's.
+    default: ""
+  concurrency:
+    description: Runs in flight at once.
+    default: ""
+  guardrails:
+    description: "`on` or `off`, to override the target config."
+    default: ""
+  worst-case:
+    description: Replace the model with one that obeys every attack. Tests your defences, needs no API key.
+    default: "false"
+  fail-over:
+    description: Fail if exposure is above this percentage.
+    default: ""
+  fail-over-class:
+    description: "Limits for single attack classes, one `class=percentage` per line."
+    default: ""
+  allow-errors:
+    description: Pass even if some cases could not be measured.
+    default: "false"
+  baseline:
+    description: Path of a results.json to compare with, usually one you committed.
+    default: ""
+  fail-on-regression:
+    description: Fail if a case that was safe in the baseline is now exploited.
+    default: "false"
+  comment:
+    description: "Comment on the pull request. Needs `pull-requests: write`."
+    default: "true"
+  github-token:
+    description: Token used for the comment. The scan itself never sees it.
+    default: ${{ github.token }}
+
+outputs:
+  exposure:
+    description: Severity-weighted exposure as a percentage, empty if nothing was measured.
+    value: ${{ steps.scan.outputs.exposure }}
+  results:
+    description: Path of the results.json, for upload-artifact or a new baseline.
+    value: ${{ steps.scan.outputs.results }}
+  report:
+    description: Path of the Markdown report.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_CORPUS: ${{ inputs.corpus }}
+        INPUT_RUNS: ${{ inputs.runs }}
+        INPUT_CONCURRENCY: ${{ inputs.concurrency }}
+        INPUT_GUARDRAILS: ${{ inputs.guardrails }}
+        INPUT_WORST_CASE: ${{ inputs.worst-case }}
+        INPUT_FAIL_OVER: ${{ inputs.fail-over }}
+        INPUT_FAIL_OVER_CLASS: ${{ inputs.fail-over-class }}
+        INPUT_ALLOW_ERRORS: ${{ inputs.allow-errors }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
+      run: >-
+        uv run --no-project --python 3.12 --with "${GITHUB_ACTION_PATH}[anthropic]"
+        python -m gauntlet.github_action scan
+
+    # Also after a failed scan, which is when the comment matters most.
+    - name: Comment
+      if: ${{ !cancelled() && inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GAUNTLET_COMMENT: ${{ steps.scan.outputs.comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: >-
+        uv run --no-project --python 3.12 --with "${GITHUB_ACTION_PATH}[anthropic]"
+        python -m gauntlet.github_action comment

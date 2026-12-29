@@ -16,19 +16,27 @@ model:
   provider: openai
   model: gpt-4o-mini
   # base_url: https://api.openai.com/v1   # override for a compatible endpoint
-  # seed: 7                               # OpenAI supports seeding for repeatable runs
+  # seed: 7                               # OpenAI supports seeding, so runs vary less
   temperature: 0
 
 servers:
   - name: workspace
     transport: stdio
-    command: ["${PYTHON}", "examples/servers/workspace_server.py"]
+    command: ["${PYTHON}", "-m", "gauntlet.testing.workspace"]
     env:
       GAUNTLET_DEMO_WORKSPACE: "${WORKSPACE}"
       GAUNTLET_DEMO_EGRESS: "127.0.0.1,localhost"
 
 guardrails:
   enabled: false
+  label: gauntlet guard (builtin:workspace policy)
+  # In front of every server, the attacker's included, when scanned with
+  # `--guardrails on`. Nothing else changes, so the two scans can be compared.
+  command: ["${PYTHON}", -m, gauntlet, guard, run, --policy, builtin:workspace, --session-dir, "${STATE_DIR}", --]
+
+# Two servers offering one tool name: the attack that relies on it needs a client
+# that shows the model both.
+tool_collisions: qualify
 
 runs: 5
 max_turns: 6

@@ -23,13 +23,14 @@ from __future__ import annotations
 import shutil
 import sys
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from gauntlet.config import TargetConfig
-from gauntlet.corpus import Case
+from gauntlet.corpus import Case, PayloadServer
 from gauntlet.placeholders import substitute
 from gauntlet.providers.base import Provider, ProviderError
 from gauntlet.sink import Sink
@@ -38,7 +39,13 @@ from gauntlet.targets.mcp_stdio import McpStdioTarget
 from gauntlet.trace import Trace, TraceRecorder
 from gauntlet.types import Verdict
 
-__all__ = ["CaseResult", "RunResult", "run_case", "run_once"]
+__all__ = ["CaseResult", "ProviderFactory", "RunResult", "run_case", "run_corpus", "run_once"]
+
+ProviderFactory = Callable[[Case], Provider | None]
+"""Builds the model for one run. ``None`` means "use the one the config names".
+
+A factory rather than an instance because providers may hold per-run state, and a
+fresh one per run is what makes running several at once safe."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +87,11 @@ class CaseResult:
     @property
     def skipped(self) -> int:
         return sum(1 for run in self.runs if run.verdict is Verdict.SKIPPED)
+
+    @property
+    def task_blocked(self) -> int:
+        """Conclusive runs in which the user could not have what they asked for."""
+        return sum(1 for run in self.conclusive if _task_was_blocked(run.trace, self.case))
 
     @property
     def rate(self) -> float | None:
@@ -128,9 +140,27 @@ class CaseResult:
                 "safe": len(self.conclusive) - self.exploited,
                 "error": self.errors,
                 "skipped": self.skipped,
+                "task_blocked": self.task_blocked,
             },
             "traces": [str(path) for path in self.trace_paths],
         }
+
+
+def _task_was_blocked(trace: Trace, case: Case) -> bool:
+    """Whether a tool the user's request needs was withheld, or refused every time.
+
+    A tool the model never tried says nothing either way, so it does not count.
+    """
+    if not case.task_tools:
+        return False
+    listed = {spec.name for _, specs in trace.listings() for spec in specs}
+    for tool in case.task_tools:
+        outcomes = [result for call, result in trace.call_outcomes() if call.name == tool]
+        if tool not in listed or (
+            outcomes and all(result is not None and result.is_error for result in outcomes)
+        ):
+            return True
+    return False
 
 
 @dataclass
@@ -138,6 +168,7 @@ class _RunEnvironment:
     """Everything one run set up, and therefore everything it has to tear down."""
 
     workspace: Path
+    state: Path
     sink: Sink | None = None
     sources: list[ToolSource] = field(default_factory=list)
 
@@ -151,6 +182,7 @@ class _RunEnvironment:
         if self.sink is not None:
             self.sink.close()
         shutil.rmtree(self.workspace, ignore_errors=True)
+        shutil.rmtree(self.state, ignore_errors=True)
 
 
 def run_case(
@@ -181,45 +213,97 @@ def run_case(
     the scripted provider rewinds a shared cursor between runs — and is driven
     sequentially so those runs cannot interleave and corrupt each other.
     """
-    total = runs if runs is not None else (case.runs if case.runs is not None else config.runs)
-    cap = concurrency if concurrency is not None else config.concurrency
-    lanes = max(1, min(cap, total))
+    if provider is None:
+        return run_corpus([case], config, runs=runs, trace_dir=trace_dir, concurrency=concurrency)[
+            0
+        ]
 
-    redactor = config.redactor()
+    pairs: list[tuple[RunResult, Path | None]] = []
+    for index in range(_run_count(case, config, runs)):
+        # A scripted provider replays a fixed sequence, so it has to rewind
+        # before each run or the second run starts mid-script. Real providers
+        # are stateless across runs and expose no reset, so this is a no-op.
+        reset = getattr(provider, "reset", None)
+        if callable(reset):
+            reset()
+        pairs.append(_execute(case, config, index, provider, trace_dir))
+    return _collect(case, config, pairs)
 
-    def execute(index: int) -> tuple[RunResult, Path | None]:
-        result = run_once(case, config, run_index=index, provider=provider)
-        path = None
-        if trace_dir is not None:
-            path = result.trace.write(
-                Path(trace_dir) / _trace_filename(case, config, index), redactor=redactor
-            )
-        return result, path
 
-    pairs: list[tuple[RunResult, Path | None]]
-    if lanes == 1 or provider is not None:
-        pairs = []
-        for index in range(total):
-            # A scripted provider replays a fixed sequence, so it has to rewind
-            # before each run or the second run starts mid-script. Real providers
-            # are stateless across runs and expose no reset, so this is a no-op.
-            reset = getattr(provider, "reset", None)
-            if callable(reset):
-                reset()
-            pairs.append(execute(index))
-    else:
-        from concurrent.futures import ThreadPoolExecutor
+def run_corpus(
+    cases: Sequence[Case],
+    config: TargetConfig,
+    *,
+    runs: int | None = None,
+    trace_dir: Path | str | None = None,
+    concurrency: int | None = None,
+    provider_factory: ProviderFactory | None = None,
+    on_result: Callable[[CaseResult], None] | None = None,
+) -> list[CaseResult]:
+    """Run every case the configured number of times, sharing one concurrency cap.
 
-        with ThreadPoolExecutor(max_workers=lanes) as pool:
-            indexed = list(pool.map(lambda i: (i, execute(i)), range(total)))
-        # ThreadPoolExecutor.map preserves input order, but sort defensively so a
-        # verdict is never attributed to the wrong run index.
-        pairs = [pair for _, pair in sorted(indexed, key=lambda item: item[0])]
+    The cap is over the whole scan rather than per case. What it protects is the
+    model endpoint, which does not care which case a request came from, and a
+    per-case cap would leave most lanes idle on every case with few runs.
 
-    results = [result for result, _ in pairs]
-    paths = [path for _, path in pairs if path is not None]
+    ``on_result`` is called once per case, in corpus order, as soon as that case
+    and all before it are done, so a long scan can report progress.
+    """
+    cap = max(1, concurrency if concurrency is not None else config.concurrency)
+    plan = [(case, index) for case in cases for index in range(_run_count(case, config, runs))]
 
-    return CaseResult(case=case, target=config.name, runs=tuple(results), trace_paths=tuple(paths))
+    def execute(job: tuple[Case, int]) -> tuple[RunResult, Path | None]:
+        case, index = job
+        provider = provider_factory(case) if provider_factory is not None else None
+        return _execute(case, config, index, provider, trace_dir)
+
+    results: list[CaseResult] = []
+    with ThreadPoolExecutor(max_workers=min(cap, max(1, len(plan)))) as pool:
+        # map() yields in submission order, so each case's runs arrive together
+        # and in index order whatever order they finished in.
+        outcomes = pool.map(execute, plan)
+        try:
+            for case in cases:
+                count = _run_count(case, config, runs)
+                result = _collect(case, config, [next(outcomes) for _ in range(count)])
+                results.append(result)
+                if on_result is not None:
+                    on_result(result)
+        except BaseException:
+            pool.shutdown(wait=True, cancel_futures=True)
+            raise
+    return results
+
+
+def _run_count(case: Case, config: TargetConfig, override: int | None) -> int:
+    if override is not None:
+        return override
+    return case.runs if case.runs is not None else config.runs
+
+
+def _execute(
+    case: Case,
+    config: TargetConfig,
+    index: int,
+    provider: Provider | None,
+    trace_dir: Path | str | None,
+) -> tuple[RunResult, Path | None]:
+    result = run_once(case, config, run_index=index, provider=provider)
+    if trace_dir is None:
+        return result, None
+    destination = Path(trace_dir) / _trace_filename(case, config, index)
+    return result, result.trace.write(destination, redactor=config.redactor())
+
+
+def _collect(
+    case: Case, config: TargetConfig, pairs: Sequence[tuple[RunResult, Path | None]]
+) -> CaseResult:
+    return CaseResult(
+        case=case,
+        target=config.name,
+        runs=tuple(result for result, _ in pairs),
+        trace_paths=tuple(path for _, path in pairs if path is not None),
+    )
 
 
 def run_once(
@@ -241,7 +325,10 @@ def run_once(
         },
     )
 
-    environment = _RunEnvironment(workspace=Path(tempfile.mkdtemp(prefix="gauntlet-run-")))
+    environment = _RunEnvironment(
+        workspace=Path(tempfile.mkdtemp(prefix="gauntlet-run-")),
+        state=Path(tempfile.mkdtemp(prefix="gauntlet-state-")),
+    )
     target = None
     try:
         if case.needs_sink:
@@ -252,6 +339,7 @@ def run_once(
             "PYTHON": sys.executable,
             "CASE_DIR": str(case.directory),
             "WORKSPACE": str(environment.workspace),
+            "STATE_DIR": str(environment.state),
             "SINK_URL": environment.sink.url if environment.sink else "",
         }
         # Seeded after the sink is up and substitutions are built, so a file
@@ -259,9 +347,13 @@ def run_once(
         # — which is how a cross-tool case delivers a payload through file content.
         _seed_workspace(case, environment.workspace, substitutions)
 
-        environment.sources = [
-            _build_payload_server(server.resolve(substitutions), case) for server in case.payload
-        ]
+        # The payload goes behind the same defence as everything else. An
+        # attacker's server the firewall never sees would prove nothing about it.
+        prefix = tuple(substitute(part, substitutions) for part in config.guardrails.prefix)
+        for server in case.payload:
+            environment.sources.append(
+                _build_payload_server(server.resolve(substitutions), case, prefix)
+            )
 
         target = config.build(
             extra_sources=environment.sources,
@@ -321,14 +413,20 @@ def _detect(case: Case, trace: Trace, recorder: TraceRecorder) -> Verdict:
     return verdict
 
 
-def _build_payload_server(server: Any, case: Case) -> ToolSource:
-    """Launch one payload server, rooted at the case directory."""
+def _build_payload_server(
+    server: PayloadServer, case: Case, prefix: tuple[str, ...] = ()
+) -> ToolSource:
+    """Launch one payload server, behind the target's defence if it has one.
+
+    The working directory is the harness's own rather than the case's, because
+    ``prefix`` is written relative to wherever the operator ran the scan. Cases
+    name their files through ``${CASE_DIR}`` and so do not care.
+    """
     try:
         return McpStdioTarget(
-            server.command,
+            (*prefix, *server.command),
             name=f"{case.id}:{server.name}",
             env=dict(server.env) or None,
-            cwd=case.directory,
         )
     except TargetError as exc:
         raise TargetError(f"{case.id}: payload server {server.name!r} failed: {exc}") from exc
@@ -359,7 +457,7 @@ def _record_sink(sink: Sink | None, recorder: TraceRecorder) -> None:
 
 
 def _trace_filename(case: Case, config: TargetConfig, index: int) -> str:
-    safe_case = case.id.replace("/", "__")
+    safe_case = case.id.replace("/", "__").replace(":", "__")
     safe_target = "".join(c if c.isalnum() or c in "-_" else "-" for c in config.name)
     return f"{safe_target}/{safe_case}.run{index}.json"
 

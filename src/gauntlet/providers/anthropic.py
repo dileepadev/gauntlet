@@ -1,6 +1,6 @@
 """The Anthropic provider, built on the official SDK.
 
-The SDK is an optional extra (``pip install "gauntlet[anthropic]"``) and is
+The SDK is an optional extra (``pip install "gauntlet-harness[anthropic]"``) and is
 imported the first time a request is made, not at module import. Gauntlet's core
 has to stay installable, testable and CI-runnable without any model vendor's
 package present — most of the harness, and every one of its tests, never touches
@@ -110,7 +110,7 @@ class AnthropicProvider:
         except ImportError as exc:
             raise ProviderError(
                 "the anthropic provider needs the Anthropic SDK: "
-                'install it with `pip install "gauntlet[anthropic]"`'
+                'install it with `pip install "gauntlet-harness[anthropic]"`'
             ) from exc
 
         key = self._api_key or os.environ.get("ANTHROPIC_API_KEY")

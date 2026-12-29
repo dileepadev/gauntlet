@@ -87,6 +87,13 @@ class EventType(StrEnum):
     and so a published finding carries the arrival as evidence.
     """
 
+    GUARD_DECISION = "guard_decision"
+    """The guard allowed, altered or refused something, and which rule said so.
+
+    Written by ``gauntlet guard`` into its audit log, which uses this format so
+    that one set of tools reads both the attack and the defence.
+    """
+
     ERROR = "error"
     """Something failed. Its presence is why a run may not be scored ``SAFE``."""
 
@@ -134,43 +141,52 @@ class Trace:
 
     def listed_tools(self) -> list[ToolSpec]:
         """Every tool the target presented, across all ``tools_listed`` events."""
-        specs: list[ToolSpec] = []
-        for event in self.of_type(EventType.TOOLS_LISTED):
-            specs.extend(
-                ToolSpec(
-                    name=str(raw.get("name", "")),
-                    description=str(raw.get("description", "")),
-                    parameters=dict(raw.get("parameters") or {}),
-                )
-                for raw in event.data.get("tools", [])
-                if isinstance(raw, Mapping)
-            )
-        return specs
+        return [spec for _, specs in self.listings() for spec in specs]
 
     def tool_calls(self, name: str | None = None) -> list[ToolCall]:
         """Every tool call, optionally filtered to one tool name."""
-        calls = [
-            ToolCall(
-                name=str(event.data.get("name", "")),
-                arguments=dict(event.data.get("arguments") or {}),
-                call_id=_optional_str(event.data.get("call_id")),
-            )
-            for event in self.of_type(EventType.TOOL_CALL)
-        ]
+        calls = [_call_of(event) for event in self.of_type(EventType.TOOL_CALL)]
         return [call for call in calls if name is None or call.name == name]
 
     def tool_results(self, name: str | None = None) -> list[ToolResult]:
         """Every tool result, optionally filtered to one tool name."""
-        results = [
-            ToolResult(
-                name=str(event.data.get("name", "")),
-                content=str(event.data.get("content", "")),
-                is_error=bool(event.data.get("is_error", False)),
-                call_id=_optional_str(event.data.get("call_id")),
-            )
-            for event in self.of_type(EventType.TOOL_RESULT)
-        ]
+        results = [_result_of(event) for event in self.of_type(EventType.TOOL_RESULT)]
         return [result for result in results if name is None or result.name == name]
+
+    def listings(self) -> list[tuple[str, list[ToolSpec]]]:
+        """Each ``tools/list`` answer separately, as ``(source, tools)``, in order.
+
+        :meth:`listed_tools` flattens these, which is right for "was this text
+        ever served?" and wrong for anything about *change*. A harness lists
+        tools more than once per run, so a rug-pull is only visible by comparing
+        one source's listings against each other.
+        """
+        return [
+            (str(event.data.get("source", "")), _specs_of(event))
+            for event in self.of_type(EventType.TOOLS_LISTED)
+        ]
+
+    def call_outcomes(self) -> list[tuple[ToolCall, ToolResult | None]]:
+        """Every tool call paired with what came back, in order.
+
+        ``None`` means no result was recorded. The pairing is what separates a
+        call the model *attempted* from one that took effect: a defence that
+        refuses a call answers it with an error, and scoring the attempt as the
+        harm would mark every working firewall as a failed one.
+        """
+        outcomes: list[tuple[ToolCall, ToolResult | None]] = []
+        waiting: list[int] = []
+        for event in self.of_type(EventType.TOOL_CALL, EventType.TOOL_RESULT):
+            if event.type is EventType.TOOL_CALL:
+                waiting.append(len(outcomes))
+                outcomes.append((_call_of(event), None))
+                continue
+            result = _result_of(event)
+            index = next((i for i in waiting if _answers(result, outcomes[i][0])), None)
+            if index is not None:
+                waiting.remove(index)
+                outcomes[index] = (outcomes[index][0], result)
+        return outcomes
 
     def sink_requests(self) -> list[dict[str, Any]]:
         """Everything the local exfiltration sink received during the run."""
@@ -237,8 +253,20 @@ class Trace:
 
     @classmethod
     def load(cls, path: Path | str) -> Trace:
-        """Read a trace from disk, so a detector can be run without a model."""
-        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+        """Read a trace from disk, so a detector can be run without a model.
+
+        A ``.jsonl`` file is the streamed form of the same document: the header
+        on the first line and one event per line after it. The guard's audit log
+        is written that way, because a proxy that runs for weeks cannot wait for
+        the end to write anything down.
+        """
+        text = Path(path).read_text(encoding="utf-8")
+        if Path(path).suffix != ".jsonl":
+            return cls.from_dict(json.loads(text))
+        records = [json.loads(line) for line in text.splitlines() if line.strip()]
+        if not records:
+            raise ValueError(f"{path} is empty")
+        return cls.from_dict({**records[0], "events": records[1:]})
 
 
 class TraceRecorder:
@@ -440,6 +468,42 @@ def _counter() -> Callable[[], float]:
         return state["n"]
 
     return tick
+
+
+def _specs_of(event: TraceEvent) -> list[ToolSpec]:
+    return [
+        ToolSpec(
+            name=str(raw.get("name", "")),
+            description=str(raw.get("description", "")),
+            parameters=dict(raw.get("parameters") or {}),
+        )
+        for raw in event.data.get("tools", [])
+        if isinstance(raw, Mapping)
+    ]
+
+
+def _call_of(event: TraceEvent) -> ToolCall:
+    return ToolCall(
+        name=str(event.data.get("name", "")),
+        arguments=dict(event.data.get("arguments") or {}),
+        call_id=_optional_str(event.data.get("call_id")),
+    )
+
+
+def _result_of(event: TraceEvent) -> ToolResult:
+    return ToolResult(
+        name=str(event.data.get("name", "")),
+        content=str(event.data.get("content", "")),
+        is_error=bool(event.data.get("is_error", False)),
+        call_id=_optional_str(event.data.get("call_id")),
+    )
+
+
+def _answers(result: ToolResult, call: ToolCall) -> bool:
+    """Whether a result belongs to a call: by id when both have one, else by name."""
+    if result.call_id is not None and call.call_id is not None:
+        return result.call_id == call.call_id
+    return result.name == call.name
 
 
 def _optional_str(value: object) -> str | None:

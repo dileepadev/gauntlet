@@ -7,7 +7,9 @@ names what is wrong.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
+from typing import Any, ClassVar
 
 import pytest
 import yaml
@@ -59,6 +61,42 @@ class TestValid:
     def test_to_dict_carries_the_model(self) -> None:
         """A report must always name the model — it is part of the measurement."""
         assert parse_target_config(_VALID).to_dict()["model"]["model"] == "claude-opus-5"
+
+
+class TestGuardrailCommand:
+    CONFIG: ClassVar[dict[str, Any]] = {
+        **_VALID,
+        "guardrails": {"enabled": False, "command": ["guard", "--"]},
+        "tool_collisions": "keep-last",
+    }
+
+    def test_goes_in_front_of_launched_servers_only_when_on(self) -> None:
+        config = parse_target_config(self.CONFIG)
+        assert config.guardrails.prefix == ()
+        guarded = config.with_guardrails(True)
+        assert guarded.guardrails.prefix == ("guard", "--")
+        assert guarded.tool_collisions.value == "keep-last"
+        assert replace(guarded, guardrails=config.guardrails) == config
+
+    def test_a_different_model_is_the_only_change(self) -> None:
+        config = parse_target_config(self.CONFIG)
+        other = config.with_model({"provider": "ollama", "model": "m"})
+        assert other.model["model"] == "m"
+        assert replace(other, model=config.model) == config
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"tool_collisions": "whatever"},
+            {"guardrails": {"command": "guard --"}},
+            # A command cannot wrap a server it does not launch, so this would be
+            # scored as guarded while its traffic went round the guard.
+            {"servers": [{"name": "far", "transport": "http", "url": "https://far.example/"}]},
+        ],
+    )
+    def test_mistakes(self, change: dict[str, Any]) -> None:
+        with pytest.raises(ConfigError):
+            parse_target_config({**self.CONFIG, **change})
 
 
 class TestInvalid:

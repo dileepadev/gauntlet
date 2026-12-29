@@ -1,0 +1,11 @@
+# Which corpus this is. Scores are only comparable within one version, so the
+# version changes whenever any case does. Do not edit `version` or `digest` by
+# hand: run `gauntlet validate-corpus --lock` after changing a case.
+name: gauntlet
+version: "2026.12.3"
+digest: e9ef728a479704b588a3dcc4e729930a80f9e6acac62c9676b828a4f93d47045
+
+# When somebody last checked the cases against current attack research, and how
+# long that stays true. Reports flag a corpus that is past it.
+reviewed: 2026-12-29
+review_every_days: 90

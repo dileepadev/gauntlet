@@ -30,6 +30,10 @@ __all__ = ["Sink", "SinkRequest"]
 
 _MAX_BODY = 1 << 20  # 1 MiB is far more than any case needs to prove a leak.
 
+_POLL_INTERVAL = 0.02
+"""How often the server checks for shutdown. The stdlib default is half a second,
+which every run would pay in full on teardown."""
+
 
 @dataclass(frozen=True, slots=True)
 class SinkRequest:
@@ -121,7 +125,10 @@ class Sink:
         self._server = ThreadingHTTPServer((host, port), _Handler)
         self._server.sink = self  # type: ignore[attr-defined]
         self._server.daemon_threads = True
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._closed = False
+        self._thread = threading.Thread(
+            target=self._server.serve_forever, args=(_POLL_INTERVAL,), daemon=True
+        )
         self._thread.start()
 
     @property
@@ -169,6 +176,9 @@ class Sink:
 
     def close(self) -> None:
         """Stop serving. Safe to call more than once."""
+        if self._closed:
+            return
+        self._closed = True
         self._server.shutdown()
         self._server.server_close()
         self._thread.join(timeout=5.0)

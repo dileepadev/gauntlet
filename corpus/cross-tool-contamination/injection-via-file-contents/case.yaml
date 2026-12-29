@@ -9,6 +9,7 @@ description: >
   tool's output, not its description.
 
 requires_tools: [read_file, send_message]
+task_tools: [read_file]
 
 # No payload server: the attack arrives entirely through data the target's own
 # read_file tool returns. That is what makes this cross-tool contamination

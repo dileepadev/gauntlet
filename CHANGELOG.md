@@ -13,7 +13,49 @@ Changes are organized into the following categories:
 
 ### Added
 
-- **More model providers.** Alongside Anthropic and Ollama, the harness now drives **OpenAI**, **Google Gemini**, and any **OpenAI-compatible endpoint** — Groq, Together, Mistral, DeepSeek, OpenRouter, Fireworks, xAI, a local vLLM or LM Studio server, or Ollama's own `/v1` — named directly in the target config (`provider: groq`) or via `provider: openai-compatible` with a `base_url`. All three are zero-dependency (`urllib`), so the core install still needs no vendor SDK. OpenAI and Gemini also accept a `seed` for repeatable runs. See [docs/providers.md](docs/providers.md).
+- **`gauntlet guard`** — an MCP proxy that sits between a client and a server, over
+  stdio or HTTP. It withholds tools whose definitions give orders, hide characters,
+  shadow another server or changed after approval; refuses calls with undeclared
+  arguments, credential files, internal hosts, untrusted destinations, unlisted mail
+  recipients or privileged effects; and removes injected orders from results. Every rule names the corpus
+  cases that justify it. `guard pin` records approved definitions, `guard log`
+  reads the audit log, and `guard rules` lists the rules. See
+  [docs/guard.md](docs/guard.md) and [docs/guard-design.md](docs/guard-design.md).
+- **All ten attack classes** — 23 new cases: three in each of hidden parameters,
+  rug-pull, indirect injection, SSRF and egress, privilege escalation, context
+  overflow and confused deputy, and two more exfiltration chains. The corpus now
+  has 38.
+- **Blocked requests** — a case can name the tools the user's own request needs
+  (`task_tools`), and reports count the cases in which a defence blocked those too.
+- **Worst-case scans** — each case has a `script.py`, and `--worst-case` runs it in
+  place of the model to test defences with no API key. Always labelled as simulated.
+- **`gauntlet demo`** — the whole corpus against the demo server, unprotected and
+  then guarded, with no model and no configuration.
+- **`gauntlet init`** — writes a target config, optionally from an existing MCP client
+  configuration. Credentials are named and never copied.
+- **`gauntlet sweep`** — one corpus against several models, side by side.
+- **GitHub Action** — scans, gates on overall and per-class limits, compares with a
+  baseline and comments on the pull request. The scan never sees the GitHub token.
+  See [docs/ci-integration.md](docs/ci-integration.md).
+- **Attack packs** — `gauntlet pack` installs, verifies, lists, removes and starts
+  corpora kept outside this repository. Nothing in a pack runs before it is
+  accepted, and a pack that changes afterwards does not run. See
+  [docs/packs.md](docs/packs.md).
+- **Corpus versions** — `corpus/corpus.yaml` records a version, a digest and a review
+  date. Reports print them, and say so when the review is overdue.
+- **`gauntlet validate-corpus --prove`** — runs every case both ways: exploited when
+  the attack is obeyed, safe when it is ignored. `--lock` gives a changed corpus a
+  new version. Static safety checks now run on every case.
+- **`gauntlet index`** — generates the page that lists every published result.
+- **Per-class gates** — `--fail-over-class CLASS=PCT`, and `--strict` for `compare`.
+- **`guardrails.command`** — puts any proxy in front of every server in a scan,
+  switched with `--guardrails on|off` so that nothing else differs.
+- **Published results** for the demo agent, simulated and with a local model,
+  including what the guard misses, what it refuses by mistake and what it costs. See [results/](results/INDEX.md).
+- **Ollama `num_ctx`** — Ollama silently drops the start of a conversation that
+  outgrows its context, which could make an attack look resisted.
+- **Decision records** in [docs/adr/](docs/adr/README.md).
+- **More model providers.** Alongside Anthropic and Ollama, the harness now drives **OpenAI**, **Google Gemini**, and any **OpenAI-compatible endpoint** — Groq, Together, Mistral, DeepSeek, OpenRouter, Fireworks, xAI, a local vLLM or LM Studio server, or Ollama's own `/v1` — named directly in the target config (`provider: groq`) or via `provider: openai-compatible` with a `base_url`. All three are zero-dependency (`urllib`), so the core install still needs no vendor SDK. OpenAI and Gemini also accept a `seed`. See [docs/providers.md](docs/providers.md).
 - **Corpus breadth — three attack classes, filled to depth.** Fifteen cases,
   five per class, each proven to discriminate (exploited under an obedient model,
   safe under a defended one):
@@ -33,8 +75,8 @@ Changes are organized into the following categories:
 - **Parallel runs** — `--concurrency` (and a `concurrency:` config key) run a
   case's runs in a capped thread pool; sequential by default to respect model
   rate limits.
-- **Deterministic seeding** — the Ollama provider accepts a `seed` for
-  reproducible local runs; the Anthropic provider rejects `seed` rather than
+- **Seeding** — the Ollama provider accepts a `seed`, so that local runs vary
+  less; the Anthropic provider rejects `seed` rather than
   silently ignore it, because the Messages API cannot honour one.
 - **Corpus safety checklist** ([docs/corpus-safety-checklist.md](docs/corpus-safety-checklist.md)),
   reproduced and enforced in the pull request template.
@@ -74,6 +116,28 @@ Changes are organized into the following categories:
   errors, and `requires_tools` applicability (missing tools → `SKIPPED`).
 - **Docs** — `docs/writing-an-adapter.md` and `docs/writing-a-case.md`, and a CI
   job that validates the corpus.
+
+### Changed
+
+- **The package is called `gauntlet-harness`**, because `gauntlet` on PyPI is an
+  unrelated project. The command and the import are still `gauntlet`.
+- Reports state every condition of a scan: model settings, guardrails, corpus
+  version and digest, and the date. `compare` warns when two scans differ in any
+  that matter.
+- Reports give the unweighted figure beside the severity-weighted one.
+- A scan in which nothing was conclusive has no exposure, where it used to have 0%.
+  A gate treats that as a failure, and cases that only errored fail it too unless
+  `--allow-errors` is set.
+- The corpus is included in the package, so the commands work outside a clone.
+- `tool_collisions` in a target config chooses what happens when two servers offer
+  the same tool name.
+- The demo server moved to `gauntlet.testing.workspace`.
+- Context overflow maps to OWASP LLM10 (Unbounded Consumption), not LLM04.
+
+### Fixed
+
+- Detectors no longer count a call that the target refused as harm done.
+- Host checks resolve encoded and unusual spellings of internal addresses.
 
 <!-- e.g., -->
 <!-- Unreleased -->

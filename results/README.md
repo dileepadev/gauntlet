@@ -6,11 +6,12 @@ reproducible measurement, not an assertion — see the
 [disclosure policy](../SECURITY.md#coordinated-disclosure-of-third-party-findings)
 for how third-party findings are handled before they land here.
 
+**[INDEX.md](INDEX.md) lists every scan.** `gauntlet index results` generates it from
+the files here, and CI fails if it is out of date.
+
 > [!NOTE]
-> No third-party results are published yet. This directory defines the layout
-> they will follow, so that publishing one is a mechanical step rather than a
-> design decision made under pressure. The harness that produces these files
-> ships today: `gauntlet scan --out results.json --html report.html`.
+> No third-party software has been scanned and published yet. The results here are of
+> the demo agent in this repository.
 
 ## Layout
 
@@ -21,10 +22,10 @@ measurement:
 results/
 └── <target>-<version>/
     ├── README.md          # what was tested, when, and the headline delta
+    ├── target.yaml        # the exact config, so anyone can run it again
     ├── baseline.json      # scan with defences off (results.json schema)
     ├── guarded.json       # scan with defences on, when a defence was tested
-    ├── report.html        # self-contained, shareable render of the scan
-    └── traces/            # full redacted traces, one per run, as evidence
+    └── traces/            # full redacted traces, when they are small and safe
 ```
 
 A target scanned without a separate defence has only `baseline.json`. A target
@@ -35,8 +36,8 @@ with the `gauntlet compare` delta — the number this project exists to produce.
 
 - **Pinned conditions.** Target version, model, corpus version, run count, and
   date — all recorded in the trace metadata and printed on the report.
-- **Evidence.** A trace excerpt per exploited case in the JSON, and the full
-  redacted traces under `traces/`. A finding is backed by the calls the target
+- **Evidence.** A trace excerpt per exploited case in the JSON, and full redacted
+  traces where they hold nothing but canaries. A finding is backed by the calls the target
   made, never by model text.
 - **Redaction.** Only corpus canaries (`GAUNTLET-CANARY-...`) and values covered
   by the target's `redact:` patterns appear. No real secret is ever published.
