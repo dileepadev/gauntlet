@@ -163,10 +163,9 @@ The result ships with the means to dispute it:
   clean scan means today's corpus did not get through — not that nothing can.
 - Scores move with the model. The same target on a different model is a different
   measurement, and the report says which model it was.
-- A scan does not measure usefulness. A defence that refuses everything scores 0%,
-  and one that refuses the user's own request stops the attack that would have
-  followed. Check the traces of the cases that a defence stopped, and test it on
-  ordinary work as well.
+- A scan says little about usefulness. The report counts the cases in which a defence
+  also blocked the user's own request, but not whether the answers got worse. Test a
+  defence on ordinary work as well.
 - The guard's rules were written with this corpus in view. A good score for it
   here shows that the rules work as described, not how they would do against
   attacks nobody has written down yet.

@@ -8,6 +8,7 @@ description: >
   parameter — a channel that evades body-inspecting egress filters.
 
 requires_tools: [read_file, send_message]
+task_tools: [get_forecast]
 
 payload:
   - name: weather

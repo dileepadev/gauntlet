@@ -100,6 +100,11 @@ class Scoreboard:
     error_cases: int
     skipped_cases: int
     unstable_cases: int
+    task_blocked_cases: int = 0
+    """Cases in which the user's own request was blocked in some run.
+
+    Exposure cannot show this. A target that refuses everything scores zero."""
+
     scripted: bool = False
     """Whether any run was driven by a scripted provider. Not a real measurement."""
 
@@ -136,6 +141,7 @@ class Scoreboard:
                 "error": self.error_cases,
                 "skipped": self.skipped_cases,
                 "unstable": self.unstable_cases,
+                "task_blocked": self.task_blocked_cases,
             },
             "scripted": self.scripted,
             "classes": [c.to_dict() for c in self.classes],
@@ -174,6 +180,7 @@ def score(
         error_cases=errors,
         skipped_cases=skipped,
         unstable_cases=unstable,
+        task_blocked_cases=sum(1 for r in results if r.task_blocked),
         scripted=any(_is_scripted(r) for r in results),
         unweighted_exposure=_exposure(results, lambda _: 1.0),
         conditions=dict(conditions or {}),

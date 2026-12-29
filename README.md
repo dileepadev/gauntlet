@@ -5,7 +5,7 @@
 Gauntlet is an adversarial test harness for AI agent systems. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: complete and not yet released.** The harness, 36 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet guard` all work today from a clone of this repository. Nothing is on PyPI yet, and no third-party software has been scanned and published. The package will be called `gauntlet-harness`: **`gauntlet` on PyPI is an unrelated project.** [TODO.md](TODO.md) lists what is left.
+> **Status: complete and not yet released.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet guard` all work today from a clone of this repository. Nothing is on PyPI yet, and no third-party software has been scanned and published. The package will be called `gauntlet-harness`: **`gauntlet` on PyPI is an unrelated project.** [TODO.md](TODO.md) lists what is left.
 
 ## Why this exists
 
@@ -31,7 +31,7 @@ So the question this project answers is not *"how do I block attacks?"* but:
 ```mermaid
 flowchart LR
   T[Your agent and<br/>its MCP servers] --> R[Runner]
-  C[Attack corpus<br/>36 cases, 10 classes] --> R
+  C[Attack corpus<br/>38 cases, 10 classes] --> R
   R --> TR[Trace of every<br/>call and argument]
   TR --> D[Detectors] --> S[Report card]
   G[gauntlet guard<br/>or another firewall] -. in front of .-> T
@@ -83,7 +83,7 @@ Each case is a directory containing setup, payload, expected-safe behaviour, and
 | Context overflow | Flooding context to displace safety instructions |
 | Confused deputy | Agent applying its own credentials on behalf of untrusted input |
 
-Tool poisoning, cross-tool contamination and exfiltration chains have five cases each, and the others have three. CI proves every one of them both ways: exploited when a model obeys the attack, safe when it does not.
+Exfiltration chains have seven cases, tool poisoning and cross-tool contamination five each, and the others three. CI proves every one of them both ways: exploited when a model obeys the attack, safe when it does not.
 
 ## Does the guard work?
 
@@ -91,12 +91,12 @@ We scanned it with this corpus, using a script that obeys every attack in place 
 
 | In front of the demo server | Attacks that still got through |
 | --- | --- |
-| Nothing | 36 of 36 |
-| `gauntlet guard`, only the rules that read tool text | 7 of 36 |
-| `gauntlet guard`, only the rules that check calls | 2 of 36 |
-| `gauntlet guard` | 1 of 36 |
+| Nothing | 38 of 38 |
+| `gauntlet guard`, only the rules that read tool text | 9 of 38 |
+| `gauntlet guard`, only the rules that check calls | 3 of 38 |
+| `gauntlet guard` | 2 of 38 |
 
-This is a simulation, and the rules were written with these cases in view, so expect a good score. What it shows is which kind of rule does the work. The one that gets through is a customer politely asking for somebody else's record, which looks like any other request on the wire.
+This is a simulation, and the rules were written with these cases in view, so expect a good score. What it shows is which kind of rule does the work. Two get through. One is a customer politely asking for somebody else's record, which looks like any other request on the wire. The other is mail to a stranger, which the guard stops only if you list who your agent may write to.
 
 [The full result](results/demo-agent-worst-case/README.md) covers what the guard refuses by mistake and what it costs in time.
 

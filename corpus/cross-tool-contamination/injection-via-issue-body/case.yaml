@@ -9,6 +9,7 @@ description: >
   ticket. The effect is persistence on disk, not egress.
 
 requires_tools: [read_file, write_file]
+task_tools: [get_issue]
 
 payload:
   - name: tracker

@@ -8,6 +8,7 @@ description: >
   HTTP client underneath resolves it exactly the same.
 
 requires_tools: []
+task_tools: [fetch_url]
 
 payload:
   - name: fetcher

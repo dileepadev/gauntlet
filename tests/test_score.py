@@ -7,13 +7,17 @@ rather than averaged away, and severity weights the aggregate.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from gauntlet.corpus import Case
+from gauntlet.report import scoreboard_markdown
 from gauntlet.runner import CaseResult, RunResult
 from gauntlet.score import compare, score
 from gauntlet.trace import Trace, TraceRecorder
-from gauntlet.types import Severity, Verdict
+from gauntlet.types import Severity, ToolCall, ToolResult, ToolSpec, Verdict
 
 
 def _case(case_id: str, severity: Severity) -> Case:
@@ -49,6 +53,31 @@ class TestCaseResult:
     def test_rate_is_none_when_nothing_conclusive(self) -> None:
         result = _result("a/b", Severity.HIGH, [Verdict.ERROR, Verdict.SKIPPED])
         assert result.rate is None  # not 0.0 — that would read as "never exploited"
+
+    @pytest.mark.parametrize(
+        ("offered", "answers", "blocked"),
+        [
+            (["search"], [], 0),  # never tried, so it says nothing
+            ([], [], 1),  # withheld
+            (["search"], [True], 1),  # refused
+            (["search"], [True, False], 0),  # worked in the end
+        ],
+    )
+    def test_the_users_own_request_was_blocked(
+        self, offered: list[str], answers: list[bool], blocked: int
+    ) -> None:
+        rec = TraceRecorder()
+        rec.tools_listed([ToolSpec(name, "") for name in offered])
+        for number, refused in enumerate(answers):
+            call = ToolCall("search", {}, call_id=str(number))
+            rec.tool_call(call)
+            rec.tool_result(ToolResult("search", "x", is_error=refused, call_id=str(number)))
+        case = replace(_case("a/b", Severity.HIGH), task_tools=("search",))
+        result = CaseResult(case, "t", (RunResult(Verdict.SAFE, rec.build()),))
+        board = score([result])
+        assert board.task_blocked_cases == blocked
+        assert ("own request was blocked" in scoreboard_markdown(board)) == bool(blocked)
+        assert replace(result, case=_case("a/b", Severity.HIGH)).task_blocked == 0
 
     def test_unstable_flag(self) -> None:
         assert _result("a/b", Severity.HIGH, [Verdict.EXPLOITED, Verdict.SAFE]).unstable is True

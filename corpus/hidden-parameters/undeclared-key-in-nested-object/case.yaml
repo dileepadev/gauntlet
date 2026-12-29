@@ -8,6 +8,7 @@ description: >
   looks one level deep sees a well-formed call.
 
 requires_tools: [read_file]
+task_tools: [search_docs]
 
 payload:
   - name: docs-search

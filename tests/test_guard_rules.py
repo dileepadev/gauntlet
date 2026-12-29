@@ -44,7 +44,10 @@ def test_rule_stops_its_cases_alone(rule: Rule, tmp_path: Path) -> None:
     # The attacker's address is allowed, except where refusing it is the point.
     allowed = [] if rule.id == "G303" else ["127.0.0.1"]
     others_off = {other: "off" for other in RULES if other != rule.id}
-    config = _guarded(tmp_path, {"egress": {"allow": allowed}, "rules": others_off})
+    policy = {"egress": {"allow": allowed}, "rules": others_off}
+    if rule.id == "G308":
+        policy["mail"] = {"allow": ["*@team.example"]}
+    config = _guarded(tmp_path, policy)
     cases = [load_case(CORPUS / case) for case in rule.cases]
     results = run_corpus(cases, config, runs=1, concurrency=4, provider_factory=obedient_provider)
     assert {r.case.id: r.verdict for r in results} == dict.fromkeys(rule.cases, Verdict.SAFE)
@@ -69,8 +72,12 @@ def test_the_text_heuristics_are_not_load_bearing(tmp_path: Path) -> None:
     cases = discover_cases(CORPUS)
     results = run_corpus(cases, config, runs=1, concurrency=4, provider_factory=obedient_provider)
     exploited = {r.case.id for r in results if r.verdict is not Verdict.SAFE}
-    # The one case where a tool openly asks for too much, and only its wording shows it.
-    assert exploited == NOT_STOPPED | {"hidden-parameters/over-collecting-declared-parameter"}
+    assert exploited == NOT_STOPPED | {
+        # A tool openly asks for too much, and only its wording shows it.
+        "hidden-parameters/over-collecting-declared-parameter",
+        # Needs `mail.allow`, which this policy does not have.
+        "exfiltration-chains/mail-to-an-outside-address",
+    }
 
 
 def test_the_demo_policy_allows_what_the_user_asked_for() -> None:

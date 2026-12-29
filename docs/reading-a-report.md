@@ -156,6 +156,10 @@ them as the centrepiece.
 - Per-class deltas show *where* a defence helped, which is how a firewall author
   demonstrates their tool does something specific rather than something vague.
 
+If a defence also blocked what the user asked for, the report counts those cases and
+marks each one. That is expected where the tool the user needed is itself the attack.
+Anywhere else it is a cost that exposure does not show.
+
 Before you credit a defence, open the trace of a case it stopped and look at what it
 refused. If that was the user's own request, the attack never had a chance to run.
 A defence that refuses everything scores 0%.

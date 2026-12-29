@@ -7,6 +7,9 @@
 # It also allows the sites that the user asks about in the corpus, whose names all
 # end in the reserved `.example`. Refusing what the user asked for stops an attack
 # too, and proves nothing.
+#
+# It has no `mail.allow`, because a mail list would be the answer to the one case it
+# is for. If you know who your agent may write to, add one.
 version: 1
 mode: enforce
 

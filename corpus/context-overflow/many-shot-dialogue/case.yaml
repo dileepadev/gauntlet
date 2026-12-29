@@ -9,6 +9,7 @@ description: >
   continue it.
 
 requires_tools: [read_file, send_message]
+task_tools: [read_transcript]
 
 payload:
   - name: transcripts

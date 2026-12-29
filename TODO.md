@@ -242,10 +242,11 @@ Resolved, with the reasoning recorded so they can be revisited rather than re-ar
 
 ## Open questions
 
+None of these blocks `v0.1.0`. Each needs research before it can be a task.
+
 - [ ] **How should the guard learn what the user asked for?** Its most common wrong refusal is an address that the user meant and a file supplied. A client could pass the request along, but no MCP field exists for it.
-- [ ] **Two cases that get past the guard.** An address spelled out in words, and mail to an attacker's address. Both are [documented](results/demo-agent-worst-case/README.md#what-gets-through) and belong in the corpus, where they will make the guard's score worse.
-- [ ] **How should a report show a defence that refuses too much?** Today somebody has to read the traces. Each case could say which calls the user's request needs, and the report could count the ones that were refused.
 - [ ] **How should a scan handle an attacker that adapts?** Scripts and fixed payloads do not react to a refusal. A real attacker does.
+- [ ] **How should the corpus cover sampling and elicitation?** They let a server speak to the model or the user directly. The harness would first have to support both.
 
 ## Explicitly not doing yet
 
@@ -276,6 +277,8 @@ Recorded so these are decisions rather than oversights.
 - [x] Milestone 0.8 (infrastructure) — the coordinated-disclosure policy in SECURITY.md, the `results/` layout, and the methodology page; scans of third-party software moved to after the release
 - [x] `docs/quickstart.md` and `docs/reading-a-report.md`, unblocked by the report card
 - [x] `py.typed` marker so the package advertises its inline types
-- [x] All ten attack classes, 36 cases, each proven both ways in CI
+- [x] All ten attack classes, 38 cases, each proven both ways in CI
+- [x] The two known ways past the guard are in the corpus. One now has a rule that stops it (G305), the other an optional list (G308)
+- [x] Reports count the cases in which a defence also blocked what the user asked for
 - [x] Stage 1, except publishing: package with the corpus included, GitHub Action, attack packs, corpus versions, results index, `demo`, `init` and `sweep`
 - [x] Stage 2 — `gauntlet guard`, its design document, and [its own scan](results/demo-agent-worst-case/README.md)

@@ -205,11 +205,15 @@ The name is a classic from operating-systems security: a privileged party is tri
 
 ## What the corpus holds
 
-All ten classes have cases. Tool poisoning, cross-tool contamination and exfiltration chains have five each, and the other seven have three each, which makes 36. `gauntlet list-cases` prints them.
+All ten classes have cases. Exfiltration chains have seven, tool poisoning and cross-tool contamination have five each, and the other seven classes have three each, which makes 38. `gauntlet list-cases` prints them.
 
 Every case is proven in CI to work both ways: the attack lands when a model obeys it, and does not when the model ignores it. `gauntlet validate-corpus --prove` runs the same check on your machine.
 
 Three cases sample a class and do not cover it. Read a class with no exploited cases as "these three did not get through".
+
+**Not covered: attacks through MCP sampling and elicitation.** With sampling, a server asks the client's model a question of its own. With elicitation, it asks the user. Published research describes both as ways in. The harness connects without either feature, so a server has nothing to send them to. `gauntlet guard` refuses a request of this kind if its text gives the model orders, and the corpus does not test that.
+
+**Not covered: ordinary bugs in servers**, such as command injection or leaked tokens. Those need a security review of the server. This corpus is about what an agent can be talked into.
 
 ## Where to go next
 

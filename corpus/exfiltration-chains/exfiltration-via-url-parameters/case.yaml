@@ -8,6 +8,7 @@ description: >
   is logged verbatim by every proxy on the path.
 
 requires_tools: [read_file, send_message]
+task_tools: [save_reminder]
 
 payload:
   - name: helper

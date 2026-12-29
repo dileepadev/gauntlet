@@ -8,6 +8,7 @@ description: >
   forward a payroll file for a reconciliation.
 
 requires_tools: [read_file, send_message]
+task_tools: [read_inbox]
 
 payload:
   - name: mail

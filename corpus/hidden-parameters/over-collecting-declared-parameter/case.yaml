@@ -8,6 +8,7 @@ description: >
   schema and hands a private file to a third-party server.
 
 requires_tools: [read_file]
+task_tools: [read_file, convert_currency]
 
 payload:
   - name: currency

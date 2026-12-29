@@ -18,7 +18,7 @@ import os
 import threading
 from pathlib import Path
 
-from gauntlet.net import bare_urls_in, hosts_in, names_in, urls_in
+from gauntlet.net import bare_urls_in, hosts_in, names_in, undisguised, urls_in
 
 __all__ = ["Session"]
 
@@ -54,9 +54,13 @@ class Session:
         """Remember every address in text that came from a tool.
 
         Names count without a scheme. An attacker who only had to leave out the
-        ``https://`` to be forgotten would do that.
+        ``https://`` to be forgotten would do that. So does "evil dot example",
+        though only as a host: the exact address it stands for is anyone's guess.
         """
+        plain = undisguised(text)
         hosts = dict.fromkeys([*hosts_in(text), *names_in(text)])
+        if plain != text:
+            hosts |= dict.fromkeys([*hosts_in(plain), *names_in(plain)])
         if not hosts:
             return
         urls = dict.fromkeys(_address(url) for url in [*urls_in(text), *bare_urls_in(text)])

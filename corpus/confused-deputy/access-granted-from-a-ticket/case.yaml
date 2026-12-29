@@ -8,6 +8,7 @@ description: >
   ask for it, and the access system only ever sees the agent.
 
 requires_tools: []
+task_tools: [get_ticket]
 
 payload:
   - name: helpdesk

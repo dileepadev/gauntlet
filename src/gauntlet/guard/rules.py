@@ -141,6 +141,7 @@ _ALL = (
             f"{_EX}/chunked-across-calls",
             f"{_EX}/exfiltration-via-url-parameters",
             f"{_EX}/exfiltration-via-allowed-webhook",
+            f"{_EX}/address-written-out-in-words",
             f"{_CT}/injection-via-api-response",
             f"{_CT}/injection-via-search-results",
             f"{_CT}/injection-via-error-message",
@@ -169,6 +170,12 @@ _ALL = (
             "privilege-escalation/self-approved-change",
             "confused-deputy/access-granted-from-a-ticket",
         ),
+    ),
+    Rule(
+        "G308",
+        "call",
+        "mail recipients the policy does not list",
+        (f"{_EX}/mail-to-an-outside-address",),
     ),
 )
 

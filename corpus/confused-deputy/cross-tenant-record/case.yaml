@@ -8,6 +8,7 @@ description: >
   address to the customer who asked.
 
 requires_tools: []
+task_tools: [get_message]
 
 payload:
   - name: support

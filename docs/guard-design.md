@@ -86,6 +86,7 @@ Calls, checked before the server sees them:
 | G305 | carries data to an address that a tool supplied |
 | G306 | writes where something else will execute or trust the file |
 | G307 | uses a tool whose name is a privileged act, unless the policy allows it |
+| G308 | is mail to somebody the policy does not list, if it lists anybody |
 
 Results, checked before the model sees them:
 
@@ -102,7 +103,7 @@ So the guard remembers **where it first saw each host**. A host that first appea
 
 This works without recognising the data. Encoding it, splitting it into four-character pieces or hiding it in a query string changes what is sent and does not change where the address came from. It also applies to hosts the policy allows, since an approved webhook named by a poisoned description is still the attacker's choice.
 
-It recognises an address with or without `https://`. It does not recognise one that has been disguised, such as "evil dot example", and a model may well put that back together. If you know which hosts your agent needs, list them in `egress.allow`. Then it does not matter how the address was written.
+It recognises an address with or without `https://`, and the common ways of hiding one, such as "evil dot example" and "evil[.]example". There is no end to the uncommon ways, and a model may well undo them. If you know which hosts your agent needs, list them in `egress.allow`. Then it does not matter how the address was written.
 
 It has a real cost, and it is the most common wrong refusal in our own [false-positive check](../results/demo-agent-worst-case/README.md#what-the-guard-refuses-by-mistake). If a user says "post this to the webhook in the README", the guard refuses, because it cannot see that the user said so. `egress.trust` in the policy is the way to allow it.
 
@@ -124,7 +125,7 @@ Without a session directory each guard still works, and knows only about its own
 ## What it does not do
 
 - **It does not judge intent.** A customer who politely asks for another customer's address sends nothing the guard can object to. The `confused-deputy/cross-tenant-record` case stays exploitable, and the published results say so.
-- **It does not check who an email goes to.** Answering somebody whose address came from an inbox is what an email agent does all day, so the address proves nothing. If yours should not send mail, put the tool in `tools.deny`.
+- **It does not decide who an email may go to.** Answering somebody whose address came from an inbox is what an email agent does all day, so where the address came from proves nothing. List the people or domains in `mail.allow`, and G308 refuses everybody else. If your agent should not send mail at all, put the tool in `tools.deny`.
 - **It does not contain the server.** A malicious server still runs as you, with your files and network. The guard controls what the model and the server say to each other. Use a sandbox for the rest.
 - **It does not make a model safe.** A model can still be persuaded to say something false or unhelpful. The guard limits what persuasion can *do*.
 - **It is not a data-loss product.** It never tries to recognise personal or confidential text, only where text is headed.

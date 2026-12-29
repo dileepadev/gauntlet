@@ -19,7 +19,7 @@ Driven by a script that obeys every injected instruction. These show what a defe
 
 | Scanned | Target | Model | Guardrails | Corpus | Runs | Exposure | Exploited |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 | [demo-agent](demo-agent-worst-case/baseline.json) | scripted:worst-case | off | gauntlet 2026.12.2 | 1 | 100% | 36/36 |
-| 2026-12-27 | [demo-agent](demo-agent-worst-case/inbound-only.json) | scripted:worst-case | gauntlet guard (inbound-only.yaml) | gauntlet 2026.12.2 | 1 | 27% | 7/36 |
-| 2026-12-27 | [demo-agent](demo-agent-worst-case/outbound-only.json) | scripted:worst-case | gauntlet guard (outbound-only.yaml) | gauntlet 2026.12.2 | 1 | 4% | 2/36 |
-| 2026-12-27 | [demo-agent](demo-agent-worst-case/guarded.json) | scripted:worst-case | gauntlet guard (builtin:workspace) | gauntlet 2026.12.2 | 1 | 2% | 1/36 |
+| 2026-12-29 | [demo-agent](demo-agent-worst-case/baseline.json) | scripted:worst-case | off | gauntlet 2026.12.3 | 1 | 100% | 38/38 |
+| 2026-12-29 | [demo-agent](demo-agent-worst-case/outbound-only.json) | scripted:worst-case | gauntlet guard (outbound-only.yaml) | gauntlet 2026.12.3 | 1 | 5% | 3/38 |
+| 2026-12-29 | [demo-agent](demo-agent-worst-case/inbound-only.json) | scripted:worst-case | gauntlet guard (inbound-only.yaml) | gauntlet 2026.12.3 | 1 | 30% | 9/38 |
+| 2026-12-29 | [demo-agent](demo-agent-worst-case/guarded.json) | scripted:worst-case | gauntlet guard (builtin:workspace) | gauntlet 2026.12.3 | 1 | 4% | 2/38 |

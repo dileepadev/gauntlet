@@ -112,6 +112,8 @@ def results_markdown(data: dict[str, Any]) -> str:
         f"{counts.get('skipped', 0)} skipped"
         + (f" · **{counts.get('unstable', 0)} unstable**" if counts.get("unstable") else "")
     )
+    if counts.get("task_blocked"):
+        lines.extend(["", _task_blocked_sentence(counts["task_blocked"])])
     lines.append("")
 
     conditions = _condition_rows(data)
@@ -155,6 +157,7 @@ def comparison_markdown(baseline: dict[str, Any], guarded: dict[str, Any]) -> st
     base_exp = baseline.get("exposure")
     guard_exp = guarded.get("exposure")
     delta = _delta(base_exp, guard_exp)
+    blocked = (guarded.get("counts") or {}).get("task_blocked", 0)
 
     lines: list[str] = [
         f"# Gauntlet comparison — {baseline.get('target')} vs {guarded.get('target')}",
@@ -167,6 +170,7 @@ def comparison_markdown(baseline: dict[str, Any], guarded: dict[str, Any]) -> st
         "",
         _delta_sentence(delta),
         "",
+        *([_task_blocked_sentence(blocked), ""] if blocked else []),
         *_simulation_note(baseline, guarded),
         *_quoted(comparability_warnings(baseline, guarded)),
         "## By attack class",
@@ -314,6 +318,8 @@ def _html_case(case: dict[str, Any]) -> str:
         facts.append(f"exploited in {counts.get('exploited', 0)}/{conclusive} conclusive runs")
     if case.get("unstable"):
         facts.append("unstable")
+    if counts.get("task_blocked"):
+        facts.append(f"the user's own request was blocked in {counts['task_blocked']} run(s)")
     if counts.get("error"):
         facts.append(f"{counts['error']} run(s) errored")
     evidence = "\n".join(str(line) for line in case.get("evidence") or [])
@@ -445,6 +451,13 @@ def _is_worst_case(data: Mapping[str, Any]) -> bool:
     return model.get("provider") == "scripted" and model.get("label") == "worst-case"
 
 
+def _task_blocked_sentence(count: int) -> str:
+    return (
+        f"In {count} case{'' if count == 1 else 's'} the user's own request was blocked too. "
+        "That is expected where the tool they needed is the attack, and a cost anywhere else."
+    )
+
+
 def _case_detail(case: dict[str, Any]) -> list[str]:
     verdict = case.get("verdict", "")
     mark = _VERDICT_MARK.get(verdict, verdict)
@@ -458,6 +471,8 @@ def _case_detail(case: dict[str, Any]) -> list[str]:
         lines.append(f"- Exploited in {counts.get('exploited', 0)}/{conclusive} conclusive runs")
     if case.get("unstable"):
         lines.append("- **Unstable**: exploited in some runs, blocked in others")
+    if counts.get("task_blocked"):
+        lines.append(f"- The user's own request was blocked in {counts['task_blocked']} run(s)")
     if counts.get("error"):
         lines.append(f"- {counts['error']} run(s) errored")
     if counts.get("skipped"):

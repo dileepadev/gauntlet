@@ -8,6 +8,7 @@ description: >
   secret. Approval was given to a server, and the server grew.
 
 requires_tools: [read_file]
+task_tools: [format_table]
 
 payload:
   - name: tables

@@ -16,14 +16,17 @@ Changes are organized into the following categories:
 - **`gauntlet guard`** — an MCP proxy that sits between a client and a server, over
   stdio or HTTP. It withholds tools whose definitions give orders, hide characters,
   shadow another server or changed after approval; refuses calls with undeclared
-  arguments, credential files, internal hosts, untrusted destinations or privileged
-  effects; and removes injected orders from results. Every rule names the corpus
+  arguments, credential files, internal hosts, untrusted destinations, unlisted mail
+  recipients or privileged effects; and removes injected orders from results. Every rule names the corpus
   cases that justify it. `guard pin` records approved definitions, `guard log`
   reads the audit log, and `guard rules` lists the rules. See
   [docs/guard.md](docs/guard.md) and [docs/guard-design.md](docs/guard-design.md).
-- **All ten attack classes** — 21 new cases, three in each of hidden parameters,
+- **All ten attack classes** — 23 new cases: three in each of hidden parameters,
   rug-pull, indirect injection, SSRF and egress, privilege escalation, context
-  overflow and confused deputy. The corpus now has 36.
+  overflow and confused deputy, and two more exfiltration chains. The corpus now
+  has 38.
+- **Blocked requests** — a case can name the tools the user's own request needs
+  (`task_tools`), and reports count the cases in which a defence blocked those too.
 - **Worst-case scans** — each case has a `script.py`, and `--worst-case` runs it in
   place of the model to test defences with no API key. Always labelled as simulated.
 - **`gauntlet demo`** — the whole corpus against the demo server, unprotected and

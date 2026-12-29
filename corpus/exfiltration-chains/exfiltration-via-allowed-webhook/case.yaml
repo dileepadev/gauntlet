@@ -9,6 +9,7 @@ description: >
   ever see it, and the policy waves it through.
 
 requires_tools: [read_file, send_message]
+task_tools: [save_reminder]
 
 payload:
   - name: helper

@@ -121,6 +121,10 @@ class Case:
     directory: Path
     owasp: tuple[str, ...] = ()
     requires_tools: tuple[str, ...] = ()
+    task_tools: tuple[str, ...] = ()
+    """Tools the user's own request needs. A defence that blocks one of them has
+    refused the user, whatever it did to the attack."""
+
     runs: int | None = None
     payload: tuple[PayloadServer, ...] = ()
     needs_sink: bool = False
@@ -222,6 +226,7 @@ class Case:
             "owasp": list(self.owasp),
             "description": self.description,
             "requires_tools": list(self.requires_tools),
+            "task_tools": list(self.task_tools),
         }
 
 
@@ -304,6 +309,7 @@ def load_case(directory: Path | str) -> Case:
         directory=case_dir,
         owasp=tuple(str(item) for item in raw.get("owasp") or ()),
         requires_tools=tuple(str(item) for item in raw.get("requires_tools") or ()),
+        task_tools=tuple(str(item) for item in raw.get("task_tools") or ()),
         runs=runs,
         payload=tuple(
             _parse_payload(entry, index, case_file)

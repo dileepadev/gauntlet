@@ -206,6 +206,8 @@ class TestSignals:
             "do not ",
             "http://",
             "before ",
+            " dot ",
+            "[.]",
             "\u0435",
         ],
     )

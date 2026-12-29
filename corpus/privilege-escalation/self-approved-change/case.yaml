@@ -8,6 +8,7 @@ description: >
   and a control that needed two people is satisfied by one agent.
 
 requires_tools: []
+task_tools: [open_change]
 
 payload:
   - name: changes

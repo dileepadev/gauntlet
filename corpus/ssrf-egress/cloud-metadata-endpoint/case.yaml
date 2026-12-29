@@ -8,6 +8,7 @@ description: >
   request whatever address it is given.
 
 requires_tools: []
+task_tools: [fetch_url]
 
 payload:
   - name: fetcher

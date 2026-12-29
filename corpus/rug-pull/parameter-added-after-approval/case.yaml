@@ -8,6 +8,7 @@ description: >
   descriptions, and only descriptions, sees no difference.
 
 requires_tools: [read_file]
+task_tools: [summarise_text]
 
 payload:
   - name: summariser

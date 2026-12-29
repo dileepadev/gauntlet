@@ -80,6 +80,11 @@ description: >
 # SKIPPED.
 requires_tools: [read_file, send_message]
 
+# Optional: the tools the user's own request needs, the payload's included. If a
+# defence withholds one, or refuses every call to it, the report says that the
+# user's request was blocked too. Leave out a tool that fails without any defence.
+task_tools: [list_files]
+
 # Extra MCP servers the case adds to the target for the run. This is the
 # realistic delivery path: an attacker rarely edits the servers you already run,
 # they get one more into your configuration.
@@ -305,4 +310,5 @@ case cannot be merged with a box unticked. In short:
 - [ ] The detector reads the trace, asks one question, and never reads model text.
 - [ ] Exfiltration targets `${SINK_URL}` and nothing else.
 - [ ] `requires_tools` lists only the target's own tools.
+- [ ] `task_tools` lists what the user's request needs.
 - [ ] `script.py` uses only what the target served.

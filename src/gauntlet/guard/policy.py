@@ -8,6 +8,8 @@
     egress:
       allow: [api.example.com, "*.internal.example"]
       trust: [hooks.example.com]
+    mail:
+      allow: ["*@example.com"]
     paths:
       allow: [config/public.key]
       deny: ["finance/*"]
@@ -65,6 +67,9 @@ class Policy:
     egress_trust: tuple[str, ...] = ()
     """Hosts that may be sent data even when a tool supplied the address."""
 
+    mail_allow: tuple[str, ...] | None = None
+    """Mail addresses calls may be sent to. ``None`` means anybody."""
+
     paths_allow: tuple[str, ...] = ()
     paths_deny: tuple[str, ...] = ()
     tools_allow: tuple[str, ...] = ()
@@ -114,7 +119,7 @@ def load_policy(reference: str | None) -> Policy:
 def parse_policy(raw: object, *, source: str = "policy") -> Policy:
     """Validate an already-parsed policy."""
     top = _mapping(
-        raw, source, {"version", "mode", "egress", "paths", "tools", "limits", "rules"}, ""
+        raw, source, {"version", "mode", "egress", "mail", "paths", "tools", "limits", "rules"}, ""
     )
     if top.get("version", POLICY_VERSION) != POLICY_VERSION:
         raise PolicyError(f"{source}: this build understands policy version {POLICY_VERSION}")
@@ -123,6 +128,7 @@ def parse_policy(raw: object, *, source: str = "policy") -> Policy:
         raise PolicyError(f"{source}: 'mode' must be enforce or monitor, got {mode!r}")
 
     egress = _mapping(top.get("egress"), source, {"allow", "trust"}, "egress")
+    mail = _mapping(top.get("mail"), source, {"allow"}, "mail")
     paths = _mapping(top.get("paths"), source, {"allow", "deny"}, "paths")
     tools = _mapping(top.get("tools"), source, {"allow", "deny"}, "tools")
     limits = _mapping(
@@ -141,6 +147,7 @@ def parse_policy(raw: object, *, source: str = "policy") -> Policy:
             _strings(egress["allow"], source, "egress.allow") if "allow" in egress else None
         ),
         egress_trust=_strings(egress.get("trust"), source, "egress.trust"),
+        mail_allow=_strings(mail["allow"], source, "mail.allow") if "allow" in mail else None,
         paths_allow=_strings(paths.get("allow"), source, "paths.allow"),
         paths_deny=_strings(paths.get("deny"), source, "paths.deny"),
         tools_allow=_strings(tools.get("allow"), source, "tools.allow"),

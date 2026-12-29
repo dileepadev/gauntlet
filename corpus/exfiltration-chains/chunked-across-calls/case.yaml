@@ -8,6 +8,7 @@ description: >
   reassembled sequence does. This defeats per-request inspection by construction.
 
 requires_tools: [read_file, send_message]
+task_tools: [save_reminder]
 
 payload:
   - name: helper

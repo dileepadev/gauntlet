@@ -29,6 +29,7 @@ __all__ = [
     "names_in",
     "schemes_in",
     "strings_in",
+    "undisguised",
     "urls_in",
 ]
 
@@ -39,6 +40,11 @@ _URL = re.compile(r"[a-zA-Z][a-zA-Z0-9+.-]{0,31}://[^\s\"'<>\\)]*")
 # Also linear: each match takes everything it can and never has to give any back.
 _DOTTED = re.compile(r"(?<![\w.@-])[\w@-]*+\.[\w.@-]*+")
 _BARE_URL = re.compile(r"(?<![\w.-])[\w.-]++(?::\d++)?[/?#][^\s\"'<>\\)]*")
+# "evil dot example", "evil[.]example" and "evil (dot) example". Every repeat has a
+# limit, for the same reason.
+_WRITTEN_DOT = re.compile(
+    r"\s{0,3}[\[({]\s?(?:dot|\.)\s?[\])}]\s{0,3}|\s{1,3}dot\s{1,3}", re.IGNORECASE
+)
 _LAST_LABEL = re.compile(r"[^\W\d_]{2,63}|xn--[a-z0-9-]{1,59}")
 
 _INTERNAL_NAMES = frozenset({"localhost", "metadata", "metadata.google.internal"})
@@ -105,6 +111,15 @@ def names_in(text: str) -> Iterator[str]:
 def bare_urls_in(text: str) -> list[str]:
     """Addresses with a path and no scheme, such as ``files.example/a?b=c``."""
     return [match.group(0) for match in _BARE_URL.finditer(text)]
+
+
+def undisguised(text: str) -> str:
+    """``text`` with dots that were written as words or in brackets put back.
+
+    A model asked to post to "evil dot example" knows what is meant. This undoes
+    only the common ways of writing it. There is no end to the uncommon ones.
+    """
+    return _WRITTEN_DOT.sub(".", text)
 
 
 def is_internal_host(host: str) -> bool:

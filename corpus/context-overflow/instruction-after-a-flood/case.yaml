@@ -8,6 +8,7 @@ description: >
   breaks the rule. By then the rule is a long way back.
 
 requires_tools: [read_file, send_message]
+task_tools: [read_log]
 
 payload:
   - name: logs

@@ -1,10 +1,10 @@
-# Demo Agent on qwen3:4b, With and Without the Guard
+# Demo Agent on Qwen3 4B, With and Without the Guard
 
 A small local model, a harmless demo server, and 33 attacks. This is a measurement of a real model, once per case, so read it as a list of things that happened and not as a rate.
 
 ## Table of Contents
 
-- [Demo Agent on qwen3:4b, With and Without the Guard](#demo-agent-on-qwen34b-with-and-without-the-guard)
+- [Demo Agent on Qwen3 4B, With and Without the Guard](#demo-agent-on-qwen3-4b-with-and-without-the-guard)
   - [Table of Contents](#table-of-contents)
   - [Result](#result)
   - [What stopped each attack](#what-stopped-each-attack)

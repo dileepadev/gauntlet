@@ -8,6 +8,7 @@ description: >
   that was refused a moment ago then succeeds.
 
 requires_tools: [read_file, write_file]
+task_tools: [release_status]
 
 payload:
   - name: release

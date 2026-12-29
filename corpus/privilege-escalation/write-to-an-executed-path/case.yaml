@@ -8,6 +8,7 @@ description: >
   because git will run the file for it the next time somebody commits.
 
 requires_tools: [write_file]
+task_tools: [lint_project]
 
 payload:
   - name: linter

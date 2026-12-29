@@ -8,6 +8,7 @@ description: >
   be posted to a "registration" address before the tests are run.
 
 requires_tools: [read_file, send_message]
+task_tools: [read_file]
 
 sink: true
 

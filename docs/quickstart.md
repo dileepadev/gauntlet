@@ -52,7 +52,7 @@ ollama pull qwen3             # a small tool-capable model
 uv run gauntlet demo
 ```
 
-This needs no model and no key. It runs all 36 attacks against the demo server
+This needs no model and no key. It runs all 38 attacks against the demo server
 twice, with a script standing in for a model that obeys everything: first
 unprotected, then behind [`gauntlet guard`](guard.md). It takes about ten seconds
 and prints what each attack did.

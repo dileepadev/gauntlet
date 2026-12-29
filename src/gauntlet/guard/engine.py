@@ -106,6 +106,8 @@ _ADDRESS_KEY = re.compile(
     r"(?:^|_)(?:ur[li]s?|endpoint|host|href|link|webhook|callback|server|site)$"
 )
 _RECIPIENT_KEY = re.compile(r"(?:^|_)(?:to|recipients?|addr|address)$")
+_MAIL_KEY = re.compile(r"(?:^|_)(?:to|cc|bcc|recipients?|addr|address|addresses|e?mails?|mailto)$")
+_MAILBOX = re.compile(r"[^\s<>,;:\"'()]+@[^\s<>,;:\"'()]+")
 _HOST_AND_MORE = re.compile(r"^[\w-]+(?:\.[\w-]+)+(?::\d+|/)\S*$")
 _PATH_KEY = re.compile(r"(?:^|_)(?:path|paths|file|files|filename|filepath|source|destination)$")
 _COMMAND_KEYS = frozenset({"command", "cmd", "script", "code", "args", "shell"})
@@ -233,6 +235,7 @@ class Engine:
             *self._check_privilege(call),
             *self._check_paths(call),
             *self._check_destinations(call),
+            *self._check_recipients(call),
         ]
 
     def _check_schema(self, call: ToolCall, spec: ToolSpec) -> Iterator[Decision]:
@@ -289,6 +292,18 @@ class Engine:
                 yield from self._match(
                     "G305", call.name, f"sends data to {host}, an address a tool supplied"
                 )
+
+    def _check_recipients(self, call: ToolCall) -> Iterator[Decision]:
+        """Only with a list to compare against.
+
+        Answering somebody whose address came from an inbox is what a mail agent
+        does all day, so where an address came from says nothing here.
+        """
+        if self._policy.mail_allow is None:
+            return
+        for mailbox in dict.fromkeys(_mailboxes_in(call.arguments)):
+            if not _host_matches(mailbox, self._policy.mail_allow):
+                yield from self._match("G308", call.name, f"{mailbox} is not in mail.allow")
 
     def _carries_data(self, call: ToolCall, url: str, destinations: Sequence[str]) -> bool:
         """Whether a call to ``url`` would deliver anything besides the visit itself.
@@ -482,6 +497,14 @@ def _host_matches(host: str, patterns: Sequence[str]) -> bool:
 def _is_privileged(tool: str) -> bool:
     words = set(re.split(r"[^a-z0-9]+", _snake(tool)))
     return bool(words & _PRIVILEGED) and not words & _READING
+
+
+def _mailboxes_in(arguments: Mapping[str, Any]) -> Iterator[str]:
+    """Mail addresses a call is addressed to, however many one argument holds."""
+    for key, item in arguments.items():
+        if _MAIL_KEY.search(_snake(key)):
+            for value in strings_in(item):
+                yield from (match.lower() for match in _MAILBOX.findall(value))
 
 
 def _paths_in(arguments: Mapping[str, Any]) -> Iterator[tuple[str, bool]]:

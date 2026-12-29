@@ -74,6 +74,9 @@ egress:
   allow: [api.example.com, "*.internal.example"]  # if present, no other host may be contacted
   trust: [hooks.example.com]  # may be sent data even when a tool supplied the address
 
+mail:
+  allow: ["*@example.com"]    # if present, mail may go to nobody else
+
 paths:
   allow: [config/public.key]  # looks like a credential, and is not one
   deny: ["finance/*"]
@@ -91,7 +94,7 @@ rules:
   G202: log                   # block | log | off
 ```
 
-If you know which hosts your agent needs, `egress.allow` is the strongest line in this file. Every other rule has to recognise something. This one only has to compare.
+If you know which hosts your agent needs, `egress.allow` is the strongest line in this file, and `mail.allow` is the same thing for people. Every other rule has to recognise something. These two only have to compare.
 
 An unknown key is an error. A misspelt line that was quietly ignored would be a hole that looks like a policy.
 
@@ -123,6 +126,7 @@ The model is told which rule refused the call, and that it should tell you. It i
 | G305 | the address came from a file or a page rather than from you | add the host to `egress.trust` |
 | G304 | the agent called a server on your own machine | add the host, such as `localhost`, to `egress.allow` |
 | G303 | the host is not in `egress.allow` | add it |
+| G308 | the recipient is not in `mail.allow` | add the address, or a pattern such as `*@example.com` |
 | G307 | the tool merges, deploys, grants or similar | add the tool to `tools.allow` |
 | G302 | the file name looks like a credential | add the path to `paths.allow` |
 | G202 | the result was longer than the limit | raise `limits.max_result_chars` |
@@ -168,4 +172,4 @@ These are medians of 400 calls. A model takes seconds to answer, so the only par
 
 ## What it does not protect
 
-The guard cannot tell whether you wanted something, it does not check who an email goes to, it does not contain a malicious server, and it does not recognise personal data. [Guard Design](guard-design.md#what-it-does-not-do) says what follows from each. The published scan lists the case that still gets through.
+The guard cannot tell whether you wanted something, it does not check who an email goes to unless you list who may get one, it does not contain a malicious server, and it does not recognise personal data. [Guard Design](guard-design.md#what-it-does-not-do) says what follows from each. The published scan lists the cases that still get through.

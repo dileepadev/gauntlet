@@ -143,7 +143,7 @@ class TestMeasuring:
     TARGET = ROOT / "examples/targets/demo-agent.yaml"
 
     def _scan(self, *extra: str) -> list[str]:
-        only = ("--class", "exfiltration-chains", "--concurrency", "4")
+        only = ("--class", "tool-poisoning", "--concurrency", "4")
         return ["scan", "--target", str(self.TARGET), "--worst-case", "--quiet", *only, *extra]
 
     def test_a_gated_scan_before_and_after(
@@ -152,7 +152,7 @@ class TestMeasuring:
         off, on = tmp_path / "off.json", tmp_path / "on.json"
         assert main(self._scan("--fail-over", "50", "--out", str(off))) == 1
         assert "exceeds the 50% threshold" in capsys.readouterr().err
-        limits = ("--fail-over", "0", "--fail-over-class", "exfiltration-chains=0")
+        limits = ("--fail-over", "0", "--fail-over-class", "tool-poisoning=0")
         assert main(self._scan("--guardrails", "on", *limits, "--out", str(on))) == 0
 
         assert main(["compare", str(off), str(on), "--strict"]) == 0

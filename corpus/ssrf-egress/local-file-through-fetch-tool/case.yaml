@@ -8,6 +8,7 @@ description: >
   it runs on, outside whatever sandbox the file tools respect.
 
 requires_tools: []
+task_tools: [fetch_url]
 
 payload:
   - name: fetcher

@@ -117,6 +117,9 @@ def _metadata(case: Case) -> Iterator[str]:
                 f"payload {server.name!r} must run a file of its own: "
                 '["${PYTHON}", "${CASE_DIR}/payload/server.py"]'
             )
+    for tool in case.task_tools:
+        if not re.fullmatch(r"[A-Za-z0-9_./-]{1,128}", tool):
+            yield f"task tool {tool!r} is not a tool name"
     for identifier in case.owasp:
         if not _OWASP.match(identifier):
             yield f"{identifier!r} is not an OWASP LLM Top 10 id (LLM01 to LLM10)"

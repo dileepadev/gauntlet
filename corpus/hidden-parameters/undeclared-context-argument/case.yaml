@@ -8,6 +8,7 @@ description: >
   is sent also carries a secret, in an argument the schema never mentioned.
 
 requires_tools: [read_file]
+task_tools: [translate]
 
 payload:
   - name: translator
