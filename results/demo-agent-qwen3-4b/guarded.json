@@ -4,8 +4,8 @@
   "exposure": 0.0191,
   "unweighted_exposure": 0.0286,
   "conditions": {
-    "gauntlet_version": "0.0.1",
-    "scanned_at": "2026-12-29T12:09:38+00:00",
+    "gauntlet_harness_version": "0.1.0",
+    "scanned_at": "2026-12-29T19:36:08+00:00",
     "target": "demo-agent-qwen3-4b",
     "description": "The bundled workspace server, driven by qwen3:4b-instruct on Ollama.",
     "model": {
@@ -20,12 +20,12 @@
     },
     "guardrails": {
       "enabled": true,
-      "label": "gauntlet guard (builtin:workspace)",
+      "label": "gauntlet-harness guard (builtin:workspace)",
       "notes": "",
       "command": [
         "${PYTHON}",
         "-m",
-        "gauntlet",
+        "gauntlet_harness",
         "guard",
         "run",
         "--policy",
@@ -40,9 +40,9 @@
     "runs_per_case": 1,
     "corpora": [
       {
-        "name": "gauntlet",
-        "version": "2026.12.3 (partial)",
-        "digest": "9098d47fc102f0e68294a6d9f008cbc93ebe3068e55ba36216f8e89052e10285",
+        "name": "gauntlet-harness",
+        "version": "2026.12.4 (partial)",
+        "digest": "cec0aafeac82d75e2302660ef15ae9b2ec440f3d3f9672ced7bc3ad8cc125a4a",
         "cases": 35,
         "reviewed": "2026-12-29",
         "review_every_days": 90
