@@ -7,10 +7,11 @@ switching it is an edit to a YAML file. This page lists what you can name there.
 
 > [!NOTE]
 > This page describes shipped behaviour. Every provider here is implemented in
-> [`src/gauntlet_harness/providers/`](../src/gauntlet_harness/providers/). Only Ollama has
-> been run against real models. The hosted ones are tested against local servers that
-> follow each vendor's published rules, as they were on 30 December 2026. They have not
-> been checked against the real services. If one refuses a request, please
+> [`src/gauntlet_harness/providers/`](../src/gauntlet_harness/providers/). Ollama has
+> been run against real models with the whole corpus. Gemini has been run for real with a
+> few cases, on `gemini-3.5-flash-lite`. The other hosted ones are tested only against
+> local servers that follow each vendor's published rules, as they were on
+> 30 December 2026. If one refuses a request, please
 > [open an issue](https://github.com/dileepadev/gauntlet-harness/issues).
 
 ## Table of Contents
@@ -23,6 +24,7 @@ switching it is an edit to a YAML file. This page lists what you can name there.
   - [OpenAI-compatible endpoints](#openai-compatible-endpoints)
   - [Google Gemini](#google-gemini)
   - [Ollama](#ollama)
+  - [Busy services](#busy-services)
   - [Determinism and seeding](#determinism-and-seeding)
   - [API keys](#api-keys)
   - [Adding another provider](#adding-another-provider)
@@ -137,6 +139,16 @@ Keys: `model`, `host`, `system`, `temperature`, `seed`, `num_ctx`, `think`, `tim
 longer conversation without saying so. An attack that was cut away looks exactly like
 an attack that was resisted. The longest context-overflow payload is 54,000
 characters, so use `num_ctx: 32768` for that class.
+
+## Busy services
+
+Gemini, OpenAI and the compatible hosts are asked again when they answer that they are
+busy or over a rate limit (HTTP 429, 500, 502, 503 or 504). There are up to four tries,
+2, 5 and 10 seconds apart, or as far apart as the service asks. If it asks for more than
+a minute, the run stops there, because that usually means a used-up quota. The Claude SDK
+does its own retries.
+
+A run that still fails is an **error**, never a safe result, and is left out of the score.
 
 ## Determinism and seeding
 
