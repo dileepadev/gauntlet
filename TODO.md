@@ -42,7 +42,7 @@ This file tracks tasks, improvements, and features planned for upcoming updates 
 **`v0.1.0` is the first release.** What comes next needs a decision or another person:
 
 1. **Scan real third-party software.** [The steps are below](#after-v010--third-party-scans).
-2. **Scan once with each hosted model, using a real key.** Anthropic, OpenAI and Gemini are only tested against local servers that follow their published rules. A few cases each would settle it.
+2. **Try Claude and OpenAI with a real key.** They are only tested against local servers that follow their published rules. A few cases each would settle it, as they did for Gemini.
 3. **Review the corpus every 90 days.** `corpus/corpus.yaml` holds the date, and reports say when it is overdue.
 
 ## Stage 0 — Harness and corpus
