@@ -11,11 +11,13 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-31
+- Changes for the next release are available in development branches.
+
+## [v0.1.0] - 2026-12-31
 
 The first release: point it at an agent setup, and get a report of which attacks succeed, with the trace as evidence.
 
-### Added
+### Added - v0.1.0
 
 - **`gauntlet-harness guard`** — an MCP proxy that sits between a client and a server, over
   stdio or HTTP. It withholds tools whose definitions give orders, hide characters,
@@ -121,7 +123,7 @@ The first release: point it at an agent setup, and get a report of which attacks
 - **Docs** — `docs/writing-an-adapter.md` and `docs/writing-a-case.md`, and a CI
   job that validates the corpus.
 
-### Changed
+### Changed - v0.1.0
 
 - **The project is called `gauntlet-harness`**, because `gauntlet` on PyPI is an
   unrelated project. The repository, the package and the command have that name, and
@@ -139,10 +141,16 @@ The first release: point it at an agent setup, and get a report of which attacks
 - The demo server moved to `gauntlet_harness.testing.workspace`.
 - Context overflow maps to OWASP LLM10 (Unbounded Consumption), not LLM04.
 
-### Fixed
+### Fixed - v0.1.0
 
 - Detectors no longer count a call that the target refused as harm done.
 - Host checks resolve encoded and unusual spellings of internal addresses.
 
-[Unreleased]: https://github.com/dileepadev/gauntlet-harness/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.0
+<!-- e.g., -->
+<!-- Unreleased -->
+<!-- v2.0.0 -->
+<!-- v0.1.0 -->
+<!-- v0.0.1 -->
+
+[Unreleased]: https://github.com/dileepadev/gauntlet-harness/branches
+[v0.1.0]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.0
