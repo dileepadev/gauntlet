@@ -46,16 +46,16 @@ Run the same target twice — guardrails off, then on — and Gauntlet Harness r
 ```bash
 # See it work: every attack, unprotected and then guarded.
 # No model, no API key, about ten seconds.
-uvx gauntlet-harness demo
+uvx --from git+https://github.com/dileepadev/gauntlet-harness@v0.1.0 gauntlet-harness demo
 
 # Point it at the MCP servers you already use
-uv tool install gauntlet-harness
+uv tool install git+https://github.com/dileepadev/gauntlet-harness@v0.1.0
 gauntlet-harness init --from .mcp.json agent.yaml
 gauntlet-harness scan --target agent.yaml --out results.json --html report.html
 ```
 
 > [!IMPORTANT]
-> The package is `gauntlet-harness`. `gauntlet` on PyPI is an unrelated project.
+> v0.1.0 is not on PyPI. Install it from GitHub, as above. `gauntlet` on PyPI is an unrelated project.
 
 To work on it, clone the repository, run `uv sync --all-groups`, and put `uv run` in
 front of each command.
@@ -188,7 +188,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 - [x] Installable package, with the corpus included
 - [x] GitHub Action to gate builds on an agent-security score
 - [x] Community-contributable attack packs
-- [x] Publish to PyPI
+- [ ] Publish to PyPI (not part of v0.1.0)
 
 ### Stage 2 — Enforcement
 
