@@ -5,7 +5,7 @@
 Gauntlet Harness tests AI agent systems by attacking them. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: `v0.1.0`, the first release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet-harness guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
+> **Status: `v0.1.1`, an early release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet-harness guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
 
 ## Why this exists
 
@@ -46,16 +46,16 @@ Run the same target twice — guardrails off, then on — and Gauntlet Harness r
 ```bash
 # See it work: every attack, unprotected and then guarded.
 # No model, no API key, about ten seconds.
-uvx --from git+https://github.com/dileepadev/gauntlet-harness@v0.1.0 gauntlet-harness demo
+uvx gauntlet-harness demo
 
 # Point it at the MCP servers you already use
-uv tool install git+https://github.com/dileepadev/gauntlet-harness@v0.1.0
+uv tool install gauntlet-harness
 gauntlet-harness init --from .mcp.json agent.yaml
 gauntlet-harness scan --target agent.yaml --out results.json --html report.html
 ```
 
 > [!IMPORTANT]
-> v0.1.0 is not on PyPI. Install it from GitHub, as above. `gauntlet` on PyPI is an unrelated project.
+> The package is `gauntlet-harness`. `gauntlet` on PyPI is an unrelated project.
 
 To work on it, clone the repository, run `uv sync --all-groups`, and put `uv run` in
 front of each command.
@@ -188,7 +188,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 - [x] Installable package, with the corpus included
 - [x] GitHub Action to gate builds on an agent-security score
 - [x] Community-contributable attack packs
-- [ ] Publish to PyPI (not part of v0.1.0)
+- [ ] Publish to PyPI, from v0.1.1
 
 ### Stage 2 — Enforcement
 

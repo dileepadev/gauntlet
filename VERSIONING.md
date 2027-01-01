@@ -56,7 +56,7 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
    git push origin v1.2.0
    ```
 
-6. (Optional) Create a GitHub release and paste the relevant changelog section
+6. Publish a GitHub release with the relevant changelog section. That runs `.github/workflows/publish.yml`, which uploads the package to PyPI with trusted publishing, so there is no token to store. A version on PyPI can never be replaced, so build the package and try it in an empty environment first
 
 ### Before the first release
 
@@ -69,7 +69,7 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 - [x] Build it, install it in an empty environment, and run `gauntlet-harness demo` there: `uv build`
 - [x] Check the `reviewed` date in `corpus/corpus.yaml`. Every report prints it. Reviewed on 29 December 2026 against published MCP attack research and the OWASP lists. [What the corpus does not cover](docs/attack-classes.md#what-the-corpus-holds) came out of that
 - [x] Run `gauntlet-harness index results --check`
-- [ ] Publish to PyPI: `uv publish`. Not part of v0.1.0, which installs from GitHub
+- [ ] Publish to PyPI, from v0.1.1. v0.1.0 installs from GitHub
 - [x] Remove the "not yet released" notes from `README.md` and `docs/ci-integration.md`
 
 ## What Else Has a Version

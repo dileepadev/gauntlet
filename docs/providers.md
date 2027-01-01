@@ -43,7 +43,7 @@ model:
 
 ## Anthropic
 
-Claude, through the official SDK. Install the extra: `pip install "gauntlet-harness[anthropic] @ git+https://github.com/dileepadev/gauntlet-harness@v0.1.0"`, or `uv sync --extra anthropic` in a clone.
+Claude, through the official SDK. Install the extra: `pip install "gauntlet-harness[anthropic]"`, or `uv sync --extra anthropic` in a clone.
 
 ```yaml
 model:

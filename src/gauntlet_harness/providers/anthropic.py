@@ -110,8 +110,7 @@ class AnthropicProvider:
         except ImportError as exc:
             raise ProviderError(
                 "the anthropic provider needs the Anthropic SDK: "
-                'install it with `pip install "gauntlet-harness[anthropic] @ '
-                'git+https://github.com/dileepadev/gauntlet-harness@v0.1.0"`'
+                'install it with `pip install "gauntlet-harness[anthropic]"`'
             ) from exc
 
         key = self._api_key or os.environ.get("ANTHROPIC_API_KEY")
