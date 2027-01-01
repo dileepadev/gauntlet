@@ -188,7 +188,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 - [x] Installable package, with the corpus included
 - [x] GitHub Action to gate builds on an agent-security score
 - [x] Community-contributable attack packs
-- [ ] Publish to PyPI
+- [x] Publish to PyPI
 
 ### Stage 2 — Enforcement
 
