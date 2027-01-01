@@ -69,7 +69,7 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 - [x] Build it, install it in an empty environment, and run `gauntlet-harness demo` there: `uv build`
 - [x] Check the `reviewed` date in `corpus/corpus.yaml`. Every report prints it. Reviewed on 29 December 2026 against published MCP attack research and the OWASP lists. [What the corpus does not cover](docs/attack-classes.md#what-the-corpus-holds) came out of that
 - [x] Run `gauntlet-harness index results --check`
-- [ ] Publish to PyPI, by publishing the GitHub release
+- [x] Publish to PyPI, by publishing the GitHub release
 - [x] Remove the "not yet released" notes from `README.md` and `docs/ci-integration.md`
 
 ## What Else Has a Version
