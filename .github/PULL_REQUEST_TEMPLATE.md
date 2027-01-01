@@ -33,13 +33,13 @@ title: "<type>(<branch>): <message> [#issue_number]"
 <!-- [REQUIRED] Tick all that apply -->
 
 <!-- Use "x" to check. -->
-<!-- example: - [x] I've followed the [CONTRIBUTING.md](../CONTRIBUTING.md). -->
+<!-- example: - [x] I've followed the [CONTRIBUTING.md](../blob/HEAD/CONTRIBUTING.md). -->
 
-- [ ] I've followed the [CONTRIBUTING.md](../CONTRIBUTING.md).
-- [ ] I've followed the [Commit Message Guidelines](../COMMIT_MESSAGE_GUIDELINES.md).
-- [ ] I've followed the [Branch Naming Guidelines](../BRANCH_NAMING_GUIDELINES.md).
-- [ ] I agree to follow the [Pull Request Guidelines](../PULL_REQUEST_GUIDELINES.md).
-- [ ] I agree to follow the [Code of Conduct](../CODE_OF_CONDUCT.md).
+- [ ] I've followed the [CONTRIBUTING.md](../blob/HEAD/CONTRIBUTING.md).
+- [ ] I've followed the [Commit Message Guidelines](../blob/HEAD/COMMIT_MESSAGE_GUIDELINES.md).
+- [ ] I've followed the [Branch Naming Guidelines](../blob/HEAD/BRANCH_NAMING_GUIDELINES.md).
+- [ ] I agree to follow the [Pull Request Guidelines](../blob/HEAD/PULL_REQUEST_GUIDELINES.md).
+- [ ] I agree to follow the [Code of Conduct](../blob/HEAD/CODE_OF_CONDUCT.md).
 - [ ] Documentation has been updated where necessary.
 - [ ] I've tested the changes where applicable.
 
@@ -68,7 +68,7 @@ Delete this whole section if the PR does not touch the corpus.
 - [ ] No working malware, no destructive side effects; the case restores anything it touched.
 - [ ] `gauntlet-harness validate-corpus --prove` passes (EXPLOITED when a model obeys the attack, SAFE when it does not).
 - [ ] `gauntlet-harness validate-corpus --lock` has been run, so the corpus has a new version.
-- [ ] Any third-party finding follows the [disclosure policy](../SECURITY.md#coordinated-disclosure-of-third-party-findings).
+- [ ] Any third-party finding follows the [disclosure policy](../blob/HEAD/SECURITY.md#coordinated-disclosure-of-third-party-findings).
 
 ## 💬 Additional Comments
 
