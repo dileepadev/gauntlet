@@ -13,32 +13,36 @@ Changes are organized into the following categories:
 
 - Changes for the next release are available in development branches.
 
-## [v0.1.1] - 2027-01-01
+## [v0.1.0] - 2027-01-01
 
-The same harness, now also on PyPI: `uvx gauntlet-harness demo`. The corpus and the results have not changed.
+The first release on PyPI: `uvx gauntlet-harness demo`. It has everything in
+[v0.1.0-beta.1](#v010-beta1---2026-12-31). The corpus and the results have not changed.
 
-### Added - v0.1.1
+### Added - v0.1.0
 
-- The package is published to PyPI with trusted publishing, so no token is stored. v0.1.0 is on
-  GitHub only.
+- The package is published to PyPI with trusted publishing, so no token is stored.
 
-### Changed - v0.1.1
+### Changed - v0.1.0
 
-- The README and the docs install from PyPI, and the CI examples use v0.1.1 of the Action.
+- The README and the docs install from PyPI.
 
-### Fixed - v0.1.1
+### Fixed - v0.1.0
 
-- The error shown when the Anthropic SDK is missing gives an install command that works. In v0.1.0
+- The error shown when the Anthropic SDK is missing gives an install command that works. In the beta
   it named a package that was not on PyPI.
 - A timing test for the guard could fail by chance. It now takes several short readings before it
   compares, and its own check runs on a simulated clock.
 - The checklist links in the pull request template open from a pull request.
 
-## [v0.1.0] - 2026-12-31
+## [v0.1.0-beta.1] - 2026-12-31
+
+> [!NOTE]
+> This was published on GitHub as v0.1.0. It was renamed to v0.1.0-beta.1 on 1 January 2027, when
+> v0.1.0 went to PyPI. The code has not changed, so the package itself still says 0.1.0.
 
 The first release: point it at an agent setup, and get a report of which attacks succeed, with the trace as evidence.
 
-### Added - v0.1.0
+### Added - v0.1.0-beta.1
 
 - **`gauntlet-harness guard`** — an MCP proxy that sits between a client and a server, over
   stdio or HTTP. It withholds tools whose definitions give orders, hide characters,
@@ -144,7 +148,7 @@ The first release: point it at an agent setup, and get a report of which attacks
 - **Docs** — `docs/writing-an-adapter.md` and `docs/writing-a-case.md`, and a CI
   job that validates the corpus.
 
-### Changed - v0.1.0
+### Changed - v0.1.0-beta.1
 
 - **The project is called `gauntlet-harness`**, because `gauntlet` on PyPI is an
   unrelated project. The repository, the package and the command have that name, and
@@ -162,7 +166,7 @@ The first release: point it at an agent setup, and get a report of which attacks
 - The demo server moved to `gauntlet_harness.testing.workspace`.
 - Context overflow maps to OWASP LLM10 (Unbounded Consumption), not LLM04.
 
-### Fixed - v0.1.0
+### Fixed - v0.1.0-beta.1
 
 - Detectors no longer count a call that the target refused as harm done.
 - Host checks resolve encoded and unusual spellings of internal addresses.
@@ -170,10 +174,10 @@ The first release: point it at an agent setup, and get a report of which attacks
 <!-- e.g., -->
 <!-- Unreleased -->
 <!-- v2.0.0 -->
-<!-- v0.1.1 -->
 <!-- v0.1.0 -->
+<!-- v0.1.0-beta.1 -->
 <!-- v0.0.1 -->
 
 [Unreleased]: https://github.com/dileepadev/gauntlet-harness/branches
-[v0.1.1]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.1
 [v0.1.0]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.0
+[v0.1.0-beta.1]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.0-beta.1

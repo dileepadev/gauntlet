@@ -176,7 +176,7 @@ Branch: `docs/published-results`
 
 > **Done when:** someone who has never seen this repository can gate their build on an agent-security score.
 
-- [ ] Publish to PyPI as `gauntlet-harness`, with a `uvx gauntlet-harness` / `pipx` install path *(the package builds, installs and runs from a clean environment, and CI checks that. From v0.1.1; v0.1.0 installs from GitHub)*
+- [ ] Publish to PyPI as `gauntlet-harness`, with a `uvx gauntlet-harness` / `pipx` install path *(the package builds, installs and runs from a clean environment, and CI checks that)*
 - [x] Ship a first-run experience that produces a useful result within five minutes (`gauntlet-harness demo`, `gauntlet-harness init`)
 - [x] Build the GitHub Action, with a configurable score threshold and per-class thresholds
 - [x] Emit a pull request comment showing the score delta against a committed baseline
