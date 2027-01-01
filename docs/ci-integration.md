@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: dileepadev/gauntlet-harness@v0.1.0
+      - uses: dileepadev/gauntlet-harness@v0.1.1
         with:
           target: agent.yaml
           worst-case: true
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: dileepadev/gauntlet-harness@v0.1.0
+      - uses: dileepadev/gauntlet-harness@v0.1.1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:

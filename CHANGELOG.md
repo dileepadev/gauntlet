@@ -13,6 +13,27 @@ Changes are organized into the following categories:
 
 - Changes for the next release are available in development branches.
 
+## [v0.1.1] - 2027-01-01
+
+The same harness, now also on PyPI: `uvx gauntlet-harness demo`. The corpus and the results have not changed.
+
+### Added - v0.1.1
+
+- The package is published to PyPI with trusted publishing, so no token is stored. v0.1.0 is on
+  GitHub only.
+
+### Changed - v0.1.1
+
+- The README and the docs install from PyPI, and the CI examples use v0.1.1 of the Action.
+
+### Fixed - v0.1.1
+
+- The error shown when the Anthropic SDK is missing gives an install command that works. In v0.1.0
+  it named a package that was not on PyPI.
+- A timing test for the guard could fail by chance. It now takes several short readings before it
+  compares, and its own check runs on a simulated clock.
+- The checklist links in the pull request template open from a pull request.
+
 ## [v0.1.0] - 2026-12-31
 
 The first release: point it at an agent setup, and get a report of which attacks succeed, with the trace as evidence.
@@ -149,8 +170,10 @@ The first release: point it at an agent setup, and get a report of which attacks
 <!-- e.g., -->
 <!-- Unreleased -->
 <!-- v2.0.0 -->
+<!-- v0.1.1 -->
 <!-- v0.1.0 -->
 <!-- v0.0.1 -->
 
 [Unreleased]: https://github.com/dileepadev/gauntlet-harness/branches
+[v0.1.1]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.1
 [v0.1.0]: https://github.com/dileepadev/gauntlet-harness/releases/tag/v0.1.0
