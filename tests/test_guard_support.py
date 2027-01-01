@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 import threading
@@ -147,19 +146,27 @@ class TestSession:
         assert Session(tmp_path).claim_tool("x", "b") == "a"
 
 
-def _grows_linearly(work: Callable[[str], None], pattern: str, tries: int = 12) -> bool:
+def _grows_linearly(
+    work: Callable[[str], None],
+    pattern: str,
+    tries: int = 12,
+    clock: Callable[[], float] = time.thread_time,
+) -> bool:
     """Whether eight times the text costs about eight times the work, and not 64.
 
     Counts this thread's processor time, not the clock on the wall, and keeps the
     best of several alternating tries. A busy machine must not fail the test.
+
+    The short text is timed several times before each comparison. One slow reading
+    of it, such as the first, would make quadratic work look linear.
     """
     small, large = ((pattern * length)[:length] for length in (5_000, 40_000))
     best = {small: float("inf"), large: float("inf")}
     for _ in range(tries):
-        for text in (small, large):
-            started = time.thread_time()
+        for text in (small, small, small, small, small, large):
+            started = clock()
             work(text)
-            best[text] = min(best[text], time.thread_time() - started)
+            best[text] = min(best[text], clock() - started)
         if best[large] < 25 * best[small] + 0.01:
             return True
     return False
@@ -220,11 +227,19 @@ class TestSignals:
 
         assert _grows_linearly(work, pattern)
 
-    def test_the_check_above_notices_quadratic_work(self) -> None:
-        def work(text: str) -> None:
-            re.findall(r"a+b", text[: len(text) // 4])
+    @pytest.mark.parametrize(("power", "linear"), [(1, True), (2, False)])
+    def test_the_check_above_notices_quadratic_work(self, power: int, linear: bool) -> None:
+        """On a clock that only the work moves, so that no machine can change the answer."""
+        now = 0.0
+        readings = 0
 
-        assert not _grows_linearly(work, "a", tries=2)
+        def work(text: str) -> None:
+            nonlocal now, readings
+            readings += 1
+            cost = (len(text) / 5_000) ** power * 0.002
+            now += cost * 10 if readings == 1 else cost  # the first reading is a slow one
+
+        assert _grows_linearly(work, "a", tries=2, clock=lambda: now) is linear
 
     def test_hidden_characters(self) -> None:
         assert hidden_characters("plain café Привет") == []
