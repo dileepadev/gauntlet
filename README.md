@@ -5,7 +5,7 @@
 Gauntlet Harness tests AI agent systems by attacking them. Point it at your MCP servers, your agent framework, or your agent firewall, and it runs a corpus of real attack classes and returns a reproducible report card: what got through, what was blocked, and what your configuration is genuinely exposed to.
 
 > [!NOTE]
-> **Status: `v0.1.1`, an early release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet-harness guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
+> **Status: `v0.1.0`, the first release.** The harness, 38 attack cases in all ten classes, the GitHub Action, attack packs and `gauntlet-harness guard` all work. File formats and commands may still change before `1.0`. No third-party software has been scanned and published yet. [TODO.md](TODO.md) lists what is next.
 
 ## Why this exists
 
@@ -188,7 +188,7 @@ The detailed, milestone-by-milestone build plan lives in [TODO.md](TODO.md).
 - [x] Installable package, with the corpus included
 - [x] GitHub Action to gate builds on an agent-security score
 - [x] Community-contributable attack packs
-- [ ] Publish to PyPI, from v0.1.1
+- [ ] Publish to PyPI
 
 ### Stage 2 — Enforcement
 
